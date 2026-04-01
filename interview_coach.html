@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cara — Interview Coach</title>
+<style>
+:root {
+  --bg:#0b0d12;--s1:#141720;--s2:#1c1f2b;--s3:#252838;--bd:#2e3245;
+  --t:#e4e4ec;--t2:#9496a8;--t3:#65687a;
+  --gold:#f0b832;--gold-bg:rgba(240,184,50,.08);--gold-bd:rgba(240,184,50,.2);
+  --green:#2dd4a0;--red:#ef6461;--blue:#5b8def;--purple:#9b7ff0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+
+/* ─── NAV ─── */
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:0;overflow-x:auto}
+nav a.home{padding:12px 14px;color:var(--t3);text-decoration:none;font-size:18px;flex-shrink:0}
+nav a.home:hover{color:var(--gold)}
+nav button{padding:13px 16px;font-size:12px;font-weight:700;color:var(--t3);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:.15s;letter-spacing:.3px}
+nav button:hover{color:var(--t)}
+nav button.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ─── PANELS ─── */
+.panel{display:none;max-width:880px;margin:0 auto;padding:16px}
+.panel.on{display:block}
+
+/* ─── CARDS ─── */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:14px}
+.card h2{font-size:18px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px}
+.card h3{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px}
+.card p{font-size:14px;color:var(--t2);line-height:1.7}
+.card ul{padding-left:18px}.card li{font-size:14px;margin-bottom:5px;line-height:1.6}
+.sub{font-size:12px;color:var(--t3)}
+
+/* ─── INPUTS ─── */
+input[type=text],input[type=search],textarea,select{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--s2);color:var(--t);font-size:14px;font-family:inherit;outline:none;margin-bottom:10px;transition:.15s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,184,50,.1)}
+textarea{resize:vertical;min-height:60px}
+label{display:block;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:#daa520}
+.btn-out{background:none;border:1px solid var(--bd);color:var(--t)}.btn-out:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* ─── SECTION TITLES ─── */
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3);margin:22px 0 10px;padding-left:2px}
+
+/* ─── LIVE MODE SPECIFICS ─── */
+.live-banner{background:linear-gradient(135deg,rgba(240,184,50,.12),rgba(240,184,50,.04));border:1px solid var(--gold-bd);border-radius:14px;padding:18px 20px;text-align:center;margin-bottom:14px}
+.live-banner .tagline{font-size:16px;font-weight:700;color:var(--gold);line-height:1.4}
+.timer-display{font-size:52px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:2px}
+.timer-label{font-size:11px;color:var(--t3);margin-top:2px}
+
+.cue{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:8px}
+.cue-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:5px}
+.cue-text{font-size:15px;font-weight:600;line-height:1.5}
+.cue-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cue-num{background:var(--s3);border-radius:6px;padding:5px 10px;font-size:13px;font-weight:700}
+.cue-num em{color:var(--gold);font-style:normal;margin-right:3px}
+
+.ask-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:.15s;-webkit-tap-highlight-color:transparent}
+.ask-item:hover{border-color:var(--gold)}
+.ask-item.done{opacity:.3;text-decoration:line-through}
+.ask-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ask-item.done .ask-dot{background:var(--green);border-color:var(--green)}
+.ask-item.done .ask-dot::after{content:"\2713";color:#000;font-size:12px;font-weight:800}
+.ask-text{font-size:14px;font-weight:600}
+.ask-hint{font-size:11px;color:var(--t3);margin-top:1px}
+.ask-star{color:var(--gold);font-size:12px;margin-top:1px}
+
+/* ─── Q&A ITEMS ─── */
+.qa-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:.15s}
+.qa-card:hover{border-color:var(--gold-bd)}
+.qa-head{padding:16px 18px;cursor:pointer;display:flex;align-items:flex-start;gap:12px}
+.qa-head .arrow{color:var(--t3);font-size:14px;margin-top:2px;transition:.2s;flex-shrink:0}
+.qa-card.open .qa-head .arrow{transform:rotate(90deg);color:var(--gold)}
+.qa-q{font-size:15px;font-weight:700;flex:1}
+.qa-badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;margin-top:2px}
+.badge-what{background:rgba(91,141,239,.12);color:var(--blue)}
+.badge-how{background:rgba(155,127,240,.12);color:var(--purple)}
+.badge-why{background:rgba(45,212,160,.12);color:var(--green)}
+.badge-close{background:rgba(240,184,50,.12);color:var(--gold)}
+
+.qa-body{display:none;padding:0 18px 18px;border-top:1px solid var(--bd);margin-top:0}
+.qa-card.open .qa-body{display:block;padding-top:16px}
+.qa-section{margin-bottom:14px}
+.qa-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.qa-section-label .dot{width:6px;height:6px;border-radius:50%}
+.answer-text{font-size:14px;line-height:1.75;color:var(--t);white-space:pre-line}
+.testing-text{font-size:13px;color:var(--t2);line-height:1.6;background:var(--s2);border-radius:8px;padding:10px 14px}
+.delivery-text{font-size:13px;color:var(--gold);line-height:1.6;background:var(--gold-bg);border:1px solid var(--gold-bd);border-radius:8px;padding:10px 14px}
+.proof-tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:5px;background:var(--s3);color:var(--t2);margin:2px}
+
+/* ─── STAR STORIES ─── */
+.story{background:var(--s1);border:1px solid var(--bd);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.story-head{padding:16px 18px;cursor:pointer;display:flex;align-items:flex-start;gap:12px}
+.story-num{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#000;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.story-info{flex:1}
+.story-title{font-size:16px;font-weight:700}
+.story-use{font-size:12px;color:var(--t3);margin-top:2px}
+.story-time{font-size:11px;color:var(--gold);margin-top:2px}
+.story-body{display:none;padding:0 18px 20px 62px}
+.story.open .story-body{display:block}
+.star-label{font-size:12px;font-weight:700;color:var(--gold);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.star-text{font-size:14px;line-height:1.8;color:var(--t)}
+.star-shows{margin-top:12px;padding:10px 14px;background:var(--gold-bg);border:1px solid var(--gold-bd);border-radius:8px;font-size:13px;color:var(--gold)}
+
+/* ─── COMPANY RESEARCH ─── */
+.research-bar{display:flex;gap:8px;margin-bottom:14px}
+.research-bar input{flex:1;margin:0}
+.research-results{min-height:100px}
+.research-links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.research-links a{font-size:12px;padding:6px 12px;border-radius:8px;background:var(--s2);border:1px solid var(--bd);color:var(--blue);text-decoration:none;font-weight:600;transition:.15s}
+.research-links a:hover{border-color:var(--blue);background:rgba(91,141,239,.08)}
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.intel-cell{background:var(--s2);border-radius:8px;padding:12px}
+.intel-label{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.intel-val{font-size:13px;line-height:1.6;min-height:18px;outline:none}
+.intel-val:focus{box-shadow:0 0 0 2px rgba(240,184,50,.2);border-radius:4px}
+
+/* ─── BEAT ─── */
+.beat-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+.beat-letter{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#000;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.beat-content{flex:1}
+.beat-label{font-size:13px;font-weight:700;margin-bottom:4px}
+.beat-text{font-size:14px;line-height:1.75;color:var(--t)}
+.beat-edit{font-size:14px;line-height:1.75;color:var(--t);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;width:100%;outline:none;min-height:60px;resize:vertical;font-family:inherit}
+.beat-edit:focus{border-color:var(--gold)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .panel{padding:10px}
+  .intel-grid{grid-template-columns:1fr}
+  nav button{padding:11px 12px;font-size:11px}
+  .timer-display{font-size:40px}
+  .qa-q{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="home">&larr;</a>
+  <button class="on" onclick="go('live')">Live</button>
+  <button onclick="go('prep')">Prep</button>
+  <button onclick="go('research')">Research</button>
+  <button onclick="go('qa')">Q&A</button>
+  <button onclick="go('stories')">Stories</button>
+  <button onclick="go('debrief')">Debrief</button>
+</nav>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- LIVE MODE — THE COCKPIT                -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel on" id="p-live">
+
+  <!-- Timer -->
+  <div class="card" style="text-align:center;border-color:var(--gold-bd)">
+    <div class="sub" id="live-context">VICTAULIC &middot; Mining Specialist Territory Manager &middot; Central QLD</div>
+    <div class="timer-display" id="timer">00:00</div>
+    <div class="timer-label">Interview Duration</div>
+    <div style="margin-top:10px;display:flex;gap:6px;justify-content:center">
+      <button class="btn btn-gold btn-sm" onclick="timerStart()">Start</button>
+      <button class="btn btn-out btn-sm" onclick="timerPause()">Pause</button>
+      <button class="btn btn-out btn-sm" onclick="timerReset()">Reset</button>
+    </div>
+  </div>
+
+  <!-- Through-line banner -->
+  <div class="live-banner">
+    <div class="tagline">"I am already in front of your customers every week. Give me the product and I will convert the opportunity that's already there."</div>
+  </div>
+
+  <!-- Cue cards — SHORT, glanceable -->
+  <div class="cue">
+    <div class="cue-label">Your Numbers</div>
+    <div class="cue-nums">
+      <span class="cue-num"><em>202</em>accounts</span>
+      <span class="cue-num"><em>12</em>clusters</span>
+      <span class="cue-num"><em>25%</em>tool uplift</span>
+      <span class="cue-num"><em>40%</em>drone growth</span>
+      <span class="cue-num"><em>8yr</em>ADF</span>
+      <span class="cue-num"><em>$40K</em>first longwall kit</span>
+      <span class="cue-num"><em>0</em>compliance failures</span>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="cue-label">Their Numbers — Drop These</div>
+    <div class="cue-nums">
+      <span class="cue-num"><em>1919</em>founded</span>
+      <span class="cue-num"><em>$574M</em>revenue</span>
+      <span class="cue-num"><em>140+</em>countries</span>
+      <span class="cue-num"><em>10x</em>faster than welding</span>
+      <span class="cue-num"><em>50%</em>downtime cut</span>
+      <span class="cue-num"><em>769N</em>pre-action</span>
+      <span class="cue-num"><em>Style 77</em>1,000 psi</span>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="cue-label">Reminders</div>
+    <div class="cue-text" style="font-size:13px;color:var(--t2)">
+      &bull; Don't undersell ADF background — it's a differentiator, not a footnote<br>
+      &bull; Don't say "I don't know piping yet" — you've been walking mine workshops for years<br>
+      &bull; Spec work = long tail revenue. Mention this early<br>
+      &bull; Name-drop mines: Grosvenor, Oaky Creek, Batchfire Callide, Saraji<br>
+      &bull; End every answer back at Victaulic — "which is why this role..."
+    </div>
+  </div>
+
+  <div class="sec">Questions to Ask — Tap When Used</div>
+
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"What does the current installed base look like in CQ?"</div>
+      <div class="ask-hint">Shows you're thinking about pipeline, not just the job title</div>
+    </div>
+  </div>
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"How is the handover structured — overlap or cold start?"</div>
+      <div class="ask-hint">Signals you're already thinking about day one logistics</div>
+    </div>
+  </div>
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"Which EPCM firms have strong spec traction already?"</div>
+      <div class="ask-hint">Proves you understand how specifications drive long-term revenue</div>
+    </div>
+  </div>
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"Do I have access to an applications engineer for spec calls?"</div>
+      <div class="ask-hint">Shows you're already thinking about how to close technical deals</div>
+    </div>
+  </div>
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"What's the biggest problem facing the team right now?"</div>
+      <div class="ask-hint">Level 2 connection question — gets real answers, not brochure answers</div>
+    </div>
+  </div>
+  <div class="ask-item" onclick="this.classList.toggle('done')">
+    <div class="ask-dot"></div>
+    <div>
+      <div class="ask-text">"If you hire me today, how will you know in a year I was the right fit?"</div>
+      <div class="ask-star">&#9733; USE THIS LAST — forces them to visualize you succeeding in the role</div>
+    </div>
+  </div>
+
+  <div class="sec">Live Notes</div>
+  <div class="card" style="padding:12px">
+    <textarea id="live-notes" rows="6" placeholder="Capture key points, names, numbers, anything you want to follow up on..." style="font-size:14px" oninput="saveNotes()"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PREP — BEAT + TALKING POINTS           -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="p-prep">
+
+  <div class="card">
+    <h2>Your BEAT Answer</h2>
+    <p>"Tell me about yourself" — This is your opening. Rehearse it until it flows in under 2 minutes.</p>
+  </div>
+
+  <div class="card">
+    <div class="beat-step">
+      <div class="beat-letter">B</div>
+      <div class="beat-content">
+        <div class="beat-label">Background — Where You Come From</div>
+        <textarea class="beat-edit" id="beat-b" oninput="saveBeat()">I started in sales at Chandler Macleod back in '98, then spent eight years in the Australian Defence Force as an Infantry Reconnaissance Section 2IC — frontline service, deployed operations, reading complex environments under pressure. After the Army I moved into defence procurement and tactical intelligence analysis at Cubic Defence, managing mission-critical inventory across SAP and Oracle systems. Then I transitioned into commercial operations and founded my own UAV inspection business. I hold a Bachelor of Business in Logistics and Supply Chain, a Bachelor of Social Science in Security and Counter Terrorism, and I'm CASA-certified as a remote pilot.</textarea>
+      </div>
+    </div>
+    <div class="beat-step">
+      <div class="beat-letter">E</div>
+      <div class="beat-content">
+        <div class="beat-label">Experience — What You Bring to THIS Role</div>
+        <textarea class="beat-edit" id="beat-e" oninput="saveBeat()">Right now I'm a Job Site Solutions Specialist at Milwaukee Tool, managing the Queensland mining territory — 202 accounts across 12 geographic clusters from Brisbane through to the Bowen Basin. I'm on the road every week calling on the exact same mines and EPCM contractors that Victaulic needs to grow in this region: Glencore, Anglo American, Coronado, BMA, Batchfire, New Hope, Santos GLNG. I know the procurement teams, the maintenance supers, and the project engineers at these sites by name. Before Milwaukee, I founded Elevated Imagery — a UAV inspection business serving mining and infrastructure clients — which I grew from zero to nationally-deployed operations.</textarea>
+      </div>
+    </div>
+    <div class="beat-step">
+      <div class="beat-letter">A</div>
+      <div class="beat-content">
+        <div class="beat-label">Achievements — Proof You Deliver</div>
+        <textarea class="beat-edit" id="beat-a" oninput="saveBeat()">At Milwaukee I drove around 25% smart-tool adoption uplift across my territory through structured trials and Lunch & Learn programs — I positioned product capability as mission-critical ROI, not just a tool swap. At Elevated Imagery I grew revenue roughly 40% year-on-year built almost entirely on repeat and referral — operational discipline was the differentiator. At Cubic Defence I maintained zero reportable compliance failures across mission-critical procurement. And at Milwaukee, I converted a $40K longwall tool kit order into a preferred supplier relationship that generated consistent monthly spend for 18 months — by finding the trigger event, getting in front of the right influencer, proving with a trial, then institutionalising through the approved vendor list.</textarea>
+      </div>
+    </div>
+    <div class="beat-step">
+      <div class="beat-letter">T</div>
+      <div class="beat-content">
+        <div class="beat-label">Type of Person — Why YOU Specifically</div>
+        <textarea class="beat-edit" id="beat-t" oninput="saveBeat()">I'm someone who builds relationships in the workshop, not from behind a desk. I create my own structure — 12 geographic run zones, CRM updated same day, weekly pipeline reviews without being asked. I have a rare combination that's hard to find in one person: ADF operational discipline, genuine commercial hunting instinct, technical UAV capability, and real credibility walking onto a mine site. What draws me to Victaulic specifically is that your product solves a pain point I see every week — hot works permits underground are a genuine operational burden, and the flexibility argument resonates immediately with maintenance planners. I'm already in front of your customers. I want to be talking about your products when I'm there.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>30 / 60 / 90 Day Plan</h2>
+    <p style="margin-bottom:12px">Have this ready. If they ask "what would your first 90 days look like?" — don't wing it.</p>
+    <h3>Days 1–30: Learn</h3>
+    <p>Product immersion — Victaulic training, time with the internal technical team, factory visit if available, ride-alongs with experienced reps in other territories. Start mapping the CQ installed base — where is Victaulic currently specified? Who are the top 20 accounts by revenue and potential?</p>
+    <h3>Days 31–60: Connect</h3>
+    <p>Face-to-face with every A-tier account. Not selling yet — relationship-building. "I'm Brock, I'm the new Victaulic rep, I want to understand your piping challenges." Activate the network, surface immediate opportunities. CRM set up, reporting rhythm locked in.</p>
+    <h3>Days 61–90: Build</h3>
+    <p>Identify first specification opportunities through EPCM projects already in flight. Win first MRO deals at warm accounts. Present 90-day assessment to regional manager with recommendations for territory strategy and pipeline forecast.</p>
+  </div>
+
+  <div class="card">
+    <h2>What NOT to Say</h2>
+    <ul>
+      <li><strong>"I don't know much about piping yet"</strong> — You DO know piping environments. You've been in and out of mine workshops for years. Product-specific knowledge is a layer on top of that.</li>
+      <li><strong>Don't undersell CQ relationships</strong> — Cold-starting a mining territory in CQ takes 12-18 months. You're offering day-one momentum. That's your most valuable asset.</li>
+      <li><strong>Don't be overly modest about ADF</strong> — It's a genuine differentiator for resilience, self-management, and credibility in a culture that respects service and toughness.</li>
+      <li><strong>Don't get technical before you've read the room</strong> — If they're technical, go deep. If they're commercial, stay at value and relationship level.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- RESEARCH — WEB-BASED COMPANY INTEL     -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="p-research">
+  <div class="card">
+    <h2>Company Research</h2>
+    <p style="margin-bottom:14px">Enter a company name. Cara pulls what she can from the web and opens research tabs for the rest.</p>
+    <div class="research-bar">
+      <input type="search" id="research-input" placeholder="Enter company name..." value="Victaulic">
+      <button class="btn btn-gold" onclick="doResearch()">Research</button>
+    </div>
+    <div class="research-links" id="research-links"></div>
+    <div id="research-status" class="sub"></div>
+  </div>
+
+  <div id="research-results">
+    <div class="card" id="wiki-card" style="display:none">
+      <h3>Company Overview (Wikipedia)</h3>
+      <p id="wiki-text"></p>
+      <div class="sub" style="margin-top:6px"><a id="wiki-link" href="#" target="_blank" style="color:var(--blue);text-decoration:none">Read full article &rarr;</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Company Intel</h2>
+      <p class="sub" style="margin-bottom:10px">Edit any field. Auto-saves. Pre-loaded for Victaulic.</p>
+      <div class="intel-grid">
+        <div class="intel-cell"><div class="intel-label">What They Do</div><div class="intel-val" contenteditable id="i-what">Global leader in mechanical pipe joining — couplings, fittings, valves, accessories. The gold standard alternative to welding, threading, and flanging for industrial piping.</div></div>
+        <div class="intel-cell"><div class="intel-label">Industry / Sectors</div><div class="intel-val" contenteditable id="i-industry">Mining, Oil & Gas, Power Generation, HVAC, Fire Protection, Wastewater, Shipbuilding. In Australia: primarily mining and LNG infrastructure.</div></div>
+        <div class="intel-cell"><div class="intel-label">Founded / History</div><div class="intel-val" contenteditable id="i-founded">1919 — Lt Ernest Tribe patented the mechanical coupling to join artillery pipes in WWI. Grew from wartime field solution to world's leading piping technology company. $100M invested in expanding US manufacturing.</div></div>
+        <div class="intel-cell"><div class="intel-label">HQ / Locations</div><div class="intel-val" contenteditable id="i-hq">Easton, Pennsylvania, USA. Australia: Eagle Farm, Brisbane (opened 2018). Services Hunter Valley to Far North QLD, inland mining and NT. 15 manufacturing facilities globally, 28 branch offices.</div></div>
+        <div class="intel-cell"><div class="intel-label">Revenue / Size</div><div class="intel-val" contenteditable id="i-size">~USD $574M (2025 est). ~5,000 employees globally, 3,600+ in production/manufacturing. Privately held. Operations in 140+ countries.</div></div>
+        <div class="intel-cell"><div class="intel-label">Key Differentiator</div><div class="intel-val" contenteditable id="i-diff">Speed (10x faster than welding, 6x faster than flanging), safety (zero hot works permits), flexibility (reconfigure in minutes not hours). Documented 50% downtime reduction. Proven at world's deepest mines.</div></div>
+        <div class="intel-cell"><div class="intel-label">Competitors</div><div class="intel-val" contenteditable id="i-comp">Gruvlok (Anvil/ASC) — direct competitor, narrower range. Straub Couplings — strong in water, weak in mining. Flanged systems — conservative EPCM preference. Threading — only viable under 2".</div></div>
+        <div class="intel-cell"><div class="intel-label">Culture / Values</div><div class="intel-val" contenteditable id="i-culture">Engineering-led. 100+ year heritage of innovation. Invests heavily in R&D and manufacturing. Values technical credibility, field presence, and long-term customer relationships over transactional selling.</div></div>
+        <div class="intel-cell"><div class="intel-label">Recent News / Developments</div><div class="intel-val" contenteditable id="i-news">Eagle Farm Brisbane branch investment signals commitment to Australian mining market. Bowen Basin coal expansion creates growing demand for piping solutions. FireLock NXT 769N pre-action valve gaining traction in underground coal fire suppression.</div></div>
+        <div class="intel-cell"><div class="intel-label">Why They'd Hire Brock</div><div class="intel-val" contenteditable id="i-whybrock">Already in front of their CQ mining customers weekly. 202 accounts across the exact territory. Existing relationships with procurement, maintenance, and project teams at target mines. CRM discipline proven. Technical product learning speed demonstrated. Zero ramp-up time on territory knowledge.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Role Deep-Dive</h2>
+      <div class="intel-grid">
+        <div class="intel-cell"><div class="intel-label">Role Title</div><div class="intel-val" contenteditable id="i-role">Mining Specialist Territory Manager — Central Queensland</div></div>
+        <div class="intel-cell"><div class="intel-label">Territory</div><div class="intel-val" contenteditable id="i-territory">Rockhampton | Mackay | Emerald. Same geography as current Milwaukee territory.</div></div>
+        <div class="intel-cell"><div class="intel-label">Reports To</div><div class="intel-val" contenteditable id="i-reports">Regional Sales Manager (likely Brisbane-based)</div></div>
+        <div class="intel-cell"><div class="intel-label">Structure</div><div class="intel-val" contenteditable id="i-structure">Home-office based. Autonomous. Individual contributor — no direct reports. Field-based with heavy travel.</div></div>
+        <div class="intel-cell"><div class="intel-label">Short-Term KPIs</div><div class="intel-val" contenteditable id="i-kpi">4+ customer calls per day. CRM updated daily. Weekly territory report. Technical product grasp demonstrated. Meet/exceed sales budget and monthly forecasts.</div></div>
+        <div class="intel-cell"><div class="intel-label">Why This Role Exists</div><div class="intel-val" contenteditable id="i-why">CQ mining market is growing — Bowen Basin expansions, new longwall developments, CHPP refurbishments. Victaulic needs a field specialist who can drive specification adoption and grow the installed base. Territory likely underserved or rep departed.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>CQ Territory — Key Accounts</h2>
+      <p class="sub" style="margin-bottom:10px">Mines you already know from Milwaukee. Reference these by name.</p>
+      <ul>
+        <li><strong>Anglo American</strong> — Grosvenor (Moranbah), Moranbah North. Underground longwall, major dewatering + fire suppression piping.</li>
+        <li><strong>Glencore</strong> — Oaky Creek (Tieri/Emerald). Underground hard coking coal, significant piping infrastructure.</li>
+        <li><strong>Fitzroy / Argo QLD</strong> — Carborough Downs, Broadlea, Ironbark. Three underground mines, recently secured Japanese investment.</li>
+        <li><strong>Whitehaven Coal</strong> — Blackwater Mine. Large open-cut, sold 30% to Nippon/JFE Steel 2025.</li>
+        <li><strong>BMA (BHP)</strong> — Saraji, Peak Downs, Dysart, Caval Ridge. Major operations. BHP is a key Victaulic account globally.</li>
+        <li><strong>Batchfire Resources</strong> — Callide (Biloela). Current Milwaukee account — existing Brock relationship.</li>
+        <li><strong>New Hope Group</strong> — Bengalla, New Acland. Current Milwaukee account — warm introduction available.</li>
+      </ul>
+      <h3>Key EPCMs (Write the Specs)</h3>
+      <ul>
+        <li><strong>Ausenco</strong> — strong in CQ mining, process plant + infrastructure</li>
+        <li><strong>Lycopodium</strong> — mining process, active in Bowen Basin</li>
+        <li><strong>GHD</strong> — infrastructure + environmental, widespread CQ</li>
+        <li><strong>Worley</strong> — large EPCM, oil/gas + mining</li>
+        <li><strong>Hatch</strong> — deep mining process plant + shaft design</li>
+        <li><strong>Glencore Engineering / Anglo Technical Services</strong> — internal EPCM arms, specify for their own mines</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- Q&A BANK — DEEP, COACHED ANSWERS       -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="p-qa">
+  <div class="card">
+    <h2>Interview Q&A Bank</h2>
+    <p>Every answer is written in your voice, ready to speak. Each one includes what they're actually testing, delivery coaching, and which proof points to land.</p>
+  </div>
+
+  <div class="sec">Opening Questions</div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Tell us about yourself."</div><span class="qa-badge badge-what">Identity</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">I'll keep it focused on why I'm sitting here today.
+
+I'm currently a Business Development Manager with Milwaukee Tool — I manage their CQ and southern QLD mining territory, which means I'm on the road every week calling on the exact same mines and EPCM accounts Victaulic needs to grow in this region. I've got 202 active accounts across the Bowen Basin coal mines, the Santos and ConocoPhillips LNG projects, and the contractors who work across all of them.
+
+Before Milwaukee, I spent eight years in the Australian Army as an Infantry Reconnaissance Section 2IC, then moved into defence procurement and tactical analysis with Cubic Defence — so my foundation is reading complex environments quickly, building trusted relationships under pressure, and delivering outcomes without a safety net. I also run my own UAV inspection consultancy alongside my day job, which keeps me commercially sharp and genuinely invested in every decision I make.
+
+What draws me to Victaulic specifically is that your product solves a real, daily pain point at every mine I visit — hot works permits underground are a genuine operational burden, and the flexibility argument resonates immediately with maintenance planners dealing with advancing faces and changing layouts. I'm already in front of your customers. I want to be talking about your products when I'm there.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Can you communicate clearly under pressure? Do you ramble or are you structured? Do you understand why you're here, or are you just spraying applications? They want to see a natural career narrative that makes this move feel inevitable, not random.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Keep it under 2.5 minutes. Start strong — "I'll keep it focused" shows confidence and respect for their time. End with the transition to Victaulic so it feels like a natural career move, not a sideways step. Make eye contact when you say the last line. That's your hook.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label" style="color:var(--t3)">Proof Points</div>
+        <span class="proof-tag">202 accounts</span><span class="proof-tag">8yr ADF</span><span class="proof-tag">UAV business founder</span><span class="proof-tag">Same CQ territory</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Why Victaulic? Why leave Milwaukee?"</div><span class="qa-badge badge-why">Motivation</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Milwaukee is a fantastic company and I've learned an enormous amount there. But I'm a solution-seller at heart, and Victaulic's product solves a problem that has genuine engineering and safety impact at every mine I walk into. At Milwaukee I'm selling into a highly competitive, price-sensitive tool market. Victaulic's value proposition is different — you're not competing on price alone, you're competing on total installed cost, system performance, safety outcomes, and long-term reliability. That's the kind of conversation I want to be having.
+
+The other piece is the specification angle. Getting Victaulic onto an EPCM project spec means that relationship compounds over years — every spool, every shutdown, every system extension is a Victaulic purchase. That long-term, strategic account development work is where I think I'll do my best work. I've built the relationships. Now I want to bring a product to those relationships that genuinely changes how they operate.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Are you running away from something or running toward something? Are you going to leave us in 12 months too? Do you actually understand our business model or just want any sales job? They need to hear that you understand the spec-driven revenue model and that excites you.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Never badmouth Milwaukee — not even subtly. Frame it as "growing into a better fit." The spec angle is your killer line here. When you say "one spec equals years of MRO spend" — that tells them you understand how this business actually makes money. Pause slightly before the last sentence for emphasis.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"What do you know about Victaulic?"</div><span class="qa-badge badge-what">Homework</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Victaulic was founded in 1919 when Lieutenant Ernest Tribe patented the mechanical pipe coupling — the original motivation was joining artillery pipes quickly and safely in the field, which is a pretty compelling origin story for a product that's now in 140 countries.
+
+The company is privately held, headquartered in Easton Pennsylvania, and is the global leader in grooved mechanical pipe joining with around $574 million in annual revenue and approximately 5,000 employees across 15 manufacturing facilities.
+
+For Australia, the Eagle Farm Brisbane branch opened in 2018 and services the mining, oil and gas, and industrial markets from the Hunter Valley to Far North Queensland — which puts this CQ territory right in the heart of your growth target.
+
+Victaulic's differentiation is real: up to ten times faster installation than welding, zero hot works required, and verified reductions in downtime of up to 50%. Products are proven at the world's deepest mines — Mponeng in South Africa at 4 kilometres depth. The product range covers couplings, valves, fittings, fire protection systems, and grooving equipment — it's not a single product, it's a complete piping system solution.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Did you actually research us, or are you reading from the first Google result? They want specificity — dates, numbers, product names. They also want to see genuine enthusiasm for what the company does, not just "I looked at your website."</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Memorise these numbers cold: 1919, 140 countries, 15 facilities, Eagle Farm 2018, 10x faster, 50% downtime reduction, Mponeng 4km. Rattle them off confidently — it shows you took this seriously. End with "complete piping system solution" — it shows you understand the cross-sell model.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Technical Questions</div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Explain how a grooved coupling works to someone on site."</div><span class="qa-badge badge-how">Technical</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Picture a normal piece of pipe — what we do is run that pipe end through a roll-grooving machine that cold-forms a channel around the outside of the pipe, about 12mm back from the end. That groove is the key.
+
+Then you take two curved housing halves — ductile iron — and you place a rubber gasket over the joint where the two pipe ends meet. The gasket sits in a C-shape spanning both pipes. You clamp the two housing halves over the gasket, they lock into those grooves on both pipe ends, and you put in two bolts. That's it.
+
+Here's the clever part: the sealing is pressure-assisted. As the system pressure increases, it actually pushes the gasket lips harder against the pipe OD, which tightens the seal. You can visually confirm correct installation — when the bolt pads are metal-to-metal, it's done. No torque wrench, no X-ray inspection, no post-weld test.
+
+For the site team, it means no hot work permit underground, any qualified tradesperson can make the joint up, and if you need to change the layout six months later — undo two bolts, reconfigure, done.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Can you explain a technical concept simply and credibly? This separates candidates who memorised marketing copy from those who actually understand the product. They're also testing whether you can communicate with tradespeople on site — not just engineers in an office.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Practise this one out loud until it flows completely naturally. Use your hands — mime the two halves clamping together. "Picture a normal piece of pipe" is a great opening because it grounds the explanation in something physical. The "pressure-assisted seal" point is your credibility moment — it shows you understand the engineering, not just the sales pitch.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Rigid vs flexible coupling — when do you use each?"</div><span class="qa-badge badge-how">Technical</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Rigid couplings — Victaulic calls theirs Zero-Flex or Style 07 — create a joint that behaves like a welded connection. Minimal movement, high structural integrity. You use these where your pipe runs are well-supported, above ground on a proper pipe rack, and you don't expect ground movement or significant vibration.
+
+Flexible couplings — Style 77 being the workhorse — allow a small amount of angular deflection and axial movement at each joint. In an underground coal mine, that's critical. The ground moves as you extract coal. Longwall workings induce subsidence. Blasting creates vibration pulses. If every joint is rigid, those forces travel the full length of your pipe run and concentrate at bends and fittings — that's where you get fatigue failures. Put flexible couplings in and each joint absorbs a portion of that energy, and you get a much longer service life.
+
+Practically on site, I'd spec flexible couplings underground as the default on service water, dewatering, and compressed air lines — and rigid or flexible depending on the structural support situation for the surface CHPP piping.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Do you understand the application logic, not just the product names? Can you make a recommendation with reasoning? The "I'd spec flexible underground as the default" line is gold — it shows you're already thinking like a Victaulic rep making field recommendations.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">If they ask a follow-up on styles, know: Style 77 (flexible, 3/4–24", 1,000 psi), Style 07 (rigid, 1–12", 750 psi), Style W77 AGS (large-bore flexible, slurry service with Vic-Ring). End with the practical recommendation — it shows applied thinking, not textbook recall.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Tell us about the 769N pre-action valve."</div><span class="qa-badge badge-how">Technical</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">The FireLock NXT Series 769N is Victaulic's pre-action valve. It's a two-stage activation system — the pipe downstream stays dry until two independent triggers fire simultaneously. You get a detector signal from the fire detection system AND you need a sprinkler head to physically open. Only then does water enter the system.
+
+On a mine site, I'd specify pre-action systems in any underground area where accidental water discharge would be catastrophic: electrical substations and high-voltage switch rooms, the longwall electrical monorail, conveyor belt drive stations if they have sensitive electronics, and underground diesel refuelling bays. Flooding any of those with water from a false alarm is a serious safety and financial event.
+
+For areas where you're less concerned about accidental discharge — conveyor belt tunnels with accessible drainage, surface pump houses, CHPP chemical storage areas — a deluge valve setup makes more sense because simplicity and speed of response are the priority.
+
+The 769N is designed for maintainability: all internals are accessible and replaceable without removing the valve from the line, which is important for a mine where pulling a valve out of service means a permit, an isolation, and potentially a system shutdown.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Did you go beyond couplings? Knowing the 769N by name and being able to recommend WHERE to spec it shows genuine preparation. This will genuinely impress a technically-minded interviewer — most candidates won't have researched fire protection product lines.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">The maintainability point is your closer here — "all internals replaceable without removing the valve" shows you're thinking about the customer's operational reality, not just selling features. This is consultative selling demonstrated in a technical answer.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"What gasket for a coal mine dewatering application?"</div><span class="qa-badge badge-how">Technical</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">For a standard dewatering application — pumping mine water, which is typically a mix of groundwater and formation water, can be acidic or hard depending on the seam geology, but doesn't contain hydrocarbons — I'd specify Grade E EPDM gaskets. That's the standard and most common gasket in mining water service. EPDM handles a broad pH range, is compatible with most mine water chemistry, and is the same grade used in fire protection, so there's good distributor stock availability.
+
+If the mine is pumping backfill slurry or paste fill with cement grout, Grade E still works for the slurry itself, but I'd look at the AGS W77 coupling with the Vic-Ring insert for abrasive wear protection.
+
+If there's hydrocarbon contamination in the dewatering stream — not uncommon near diesel storage areas or workshop sumps — I'd switch to Grade O Nitrile to prevent chemical attack on the seal.
+
+A good early-stage question to ask the customer is about their specific water chemistry — pH swings, hydrocarbon potential, temperature range. That lets me spec the right gasket from day one rather than having a field failure six months in.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Can you make an informed recommendation and back it up? The fact that you end with "I'd ask about their water chemistry first" is exactly what they want to hear — it shows consultative selling instincts embedded in a technical answer. You're not just pushing Grade E because it's the default.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Sales & Territory Questions</div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"How would you develop a specification at a new mine?"</div><span class="qa-badge badge-how">Process</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Specifications are the most valuable work I'd do — they have a long tail of revenue that keeps paying. Here's how I'd approach it:
+
+First, understand the capital pipeline. Is there a shaft deepening, a new dragline pad, a CHPP expansion? I'd check the Queensland Coordinator-General's large projects register, talk to local EPCM contacts, and use my existing network to identify what's coming.
+
+Second, map the decision chain. EPCM engineering team designs it, mine owner approves the material spec, procurement places the order. I need touchpoints at all three levels — the design engineer who writes the P&ID, the asset owner who approves the spec, and procurement who releases the POs.
+
+Third, position myself as a technical resource, not a salesperson. Lunch-and-learns, product samples, installation demonstrations with grooving equipment. The spec gets written by someone who trusts the product.
+
+Fourth, protect the spec. Track the project through fabrication and construction. Sometimes procurement will try to substitute a competitor to save cost — that's where Victaulic's technical support proves total cost is actually lower with install labour factored in.
+
+Fifth, own the MRO. Get in front of the maintenance team before handover. They're the people ordering replacement couplings and gaskets for the life of the mine.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Do you understand the full spec-driven sales lifecycle? This is the entire Victaulic business model in one answer. They want to hear: identify the project → influence the spec → protect it through procurement → own the MRO tail. If you nail this, they know you get how this company makes money.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Number your steps. "First... Second... Third..." — it shows structured thinking. The "protect the spec" point separates you from someone who just knows how to sell. "Own the MRO" is your closer — it shows you're thinking about lifetime account value.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"How do you manage 4+ calls per day across a large territory?"</div><span class="qa-badge badge-how">Process</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">I've been doing exactly this at Milwaukee — 202 accounts, 12 geographic clusters across CQ.
+
+I plan in weekly loops, not random drives. I know which clusters I hit each day and I set those in stone unless an opportunity demands otherwise. Within each cluster I stack calls geographically so I'm not criss-crossing. Four calls a day is very achievable when routing is tight.
+
+CRM is how I stay disciplined. I log every call same day — outcome, action required, next contact date. That means my call list for tomorrow is half-written by end of today. When I'm on the road in Moranbah, I've got my Mackay calls already set for Thursday.
+
+For Victaulic, I'd add account tiering — A-accounts get monthly face-to-face minimum, B-accounts every 6-8 weeks, C-accounts quarterly with phone follow-up. And I'd use time efficiently — a morning briefing at a CHPP site gets you in front of three or four engineers in one hit. Building site access so I can do working visits, not just front-of-house calls.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">CRM discipline is a short-term KPI in the JD. They want to see you already live this, not that you'll learn it. Most field reps are terrible at CRM — if you can demonstrate daily same-day logging as a habit, you immediately stand out.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"How do you handle a customer resistant to switching from welding?"</div><span class="qa-badge badge-how">Objection</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">I start by not arguing. Resistance to change in a mine engineering team is a sign that the current approach is working for them at some level, and if I come in dismissing that, I lose the conversation immediately.
+
+My approach is to find a small application where I can prove the concept with low risk. Not "replace your entire dewatering system" — but "let's use grooved on this one bypass spool we're adding to the pump pit. You keep the welded main, we do the spur in grooved, and you can compare the installation time and the maintenance access yourself."
+
+Once they have their own experience as the data — not my brochure — the conversation changes. I'd also be honest about where grooved isn't the right answer. If I show I'm not just pushing product, they'll trust me when I say grooved is the right call somewhere else.
+
+I'd bring in Victaulic's technical team for a formal lunch-and-learn. Mining engineers respond well to technical depth from someone who has real application experience.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Classic objection handling test. The answer they want: empathise, don't argue, prove with evidence, be the expert not the pusher. Being honest about product limitations is a sign of maturity that builds long-term trust — and trust is what gets you onto specifications.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Tell me about a deal you lost."</div><span class="qa-badge badge-why">Self-awareness</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Early at Milwaukee, I missed a large end-of-financial-year tool order with a major coal contractor in the Mackay area. I had the relationship, I thought I had the order, and then it went to a competitor at a lower price point. I hadn't asked the right closing question — I assumed the relationship would carry it without nailing down the actual purchase commitment and timeline.
+
+What I did: I called the procurement manager the day after the order went through. I didn't whinge about it or ask for a second chance. I asked directly what the decision came down to and whether there was anything about our offer that had missed the mark. They told me: price, but also that the competitor had been there a week earlier with stock on the truck.
+
+Two lessons. First, always close with a specific commitment — not "you'll give me the order" but "can we get this raised as a PO by the 25th?" Second, be present at crunch time. The competitor who won was there more often in the last two weeks of June. I adjusted my call cadence on key accounts in the lead-up to every EOFY and it hasn't happened again.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Self-awareness and growth. They don't care about the loss — they care about what you did about it. The fact that you called the customer the next day and asked for honest feedback shows maturity. The fact that you changed your behaviour shows you actually learn.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Keep it brief. Don't over-apologise or over-explain. The power is in the two lessons at the end. State them clearly and move on. If they want more detail, they'll ask.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Behavioural Questions</div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Building a relationship from scratch with a difficult stakeholder."</div><span class="qa-badge badge-how">Relationship</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">At Milwaukee, I was brought into an account where my predecessor had burned the relationship with the procurement manager at a major coal mine — there had been a delivery failure and it had been handled badly. The site told the distributor they didn't want Milwaukee reps on site.
+
+I called the procurement manager directly. Introduced myself and said I'd heard there had been issues and I wanted to understand what went wrong before I asked for anything. I listened. I didn't defend what happened before me. I asked what would need to change before they'd consider giving us a chance again.
+
+He said two things: reliable delivery, and a rep who shows up when they say they will. Simple asks. I set up a monthly review call and committed to being on site whenever I said I would be, no exceptions. Over three months, the relationship rebuilt to a product trial, then a tool category, then gradually most of their previous spend.
+
+The lesson: you can't buy your way out of a relationship problem. You rebuild it by doing what you say, when you say it, consistently.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">How you handle inherited problems and difficult customers. The "I listened, I didn't defend" line is critical — it shows emotional intelligence. The structured rebuild (trial → category → full spend) shows you're methodical, not just winging it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"How do you learn a technical product quickly?"</div><span class="qa-badge badge-how">Capability</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">When I joined Milwaukee, I had a background in defence and logistics — not power tools. Within my first six weeks I had to be competent enough to walk into a workshop at a coal mine and have a credible conversation with tradespeople who'd been using power tools for 25 years.
+
+I requested every product available in Australia for hands-on time. I used them, took them apart where I could, read every spec sheet and application guide. I spent time with Milwaukee's application engineers and asked them the questions I'd been stumped on in the field. I also asked for brutally honest feedback from customers — "what do I need to know before we talk again?"
+
+I also started my UAV consultancy around the same period, which required learning aviation regulations, photogrammetry, and inspection reporting from scratch while building a client base. If anything, that taught me that technical credibility comes from genuine curiosity and application, not memorisation.
+
+For Victaulic, I've already started that process. I've been reading product literature, watching installation demonstrations, and working through the engineering specifications for the coupling range and the FireLock system. I want to walk in on day one with a foundation, not a blank page.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">End by referencing specific Victaulic prep you've done — "I've been reading about the 769N pre-action system and the AGS coupling range" — it shows genuine intent and initiative, not just a generic "I learn fast" claim. This is your chance to prove it in real time.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"How does your military background prepare you?"</div><span class="qa-badge badge-why">Differentiator</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">A few things directly.
+
+First, operating effectively with incomplete information under time pressure — which is every mine site. In Reconnaissance, you make decisions with what's available, not waiting for perfect conditions. That translates to field sales: read the account, make a call on what they need, act, adjust based on what you learn.
+
+Second, physical and mental endurance. This territory is Rockhampton to Mackay to Emerald — serious road time, early starts, late arrivals. You need to be as sharp on Thursday afternoon as you were Monday morning. The Army built a very high baseline for that.
+
+Third, operating without supervision. As a Section 2IC in Reconnaissance, you're often the senior person on the ground making calls that matter. In a home-office field sales role, that autonomous discipline is the difference between a high performer and someone who needs constant management.
+
+Fourth, building trust quickly with people from different backgrounds. Mine sites have everyone from engineers to underground operators to admin. The Army taught me to read people and calibrate my communication style accordingly. That's not a soft skill — it's a commercial advantage.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">Be matter-of-fact. Practical commercial translation, not war stories. Mining culture respects military service — let it speak for itself. Number your points ("A few things — first, second, third, fourth") for clarity. Don't oversell it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Closing Questions</div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"What challenges do you see in this territory?"</div><span class="qa-badge badge-close">Strategy</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">Three things.
+
+First, it's a big geography with long drives — Rocky to Moranbah is three hours, Mackay to Emerald is two hours. The only way to manage that efficiently is ruthless planning and making sure I'm extracting maximum value out of every trip.
+
+Second, CQ coal is cyclical — commodity prices drive investment. Right now Bowen Basin coking coal is supporting strong activity, but that can shift. The counter is diversifying: Victaulic's mining application is strong but there's also LNG infrastructure, water utilities, and industrial sites in this region.
+
+Third, product substitution risk from Gruvlok. Where Victaulic isn't on the spec, a lower-priced grooved coupling can get in the door. The antidote is being early in the specification process — deep relationships with the EPCM engineering teams who write the material schedules.
+
+I see these as manageable challenges. The territory has a lot of upside — Bowen Basin expansions, new projects, strong Victaulic position if I can get in front of the right people early.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--blue)"></span><span style="color:var(--blue)">What They're Testing</span></div>
+        <div class="testing-text">Strategic thinking. Being honest about challenges shows confidence, not weakness. But the critical test is whether you pivot from "challenge" to "how I'd manage it." Every challenge should end with your approach. Naming Gruvlok by name shows you've researched the competitive landscape.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"What salary are you looking for?"</div><span class="qa-badge badge-close">Commercial</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--green)"></span><span style="color:var(--green)">Your Answer</span></div>
+        <div class="answer-text">For a specialist territory management role in the mining industrial sector, I'm looking in the $130-180K base range plus performance incentives — though I'm flexible depending on the full package structure, vehicle arrangement, and travel support. I'm more interested in the right role and the right trajectory than optimising the base number.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">Delivery Coaching</span></div>
+        <div class="delivery-text">If this comes early in the interview, deflect: "I'm focused on finding the right fit first — happy to discuss package once we both agree this is a match." If it comes at the end and feels natural, give the range. Never apologise for your number. State it and move on.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" onclick="this.classList.toggle('open')">
+    <div class="qa-head"><span class="arrow">&#9654;</span><div class="qa-q">"Do you have any questions for us?"</div><span class="qa-badge badge-close">Power Move</span></div>
+    <div class="qa-body">
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--red)"></span><span style="color:var(--red)">NEVER Say "No, I Think You've Covered Everything"</span></div>
+        <div class="testing-text">This is the most important moment of the interview. Most people blow it by being polite. You're going to use it to change the power dynamic entirely.</div>
+      </div>
+      <div class="qa-section">
+        <div class="qa-section-label"><span class="dot" style="background:var(--gold)"></span><span style="color:var(--gold)">The Strategy</span></div>
+        <div class="delivery-text">Ask 2-3 genuine questions from your Live Mode list. Save the Visualization Question for absolute last:
+
+"If you hire me today, how will you know in a year's time that I was the right fit?"
+
+This forces them to stop thinking of you as a candidate and start visualizing you working there — succeeding. Their answer tells you exactly what they value. Use it for your final closing statement:
+
+"That aligns with my experience at [mirror their answer]. At Milwaukee, I achieved exactly that by [specific example]. I'm confident I can deliver the same results here."
+
+This is the last thing they hear. Make it count.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- STAR STORIES — FULL NARRATIVES         -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="p-stories">
+  <div class="card">
+    <h2>STAR Stories</h2>
+    <p>Full spoken narratives. Each is 90-120 seconds. Practise out loud — the ones you rehearse are the ones you deliver well.</p>
+  </div>
+
+  <div class="story" onclick="this.classList.toggle('open')">
+    <div class="story-head">
+      <div class="story-num">1</div>
+      <div class="story-info">
+        <div class="story-title">Building Elevated Imagery from Zero</div>
+        <div class="story-use">Use for: "Built something from scratch" / "Biggest achievement" / "Entrepreneurial initiative"</div>
+        <div class="story-time">~100 seconds</div>
+      </div>
+    </div>
+    <div class="story-body">
+      <div class="star-label">Situation</div>
+      <div class="star-text">In 2021, I saw a clear gap in the market — industrial and infrastructure clients needed UAV inspection services, but most providers either lacked the operational discipline for consistent deliverables or couldn't communicate outputs in a format engineers and asset managers could actually use. I decided to build that business myself.</div>
+      <div class="star-label">Task</div>
+      <div class="star-text">Start a UAV inspection business from zero — no existing client base, no brand, and a market that was still learning what it could get from aerial inspection. I needed to build the commercial side, the operational capability, and the reporting standards simultaneously.</div>
+      <div class="star-label">Action</div>
+      <div class="star-text">I got my Remote Pilot Licence through CASA, acquired the platforms and software — DJI, Pix4D, DroneDeploy — and started building pipeline through cold outreach and referral networks across engineering, construction, and infrastructure clients. I designed every proposal myself — scope, deliverables, assumptions, safety management, schedule, and pricing — so clients could make confident decisions without needing to understand UAV operations. I standardised the output format so every inspection report looked the same, integrated cleanly into engineering workflows, and was ready for direct use in reports.</div>
+      <div class="star-label">Result</div>
+      <div class="star-text">I grew the business to nationally-deployed operations within three years, with a client base built almost entirely on repeat and referral business. Revenue grew approximately 40% year-on-year through reliable output quality alone — without heavy marketing spend. The business proved that operational discipline was the differentiator in that market.</div>
+      <div class="star-shows">Shows: Commercial initiative, full-cycle ownership, proposal writing, operational planning, ability to build trust in a technical environment.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="this.classList.toggle('open')">
+    <div class="story-head">
+      <div class="story-num">2</div>
+      <div class="story-info">
+        <div class="story-title">Winning Trust at a Mine Site — The Technical Sale</div>
+        <div class="story-use">Use for: "Complex sale" / "Selling to technical stakeholders" / "Building credibility quickly"</div>
+        <div class="story-time">~110 seconds</div>
+      </div>
+    </div>
+    <div class="story-body">
+      <div class="star-label">Situation</div>
+      <div class="star-text">When I took on the Queensland territory for Milwaukee Tools, a number of the large mine sites had established relationships with existing suppliers and were resistant to trying new products — particularly around premium-priced smart-tool platforms where the ROI wasn't immediately obvious to site maintenance teams.</div>
+      <div class="star-label">Task</div>
+      <div class="star-text">Break through the inertia at a key mine site account, get a trial in place, and convert that trial into a committed rollout that procurement could approve.</div>
+      <div class="star-label">Action</div>
+      <div class="star-text">Rather than leading with product specs, I spent my first two visits understanding their operation — what tools were in use, what the failure and downtime patterns looked like, and what was frustrating the maintenance team. I then proposed a structured trial: specific tools, defined success criteria, a clear timeline, and a summary report at the end that I would write for them. I presented to both the maintenance supervisor and the procurement coordinator at the same time so there were no information gaps between them. When the trial produced better-than-expected outcomes, the decision to expand was straightforward because both the operational and commercial cases had been built before the trial started.</div>
+      <div class="star-label">Result</div>
+      <div class="star-text">The trial converted to a full workshop rollout and became one of my strongest accounts. More importantly, the methodology — discovery first, structured trial, dual stakeholder alignment — became my standard approach for breaking into mine site accounts.</div>
+      <div class="star-shows">Shows: Consultative selling, technical credibility, stakeholder alignment, proposal discipline, account development. Maps directly to how Victaulic specification work operates.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="this.classList.toggle('open')">
+    <div class="story-head">
+      <div class="story-num">3</div>
+      <div class="story-info">
+        <div class="story-title">Defence Governance — Zero Tolerance at Cubic Defence</div>
+        <div class="story-use">Use for: "High-compliance environment" / "Documentation discipline" / "Security-sensitive context"</div>
+        <div class="story-time">~90 seconds</div>
+      </div>
+    </div>
+    <div class="story-body">
+      <div class="star-label">Situation</div>
+      <div class="star-text">At Cubic Defence, I managed procurement and inventory for mission-critical defence technologies — systems where incorrect documentation, traceability failures, or supply chain errors had real operational consequences. At the same time, I was also supporting Tactical Analyst functions, producing decision-support reporting based on UAV-derived intelligence outputs.</div>
+      <div class="star-label">Task</div>
+      <div class="star-text">Maintain absolute documentation integrity across complex procurement cycles while supporting time-sensitive analytical reporting — in an environment where there was no tolerance for errors and no room for informal workarounds.</div>
+      <div class="star-label">Action</div>
+      <div class="star-text">I implemented structured tracking across the full procurement lifecycle using SAP, Oracle, LMIS, and LTMIS — ensuring every item had a complete trail from requisition through receipt, storage, and issue. I built reporting templates that made status, risk, and readiness visible to senior stakeholders without requiring them to dig into the underlying data. For the analytical side, I applied the same discipline to information assessment — filtering evidence, identifying patterns, and presenting clear conclusions rather than raw data.</div>
+      <div class="star-label">Result</div>
+      <div class="star-text">Maintained full traceability and accountability throughout my tenure with zero reportable compliance failures. The reporting discipline I developed there became the foundation for how I approach CRM, pipeline management, and sales reporting in every commercial role since.</div>
+      <div class="star-shows">Shows: Compliance discipline, defence environment experience, senior-ready reporting, systems expertise (SAP/Oracle). Translates to: CRM discipline, accurate forecasting, governance credibility.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="this.classList.toggle('open')">
+    <div class="story-head">
+      <div class="story-num">4</div>
+      <div class="story-info">
+        <div class="story-title">Remote UAV Deployment — Single Window, Zero Margin</div>
+        <div class="story-use">Use for: "Complex operational project" / "Risk management" / "Delivering in a difficult environment"</div>
+        <div class="story-time">~100 seconds</div>
+      </div>
+    </div>
+    <div class="story-body">
+      <div class="star-label">Situation</div>
+      <div class="star-text">An infrastructure client needed an inspection of an elevated asset in a restricted area — airspace constraints, limited site access windows, and a hard deadline driven by a maintenance shutdown schedule. The asset was in a location where a second deployment would be expensive and logistically complex.</div>
+      <div class="star-label">Task</div>
+      <div class="star-text">Plan and execute the inspection in a single deployment window, managing all constraints in advance so there were no surprises on the day, and deliver a client-ready output in time for the maintenance decision.</div>
+      <div class="star-label">Action</div>
+      <div class="star-text">I worked through every constraint systematically before mobilising: CASA airspace authorisation applied and cleared in advance, site access permissions secured, equipment prep with redundancy — backup battery sets, backup SD cards, pre-flight checks logged — weather monitoring for the window, and mission planning that covered every angle and altitude needed for complete coverage. On the day, the mission ran to plan. Post-capture, I processed the data within 48 hours and delivered the report in the client's preferred format with annotations flagging every finding that required attention.</div>
+      <div class="star-label">Result</div>
+      <div class="star-text">Inspection completed in a single deployment window, on deadline, with zero rework required. The client used the output directly in their maintenance report. They became a repeat client and referred two others.</div>
+      <div class="star-shows">Shows: Remote operations planning, risk management, operational discipline, delivery under constraints, client-ready quality. Translates to: autonomous field work, pre-call preparation, single-visit effectiveness.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="this.classList.toggle('open')">
+    <div class="story-head">
+      <div class="story-num">5</div>
+      <div class="story-info">
+        <div class="story-title">Managing 202 Accounts Across Remote Queensland</div>
+        <div class="story-use">Use for: "Large territory" / "Prioritisation" / "CRM discipline" / "Self-management"</div>
+        <div class="story-time">~100 seconds</div>
+      </div>
+    </div>
+    <div class="story-body">
+      <div class="star-label">Situation</div>
+      <div class="star-text">The Queensland territory I manage for Milwaukee Tools covers 202 accounts across a geography that spans from Brisbane to far north Queensland — including remote mine sites in the Bowen Basin that require multi-day trips. Without a structured approach, it would be easy to over-invest in visible accounts near the coast and under-serve the high-value remote accounts that drive the most revenue.</div>
+      <div class="star-label">Task</div>
+      <div class="star-text">Build a territory management system that ensures every account gets the right level of attention, that remote and high-value accounts aren't neglected, and that pipeline and CRM reporting always reflects reality.</div>
+      <div class="star-label">Action</div>
+      <div class="star-text">I clustered the territory into 12 geographic run zones and built an annual run calendar around travel efficiency — grouping accounts by proximity to minimise drive time and maximise face time. I prioritised accounts by visit frequency based on revenue potential and relationship stage, and flagged overdue accounts for immediate attention in each cluster. Every customer interaction is logged in Salesforce on the day, and I review pipeline weekly against monthly targets. When a deal stalls, I have a process for re-engaging rather than letting it age.</div>
+      <div class="star-label">Result</div>
+      <div class="star-text">Full territory coverage maintained across all 202 accounts, including remote mine sites. No account has been left unvisited for more than a planned interval. Pipeline reporting is current and trusted by management. The disciplined approach has produced consistent territory growth and a clearly mapped path to target.</div>
+      <div class="star-shows">Shows: Territory planning, prioritisation, CRM discipline, pipeline management, independent self-management. This is the story that maps most directly to the Victaulic JD — same territory, same discipline, proven system.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- DEBRIEF                                -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="p-debrief">
+  <div class="card">
+    <h2>Post-Interview Debrief</h2>
+    <p style="margin-bottom:14px">Fill this within 30 minutes while everything is fresh. Be honest with yourself.</p>
+    <label>How did it go? (1-10)</label>
+    <input type="range" min="1" max="10" value="5" id="d-score" style="padding:4px 0" oninput="document.getElementById('d-num').textContent=this.value;saveDebrief()">
+    <div style="text-align:center;font-size:32px;font-weight:800;color:var(--gold);margin-bottom:16px" id="d-num">5</div>
+
+    <label>What went well? What did you nail?</label>
+    <textarea id="d-good" rows="4" oninput="saveDebrief()"></textarea>
+
+    <label>What didn't land? What would you change?</label>
+    <textarea id="d-improve" rows="4" oninput="saveDebrief()"></textarea>
+
+    <label>Their answer to "how will you know in a year I was the right fit?"</label>
+    <textarea id="d-viz" rows="4" oninput="saveDebrief()" placeholder="Write down exactly what they said. This tells you what they value most and shapes your follow-up."></textarea>
+
+    <label>Anything that concerned you about the role?</label>
+    <textarea id="d-flags" rows="3" oninput="saveDebrief()"></textarea>
+
+    <label>Names, details, specifics to remember</label>
+    <textarea id="d-details" rows="3" oninput="saveDebrief()" placeholder="Interviewer names, things they mentioned, specific projects, timelines..."></textarea>
+
+    <label>Follow-up actions</label>
+    <textarea id="d-actions" rows="4" oninput="saveDebrief()" placeholder="- Thank you email within 24 hours (reference something specific they said)&#10;- Research [topic they mentioned]&#10;- Follow up on [date they gave]"></textarea>
+
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-gold" onclick="saveToHistory()">Save to Interview History</button>
+      <button class="btn btn-out" onclick="clearCurrent()">Clear for Next Interview</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<script>
+// ─── Navigation ───
+function go(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  const map={live:'Live',prep:'Prep',research:'Research',qa:'Q&A',stories:'Stories',debrief:'Debrief'};
+  [...document.querySelectorAll('nav button')].find(b=>b.textContent===map[id])?.classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// ─── Timer ───
+let _ti=null,_ts=0;
+function timerStart(){if(_ti)return;_ti=setInterval(()=>{_ts++;document.getElementById('timer').textContent=pad(Math.floor(_ts/60))+':'+pad(_ts%60)},1000)}
+function timerPause(){clearInterval(_ti);_ti=null}
+function timerReset(){timerPause();_ts=0;document.getElementById('timer').textContent='00:00'}
+function pad(n){return String(n).padStart(2,'0')}
+
+// ─── Company Research ───
+async function doResearch(){
+  const name=document.getElementById('research-input').value.trim();
+  if(!name)return;
+  const status=document.getElementById('research-status');
+  const linksEl=document.getElementById('research-links');
+  status.textContent='Searching...';
+
+  // Open research tabs
+  linksEl.innerHTML=`
+    <a href="https://www.google.com/search?q=${encodeURIComponent(name+' company Australia')}" target="_blank">Google</a>
+    <a href="https://www.google.com/search?q=site:linkedin.com+${encodeURIComponent(name)}+company" target="_blank">LinkedIn</a>
+    <a href="https://news.google.com/search?q=${encodeURIComponent(name)}" target="_blank">Google News</a>
+    <a href="https://www.google.com/search?q=${encodeURIComponent(name)}+glassdoor+reviews" target="_blank">Glassdoor</a>
+    <a href="https://www.google.com/search?q=${encodeURIComponent(name)}+annual+report+revenue+employees" target="_blank">Financials</a>
+    <a href="https://www.google.com/search?q=${encodeURIComponent(name)}+competitors+market+position" target="_blank">Competitors</a>
+  `;
+
+  // Try Wikipedia
+  try{
+    const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`);
+    if(r.ok){
+      const d=await r.json();
+      if(d.extract){
+        document.getElementById('wiki-card').style.display='block';
+        document.getElementById('wiki-text').textContent=d.extract;
+        document.getElementById('wiki-link').href=d.content_urls?.desktop?.page||'#';
+        status.textContent='Wikipedia summary loaded. Open the links above for deeper research.';
+      } else {
+        status.textContent='No Wikipedia match. Use the research links above.';
+      }
+    } else {
+      // Try with spaces replaced
+      const r2=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g,'_'))}`);
+      if(r2.ok){
+        const d2=await r2.json();
+        if(d2.extract){
+          document.getElementById('wiki-card').style.display='block';
+          document.getElementById('wiki-text').textContent=d2.extract;
+          document.getElementById('wiki-link').href=d2.content_urls?.desktop?.page||'#';
+          status.textContent='Wikipedia summary loaded.';
+        }
+      } else {
+        status.textContent='No Wikipedia match. Use the research links above to gather intel.';
+      }
+    }
+  }catch(e){
+    status.textContent='Could not reach Wikipedia. Use the research links above.';
+  }
+}
+
+// ─── Persistence ───
+const SK='caraCoach2';
+function saveNotes(){
+  const s=load()||{};
+  s.notes=document.getElementById('live-notes').value;
+  save(s);
+}
+function saveBeat(){
+  const s=load()||{};
+  s.beatB=document.getElementById('beat-b').value;
+  s.beatE=document.getElementById('beat-e').value;
+  s.beatA=document.getElementById('beat-a').value;
+  s.beatT=document.getElementById('beat-t').value;
+  save(s);
+}
+function saveDebrief(){
+  const s=load()||{};
+  ['d-score','d-good','d-improve','d-viz','d-flags','d-details','d-actions'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)s[id]=el.value;
+  });
+  save(s);
+}
+function saveIntel(){
+  const s=load()||{};
+  s.intel={};
+  document.querySelectorAll('[id^="i-"]').forEach(el=>{s.intel[el.id]=el.innerHTML});
+  save(s);
+}
+function save(s){s.ts=Date.now();localStorage.setItem(SK,JSON.stringify(s))}
+function load(){try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}}
+
+function restoreState(){
+  const s=load();if(!s)return;
+  if(s.notes)document.getElementById('live-notes').value=s.notes;
+  if(s.beatB)document.getElementById('beat-b').value=s.beatB;
+  if(s.beatE)document.getElementById('beat-e').value=s.beatE;
+  if(s.beatA)document.getElementById('beat-a').value=s.beatA;
+  if(s.beatT)document.getElementById('beat-t').value=s.beatT;
+  ['d-score','d-good','d-improve','d-viz','d-flags','d-details','d-actions'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&s[id]){el.value=s[id];if(id==='d-score')document.getElementById('d-num').textContent=s[id]}
+  });
+  if(s.intel)Object.entries(s.intel).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.innerHTML=v});
+}
+
+function saveToHistory(){
+  const h=JSON.parse(localStorage.getItem('caraHistory')||'[]');
+  const s=load()||{};
+  s.company=document.getElementById('research-input').value;
+  s.date=new Date().toISOString();
+  h.unshift(s);
+  localStorage.setItem('caraHistory',JSON.stringify(h.slice(0,30)));
+  alert('Saved to history.');
+}
+function clearCurrent(){
+  if(!confirm('Clear all current interview data? (History is preserved)'))return;
+  localStorage.removeItem(SK);
+  location.reload();
+}
+
+// Auto-save intel on edit
+document.querySelectorAll('[contenteditable]').forEach(el=>el.addEventListener('input',saveIntel));
+
+restoreState();
+</script>
+</body>
+</html>

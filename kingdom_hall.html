@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kingdom Hall — Command Centre</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+/* Header */
+header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.header-badge { background: #8b5cf6; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; }
+header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+.cong-name { font-size: 12px; color: #8b5cf6; cursor: pointer; border: 1px solid transparent; padding: 2px 6px; border-radius: 4px; transition: 0.15s; }
+.cong-name:hover { border-color: #8b5cf630; background: #8b5cf610; }
+.cong-input { font-size: 12px; color: #8b5cf6; background: #0f1117; border: 1px solid #8b5cf6; padding: 2px 6px; border-radius: 4px; outline: none; width: 200px; }
+.header-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.header-links a { font-size: 11px; color: #666; text-decoration: none; padding: 5px 10px; border: 1px solid #2a2d3a; border-radius: 6px; transition: 0.15s; }
+.header-links a:hover { color: #8b5cf6; border-color: #8b5cf640; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; background: #13151f; border-bottom: 1px solid #2a2d3a; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tab { padding: 12px 18px; font-size: 12px; font-weight: 600; color: #555; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: 0.15s; }
+.tab:hover { color: #aaa; background: #1a1d2740; }
+.tab.active { color: #8b5cf6; border-bottom-color: #8b5cf6; }
+
+/* Main */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.card-title { font-size: 15px; font-weight: 700; color: #fff; }
+.card-sub { font-size: 12px; color: #555; }
+
+/* Section title */
+.section-title { font-size: 11px; font-weight: 700; color: #8b5cf6; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px; }
+
+/* Buttons */
+.btn { padding: 8px 16px; font-size: 12px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: 0.15s; }
+.btn-primary { background: #8b5cf6; color: #fff; }
+.btn-primary:hover { background: #7c3aed; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-danger { background: #e74c3c20; color: #e74c3c; border: 1px solid #e74c3c30; }
+.btn-danger:hover { background: #e74c3c30; }
+.btn-ghost { background: transparent; color: #666; border: 1px solid #2a2d3a; }
+.btn-ghost:hover { color: #8b5cf6; border-color: #8b5cf640; }
+
+/* Forms */
+.form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+.form-group label { font-size: 10px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.8px; }
+.form-group input, .form-group select, .form-group textarea { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; padding: 8px 10px; font-size: 13px; color: #e8e8e8; font-family: inherit; outline: none; transition: 0.15s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #8b5cf6; }
+.form-group textarea { resize: vertical; min-height: 60px; }
+.form-group select { appearance: auto; }
+
+/* Table-like rows */
+.item-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #2a2d3a15; transition: 0.1s; flex-wrap: wrap; }
+.item-row:hover { background: #1a1d2780; }
+.item-row:last-child { border-bottom: none; }
+.item-label { font-size: 13px; color: #e8e8e8; flex: 1; min-width: 120px; }
+.item-meta { font-size: 11px; color: #555; }
+.item-actions { display: flex; gap: 6px; }
+
+/* Status badges */
+.badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-preparing { background: #f39c1220; color: #f39c12; }
+.badge-ready { background: #27ae6020; color: #27ae60; }
+.badge-completed { background: #8b5cf620; color: #8b5cf6; }
+.badge-not-started { background: #e74c3c20; color: #e74c3c; }
+.badge-drafting { background: #f39c1220; color: #f39c12; }
+
+/* Checklist */
+.check-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #2a2d3a20; cursor: pointer; transition: 0.15s; }
+.check-item:hover { background: #1a1d2780; }
+.check-box { width: 22px; height: 22px; border: 2px solid #2a2d3a; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+.check-item.checked .check-box { background: #8b5cf6; border-color: #8b5cf6; }
+.check-item.checked .check-box::after { content: '\2713'; color: #fff; font-size: 13px; font-weight: 700; }
+.check-item.checked .check-label { color: #555; text-decoration: line-through; }
+.check-label { font-size: 13px; color: #e8e8e8; }
+.check-sub { font-size: 11px; color: #444; margin-top: 2px; }
+
+/* Link cards */
+.link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.link-card { display: block; background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; text-decoration: none; transition: 0.15s; }
+.link-card:hover { border-color: #8b5cf640; transform: translateY(-1px); }
+.link-card .lc-icon { font-size: 24px; margin-bottom: 8px; }
+.link-card .lc-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.link-card .lc-desc { font-size: 11px; color: #555; }
+
+/* Empty state */
+.empty { text-align: center; padding: 40px 20px; color: #333; font-size: 13px; }
+
+/* Modal overlay */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f111790; z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 24px; width: 90%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+.modal h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* Stats row */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px; text-align: center; }
+.stat-num { font-size: 28px; font-weight: 800; color: #8b5cf6; }
+.stat-label { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  header { padding: 12px 16px; }
+  .main { padding: 16px 12px; }
+  .form-row { flex-direction: column; }
+  .form-group { min-width: 100%; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span class="header-badge">ELDER</span>
+    <h1>Kingdom Hall</h1>
+    <span class="cong-name" id="congNameDisplay" onclick="editCongName()" title="Click to edit"></span>
+  </div>
+  <div class="header-links">
+    <a href="https://www.jw.org" target="_blank">jw.org</a>
+    <a href="https://www.jw.org/en/online-help/jw-library/" target="_blank">JW Library</a>
+    <a href="https://wol.jw.org" target="_blank">WOL</a>
+    <a href="home.html">Home</a>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="week">This Week</div>
+  <div class="tab" data-tab="talks">My Talks</div>
+  <div class="tab" data-tab="study">Bible Study</div>
+  <div class="tab" data-tab="schedule">Schedule</div>
+  <div class="tab" data-tab="duties">Elder Duties</div>
+  <div class="tab" data-tab="media">Media & AV</div>
+  <div class="tab" data-tab="links">Links & Tools</div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════
+     THIS WEEK
+═══════════════════════════════════════════ -->
+<div class="panel active" id="panelWeek">
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">This Week's Meetings</div>
+      <button class="btn btn-primary btn-sm" onclick="openMeetingModal()">+ Add Part</button>
+    </div>
+    <div id="weekMidweek">
+      <div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-bottom:8px;margin-top:4px;">Midweek Meeting</div>
+      <div id="midweekParts"></div>
+    </div>
+    <div id="weekWeekend" style="margin-top:18px;">
+      <div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-bottom:8px;">Weekend Meeting</div>
+      <div id="weekendParts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MY TALKS
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelTalks">
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">Public Talks</div>
+      <button class="btn btn-primary btn-sm" onclick="openTalkModal()">+ Add Talk</button>
+    </div>
+    <div id="talksList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     BIBLE STUDY NOTES
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelStudy">
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">Bible Study Notes</div>
+      <button class="btn btn-primary btn-sm" onclick="openStudyModal()">+ Add Note</button>
+    </div>
+    <div id="studyList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CONGREGATION SCHEDULE
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelSchedule">
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">Congregation Schedule</div>
+      <button class="btn btn-primary btn-sm" onclick="openScheduleModal()">+ Add Assignment</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:10px;color:#555;font-weight:700;letter-spacing:0.8px;">MONTH</label>
+      <input type="month" id="scheduleMonth" style="background:#0f1117;border:1px solid #2a2d3a;border-radius:6px;padding:6px 10px;font-size:13px;color:#e8e8e8;outline:none;margin-left:8px;" onchange="renderSchedule()">
+    </div>
+    <div id="scheduleList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ELDER DUTIES
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelDuties">
+  <div style="margin-bottom:12px;">
+    <label style="font-size:10px;color:#555;font-weight:700;letter-spacing:0.8px;">MONTH</label>
+    <input type="month" id="dutiesMonth" style="background:#0f1117;border:1px solid #2a2d3a;border-radius:6px;padding:6px 10px;font-size:13px;color:#e8e8e8;outline:none;margin-left:8px;" onchange="renderDuties()">
+  </div>
+  <div class="stats-row" id="dutiesStats"></div>
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">Activity Log</div>
+      <button class="btn btn-primary btn-sm" onclick="openDutyModal()">+ Log Activity</button>
+    </div>
+    <div id="dutiesList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MEDIA & AV
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelMedia">
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title">Pre-Meeting Checklist</div>
+      <button class="btn btn-ghost btn-sm" onclick="resetChecklist()">Reset</button>
+    </div>
+    <div id="checklistItems"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LINKS & TOOLS
+═══════════════════════════════════════════ -->
+<div class="panel" id="panelLinks">
+  <div class="section-title">Existing Tools</div>
+  <div class="link-grid" style="margin-bottom:24px;">
+    <a href="jw_library.html" class="link-card">
+      <div class="lc-icon">&#128218;</div>
+      <div class="lc-title">JW Library</div>
+      <div class="lc-desc">Resource manager, talks, study library</div>
+    </a>
+    <a href="media_training.html" class="link-card">
+      <div class="lc-icon">&#127908;</div>
+      <div class="lc-title">Media Training</div>
+      <div class="lc-desc">Full media attendant training tool</div>
+    </a>
+    <a href="north_congregation_media.html" class="link-card">
+      <div class="lc-icon">&#127959;</div>
+      <div class="lc-title">North Congregation Media Guide</div>
+      <div class="lc-desc">North Congregation specific media guide</div>
+    </a>
+  </div>
+
+  <div class="section-title">Quick Links</div>
+  <div class="link-grid">
+    <a href="https://www.jw.org" target="_blank" class="link-card">
+      <div class="lc-icon">&#127760;</div>
+      <div class="lc-title">jw.org</div>
+      <div class="lc-desc">Official Jehovah's Witnesses website</div>
+    </a>
+    <a href="https://www.jw.org/en/online-help/jw-library/" target="_blank" class="link-card">
+      <div class="lc-icon">&#128214;</div>
+      <div class="lc-title">JW Library App</div>
+      <div class="lc-desc">Bible and publications app</div>
+    </a>
+    <a href="https://wol.jw.org" target="_blank" class="link-card">
+      <div class="lc-icon">&#128269;</div>
+      <div class="lc-title">Watchtower Online Library</div>
+      <div class="lc-desc">Full publications search</div>
+    </a>
+    <a href="https://stream.jw.org" target="_blank" class="link-card">
+      <div class="lc-icon">&#9654;</div>
+      <div class="lc-title">JW Stream</div>
+      <div class="lc-desc">Meeting and convention streaming</div>
+    </a>
+  </div>
+</div>
+
+</div><!-- .main -->
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Meeting Part Modal -->
+<div class="modal-overlay" id="meetingModal">
+<div class="modal">
+  <h3 id="meetingModalTitle">Add Meeting Part</h3>
+  <input type="hidden" id="meetingEditId">
+  <div class="form-row">
+    <div class="form-group"><label>Date</label><input type="date" id="mDate"></div>
+    <div class="form-group"><label>Meeting Type</label>
+      <select id="mType"><option value="midweek">Midweek</option><option value="weekend">Weekend</option></select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Part Title</label><input type="text" id="mTitle" placeholder="e.g. Living as Christians"></div>
+    <div class="form-group"><label>Assigned To</label><input type="text" id="mAssigned" placeholder="Name"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group" style="max-width:120px;"><label>Duration (min)</label><input type="number" id="mDuration" placeholder="10"></div>
+    <div class="form-group" style="max-width:160px;"><label>Status</label>
+      <select id="mStatus"><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="completed">Completed</option></select>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('meetingModal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveMeeting()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- Talk Modal -->
+<div class="modal-overlay" id="talkModal">
+<div class="modal">
+  <h3 id="talkModalTitle">Add Talk</h3>
+  <input type="hidden" id="talkEditId">
+  <div class="form-row">
+    <div class="form-group" style="max-width:120px;"><label>Talk Number</label><input type="text" id="tNumber" placeholder="e.g. 47"></div>
+    <div class="form-group"><label>Title</label><input type="text" id="tTitle" placeholder="Talk title"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Last Given</label><input type="date" id="tLastGiven"></div>
+    <div class="form-group"><label>Next Scheduled</label><input type="date" id="tNextDate"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group" style="max-width:160px;"><label>Outline Status</label>
+      <select id="tStatus"><option value="not-started">Not Started</option><option value="drafting">Drafting</option><option value="ready">Ready</option></select>
+    </div>
+  </div>
+  <div class="form-group"><label>Notes</label><textarea id="tNotes" placeholder="Preparation notes, key points..."></textarea></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('talkModal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveTalk()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- Study Note Modal -->
+<div class="modal-overlay" id="studyModal">
+<div class="modal">
+  <h3 id="studyModalTitle">Add Study Note</h3>
+  <input type="hidden" id="studyEditId">
+  <div class="form-row">
+    <div class="form-group"><label>Date</label><input type="date" id="sDate"></div>
+    <div class="form-group"><label>Topic / Scripture</label><input type="text" id="sTopic" placeholder="e.g. James 1:2-4"></div>
+  </div>
+  <div class="form-group"><label>Notes</label><textarea id="sNotes" rows="5" placeholder="Study notes..."></textarea></div>
+  <div class="form-group"><label>Publication References</label><input type="text" id="sRefs" placeholder="e.g. w24 Mar pp.12-15, it-1 p.320"></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('studyModal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveStudy()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- Schedule Modal -->
+<div class="modal-overlay" id="scheduleModal">
+<div class="modal">
+  <h3 id="scheduleModalTitle">Add Assignment</h3>
+  <input type="hidden" id="schedEditId">
+  <div class="form-row">
+    <div class="form-group"><label>Date</label><input type="date" id="scDate"></div>
+    <div class="form-group"><label>Assignment Type</label>
+      <select id="scType">
+        <option value="chairman">Chairman</option>
+        <option value="prayer">Prayer</option>
+        <option value="talk">Public Talk</option>
+        <option value="wt-conductor">Watchtower Conductor</option>
+        <option value="wt-reader">Watchtower Reader</option>
+        <option value="cbs-conductor">CBS Conductor</option>
+        <option value="cbs-reader">CBS Reader</option>
+        <option value="attendant">Attendant</option>
+        <option value="sound">Sound</option>
+        <option value="platform">Platform</option>
+        <option value="zoom">Zoom/Streaming</option>
+        <option value="ministry-talk">Ministry Talk</option>
+        <option value="bible-study-demo">Bible Study Demo</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group"><label>Person Assigned</label><input type="text" id="scPerson" placeholder="Name"></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('scheduleModal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveScheduleItem()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- Duty Modal -->
+<div class="modal-overlay" id="dutyModal">
+<div class="modal">
+  <h3>Log Elder Activity</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Date</label><input type="date" id="dDate"></div>
+    <div class="form-group"><label>Type</label>
+      <select id="dType">
+        <option value="shepherd-call">Shepherd Call</option>
+        <option value="meeting-attendance">Meeting Attendance</option>
+        <option value="ministry">Ministry Activity</option>
+        <option value="correspondence">Correspondence (S-147)</option>
+        <option value="judicial">Judicial Matter</option>
+        <option value="hospital-visit">Hospital Visit</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group"><label>Notes (optional)</label><input type="text" id="dNotes" placeholder="Brief note"></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('dutyModal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveDuty()">Save</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } }
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function fmt(d) { if (!d) return ''; const dt = new Date(d + 'T00:00:00'); return dt.toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' }); }
+function today() { return new Date().toISOString().slice(0,10); }
+function thisMonth() { return new Date().toISOString().slice(0,7); }
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+
+/* Close modals on backdrop click */
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const panelId = 'panel' + tab.dataset.tab.charAt(0).toUpperCase() + tab.dataset.tab.slice(1);
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+/* ═══════════════════════════════════════════
+   CONGREGATION NAME
+═══════════════════════════════════════════ */
+function loadCongName() {
+  const name = localStorage.getItem('jwCongName') || 'Click to set congregation';
+  document.getElementById('congNameDisplay').textContent = name;
+}
+function editCongName() {
+  const el = document.getElementById('congNameDisplay');
+  const current = localStorage.getItem('jwCongName') || '';
+  el.outerHTML = '<input class="cong-input" id="congNameInput" value="' + current.replace(/"/g,'&quot;') + '" placeholder="Congregation name">';
+  const inp = document.getElementById('congNameInput');
+  inp.focus();
+  inp.addEventListener('blur', saveCongName);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveCongName(); });
+}
+function saveCongName() {
+  const inp = document.getElementById('congNameInput');
+  if (!inp) return;
+  const val = inp.value.trim() || 'Click to set congregation';
+  localStorage.setItem('jwCongName', val === 'Click to set congregation' ? '' : val);
+  inp.outerHTML = '<span class="cong-name" id="congNameDisplay" onclick="editCongName()" title="Click to edit">' + (val) + '</span>';
+}
+loadCongName();
+
+/* ═══════════════════════════════════════════
+   THIS WEEK — MEETINGS
+═══════════════════════════════════════════ */
+let meetings = load('jwMeetings', []);
+
+function getWeekRange() {
+  const now = new Date();
+  const day = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  return { start: mon.toISOString().slice(0,10), end: sun.toISOString().slice(0,10) };
+}
+
+function renderWeek() {
+  const { start, end } = getWeekRange();
+  const week = meetings.filter(m => m.date >= start && m.date <= end);
+  const midweek = week.filter(m => m.type === 'midweek').sort((a,b) => a.date.localeCompare(b.date));
+  const weekend = week.filter(m => m.type === 'weekend').sort((a,b) => a.date.localeCompare(b.date));
+
+  document.getElementById('midweekParts').innerHTML = midweek.length ? midweek.map(renderMeetingRow).join('') : '<div class="empty">No midweek parts this week</div>';
+  document.getElementById('weekendParts').innerHTML = weekend.length ? weekend.map(renderMeetingRow).join('') : '<div class="empty">No weekend parts this week</div>';
+}
+
+function renderMeetingRow(m) {
+  const bc = m.status === 'ready' ? 'badge-ready' : m.status === 'completed' ? 'badge-completed' : 'badge-preparing';
+  return '<div class="item-row">' +
+    '<div class="item-label"><strong>' + esc(m.title) + '</strong><div class="item-meta">' + fmt(m.date) + (m.assigned ? ' &mdash; ' + esc(m.assigned) : '') + '</div></div>' +
+    '<div class="item-meta">' + (m.duration ? m.duration + ' min' : '') + '</div>' +
+    '<span class="badge ' + bc + '">' + m.status + '</span>' +
+    '<div class="item-actions">' +
+      '<button class="btn btn-ghost btn-sm" onclick="editMeeting(\'' + m.id + '\')">Edit</button>' +
+      '<button class="btn btn-danger btn-sm" onclick="deleteMeeting(\'' + m.id + '\')">Del</button>' +
+    '</div></div>';
+}
+
+function openMeetingModal(id) {
+  document.getElementById('meetingEditId').value = '';
+  document.getElementById('meetingModalTitle').textContent = 'Add Meeting Part';
+  document.getElementById('mDate').value = today();
+  document.getElementById('mType').value = 'midweek';
+  document.getElementById('mTitle').value = '';
+  document.getElementById('mAssigned').value = '';
+  document.getElementById('mDuration').value = '';
+  document.getElementById('mStatus').value = 'preparing';
+  openModal('meetingModal');
+}
+
+function editMeeting(id) {
+  const m = meetings.find(x => x.id === id); if (!m) return;
+  document.getElementById('meetingEditId').value = id;
+  document.getElementById('meetingModalTitle').textContent = 'Edit Meeting Part';
+  document.getElementById('mDate').value = m.date;
+  document.getElementById('mType').value = m.type;
+  document.getElementById('mTitle').value = m.title;
+  document.getElementById('mAssigned').value = m.assigned;
+  document.getElementById('mDuration').value = m.duration;
+  document.getElementById('mStatus').value = m.status;
+  openModal('meetingModal');
+}
+
+function saveMeeting() {
+  const id = document.getElementById('meetingEditId').value;
+  const obj = {
+    id: id || uid(),
+    date: document.getElementById('mDate').value,
+    type: document.getElementById('mType').value,
+    title: document.getElementById('mTitle').value.trim(),
+    assigned: document.getElementById('mAssigned').value.trim(),
+    duration: document.getElementById('mDuration').value,
+    status: document.getElementById('mStatus').value
+  };
+  if (!obj.title) return;
+  if (id) { const i = meetings.findIndex(x => x.id === id); if (i >= 0) meetings[i] = obj; }
+  else meetings.push(obj);
+  save('jwMeetings', meetings);
+  closeModal('meetingModal');
+  renderWeek();
+}
+
+function deleteMeeting(id) {
+  if (!confirm('Delete this part?')) return;
+  meetings = meetings.filter(x => x.id !== id);
+  save('jwMeetings', meetings);
+  renderWeek();
+}
+
+renderWeek();
+
+/* ═══════════════════════════════════════════
+   MY TALKS
+═══════════════════════════════════════════ */
+let talks = load('jwTalks', []);
+
+function renderTalks() {
+  if (!talks.length) { document.getElementById('talksList').innerHTML = '<div class="empty">No talks added yet</div>'; return; }
+  const sorted = [...talks].sort((a,b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+  document.getElementById('talksList').innerHTML = sorted.map(t => {
+    const bc = t.status === 'ready' ? 'badge-ready' : t.status === 'drafting' ? 'badge-drafting' : 'badge-not-started';
+    return '<div class="item-row">' +
+      '<div class="item-label"><strong>#' + esc(t.number) + ' &mdash; ' + esc(t.title) + '</strong>' +
+      '<div class="item-meta">' + (t.lastGiven ? 'Last: ' + fmt(t.lastGiven) : '') + (t.nextDate ? ' &bull; Next: ' + fmt(t.nextDate) : '') + '</div>' +
+      (t.notes ? '<div class="item-meta" style="margin-top:4px;color:#666;">' + esc(t.notes) + '</div>' : '') +
+      '</div>' +
+      '<span class="badge ' + bc + '">' + t.status.replace('-',' ') + '</span>' +
+      '<div class="item-actions">' +
+        '<button class="btn btn-ghost btn-sm" onclick="editTalk(\'' + t.id + '\')">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteTalk(\'' + t.id + '\')">Del</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function openTalkModal() {
+  document.getElementById('talkEditId').value = '';
+  document.getElementById('talkModalTitle').textContent = 'Add Talk';
+  document.getElementById('tNumber').value = '';
+  document.getElementById('tTitle').value = '';
+  document.getElementById('tLastGiven').value = '';
+  document.getElementById('tNextDate').value = '';
+  document.getElementById('tStatus').value = 'not-started';
+  document.getElementById('tNotes').value = '';
+  openModal('talkModal');
+}
+
+function editTalk(id) {
+  const t = talks.find(x => x.id === id); if (!t) return;
+  document.getElementById('talkEditId').value = id;
+  document.getElementById('talkModalTitle').textContent = 'Edit Talk';
+  document.getElementById('tNumber').value = t.number;
+  document.getElementById('tTitle').value = t.title;
+  document.getElementById('tLastGiven').value = t.lastGiven || '';
+  document.getElementById('tNextDate').value = t.nextDate || '';
+  document.getElementById('tStatus').value = t.status;
+  document.getElementById('tNotes').value = t.notes || '';
+  openModal('talkModal');
+}
+
+function saveTalk() {
+  const id = document.getElementById('talkEditId').value;
+  const obj = {
+    id: id || uid(),
+    number: document.getElementById('tNumber').value.trim(),
+    title: document.getElementById('tTitle').value.trim(),
+    lastGiven: document.getElementById('tLastGiven').value,
+    nextDate: document.getElementById('tNextDate').value,
+    status: document.getElementById('tStatus').value,
+    notes: document.getElementById('tNotes').value.trim()
+  };
+  if (!obj.title) return;
+  if (id) { const i = talks.findIndex(x => x.id === id); if (i >= 0) talks[i] = obj; }
+  else talks.push(obj);
+  save('jwTalks', talks);
+  closeModal('talkModal');
+  renderTalks();
+}
+
+function deleteTalk(id) {
+  if (!confirm('Delete this talk?')) return;
+  talks = talks.filter(x => x.id !== id);
+  save('jwTalks', talks);
+  renderTalks();
+}
+
+renderTalks();
+
+/* ═══════════════════════════════════════════
+   BIBLE STUDY NOTES
+═══════════════════════════════════════════ */
+let studyNotes = load('jwStudyNotes', []);
+
+function renderStudy() {
+  if (!studyNotes.length) { document.getElementById('studyList').innerHTML = '<div class="empty">No study notes yet</div>'; return; }
+  const sorted = [...studyNotes].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  document.getElementById('studyList').innerHTML = sorted.map(s => {
+    return '<div class="item-row" style="flex-direction:column;align-items:stretch;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<div><strong style="color:#fff;font-size:13px;">' + esc(s.topic) + '</strong><span class="item-meta" style="margin-left:10px;">' + fmt(s.date) + '</span></div>' +
+        '<div class="item-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="editStudy(\'' + s.id + '\')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteStudy(\'' + s.id + '\')">Del</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:13px;color:#888;margin-top:6px;line-height:1.6;white-space:pre-wrap;">' + esc(s.notes) + '</div>' +
+      (s.refs ? '<div style="font-size:11px;color:#8b5cf6;margin-top:6px;">' + esc(s.refs) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function openStudyModal() {
+  document.getElementById('studyEditId').value = '';
+  document.getElementById('studyModalTitle').textContent = 'Add Study Note';
+  document.getElementById('sDate').value = today();
+  document.getElementById('sTopic').value = '';
+  document.getElementById('sNotes').value = '';
+  document.getElementById('sRefs').value = '';
+  openModal('studyModal');
+}
+
+function editStudy(id) {
+  const s = studyNotes.find(x => x.id === id); if (!s) return;
+  document.getElementById('studyEditId').value = id;
+  document.getElementById('studyModalTitle').textContent = 'Edit Study Note';
+  document.getElementById('sDate').value = s.date;
+  document.getElementById('sTopic').value = s.topic;
+  document.getElementById('sNotes').value = s.notes;
+  document.getElementById('sRefs').value = s.refs || '';
+  openModal('studyModal');
+}
+
+function saveStudy() {
+  const id = document.getElementById('studyEditId').value;
+  const obj = {
+    id: id || uid(),
+    date: document.getElementById('sDate').value,
+    topic: document.getElementById('sTopic').value.trim(),
+    notes: document.getElementById('sNotes').value.trim(),
+    refs: document.getElementById('sRefs').value.trim()
+  };
+  if (!obj.topic) return;
+  if (id) { const i = studyNotes.findIndex(x => x.id === id); if (i >= 0) studyNotes[i] = obj; }
+  else studyNotes.push(obj);
+  save('jwStudyNotes', studyNotes);
+  closeModal('studyModal');
+  renderStudy();
+}
+
+function deleteStudy(id) {
+  if (!confirm('Delete this note?')) return;
+  studyNotes = studyNotes.filter(x => x.id !== id);
+  save('jwStudyNotes', studyNotes);
+  renderStudy();
+}
+
+renderStudy();
+
+/* ═══════════════════════════════════════════
+   CONGREGATION SCHEDULE
+═══════════════════════════════════════════ */
+let schedule = load('jwSchedule', []);
+document.getElementById('scheduleMonth').value = thisMonth();
+
+const assignTypeLabels = {
+  'chairman':'Chairman','prayer':'Prayer','talk':'Public Talk','wt-conductor':'WT Conductor','wt-reader':'WT Reader',
+  'cbs-conductor':'CBS Conductor','cbs-reader':'CBS Reader','attendant':'Attendant','sound':'Sound','platform':'Platform',
+  'zoom':'Zoom/Streaming','ministry-talk':'Ministry Talk','bible-study-demo':'Bible Study Demo','other':'Other'
+};
+
+function renderSchedule() {
+  const month = document.getElementById('scheduleMonth').value;
+  const items = schedule.filter(s => s.date && s.date.startsWith(month)).sort((a,b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type));
+  if (!items.length) { document.getElementById('scheduleList').innerHTML = '<div class="empty">No assignments for this month</div>'; return; }
+
+  let lastDate = '';
+  document.getElementById('scheduleList').innerHTML = items.map(s => {
+    let dateHeader = '';
+    if (s.date !== lastDate) {
+      lastDate = s.date;
+      dateHeader = '<div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-top:14px;margin-bottom:4px;padding:4px 14px;">' + fmt(s.date) + '</div>';
+    }
+    return dateHeader + '<div class="item-row">' +
+      '<div class="item-label"><strong>' + (assignTypeLabels[s.type] || s.type) + '</strong><div class="item-meta">' + esc(s.person) + '</div></div>' +
+      '<div class="item-actions">' +
+        '<button class="btn btn-ghost btn-sm" onclick="editScheduleItem(\'' + s.id + '\')">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteScheduleItem(\'' + s.id + '\')">Del</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function openScheduleModal() {
+  document.getElementById('schedEditId').value = '';
+  document.getElementById('scheduleModalTitle').textContent = 'Add Assignment';
+  document.getElementById('scDate').value = today();
+  document.getElementById('scType').value = 'chairman';
+  document.getElementById('scPerson').value = '';
+  openModal('scheduleModal');
+}
+
+function editScheduleItem(id) {
+  const s = schedule.find(x => x.id === id); if (!s) return;
+  document.getElementById('schedEditId').value = id;
+  document.getElementById('scheduleModalTitle').textContent = 'Edit Assignment';
+  document.getElementById('scDate').value = s.date;
+  document.getElementById('scType').value = s.type;
+  document.getElementById('scPerson').value = s.person;
+  openModal('scheduleModal');
+}
+
+function saveScheduleItem() {
+  const id = document.getElementById('schedEditId').value;
+  const obj = {
+    id: id || uid(),
+    date: document.getElementById('scDate').value,
+    type: document.getElementById('scType').value,
+    person: document.getElementById('scPerson').value.trim()
+  };
+  if (!obj.person || !obj.date) return;
+  if (id) { const i = schedule.findIndex(x => x.id === id); if (i >= 0) schedule[i] = obj; }
+  else schedule.push(obj);
+  save('jwSchedule', schedule);
+  closeModal('scheduleModal');
+  renderSchedule();
+}
+
+function deleteScheduleItem(id) {
+  if (!confirm('Delete this assignment?')) return;
+  schedule = schedule.filter(x => x.id !== id);
+  save('jwSchedule', schedule);
+  renderSchedule();
+}
+
+renderSchedule();
+
+/* ═══════════════════════════════════════════
+   ELDER DUTIES
+═══════════════════════════════════════════ */
+let duties = load('jwElderDuties', []);
+document.getElementById('dutiesMonth').value = thisMonth();
+
+const dutyLabels = {
+  'shepherd-call':'Shepherd Calls','meeting-attendance':'Meeting Attendance','ministry':'Ministry Activity',
+  'correspondence':'Correspondence','judicial':'Judicial Matters','hospital-visit':'Hospital Visits','other':'Other'
+};
+
+function renderDuties() {
+  const month = document.getElementById('dutiesMonth').value;
+  const items = duties.filter(d => d.date && d.date.startsWith(month));
+
+  // Stats
+  const counts = {};
+  items.forEach(d => { counts[d.type] = (counts[d.type] || 0) + 1; });
+  const statsHtml = Object.entries(dutyLabels).map(([k,v]) => {
+    return '<div class="stat-card"><div class="stat-num">' + (counts[k] || 0) + '</div><div class="stat-label">' + v + '</div></div>';
+  }).join('');
+  document.getElementById('dutiesStats').innerHTML = statsHtml;
+
+  // List
+  const sorted = [...items].sort((a,b) => b.date.localeCompare(a.date));
+  if (!sorted.length) { document.getElementById('dutiesList').innerHTML = '<div class="empty">No activities logged this month</div>'; return; }
+  document.getElementById('dutiesList').innerHTML = sorted.map(d => {
+    return '<div class="item-row">' +
+      '<div class="item-label"><strong>' + (dutyLabels[d.type] || d.type) + '</strong><div class="item-meta">' + fmt(d.date) + (d.notes ? ' &mdash; ' + esc(d.notes) : '') + '</div></div>' +
+      '<div class="item-actions"><button class="btn btn-danger btn-sm" onclick="deleteDuty(\'' + d.id + '\')">Del</button></div>' +
+    '</div>';
+  }).join('');
+}
+
+function openDutyModal() {
+  document.getElementById('dDate').value = today();
+  document.getElementById('dType').value = 'shepherd-call';
+  document.getElementById('dNotes').value = '';
+  openModal('dutyModal');
+}
+
+function saveDuty() {
+  const obj = {
+    id: uid(),
+    date: document.getElementById('dDate').value,
+    type: document.getElementById('dType').value,
+    notes: document.getElementById('dNotes').value.trim()
+  };
+  if (!obj.date) return;
+  duties.push(obj);
+  save('jwElderDuties', duties);
+  closeModal('dutyModal');
+  renderDuties();
+}
+
+function deleteDuty(id) {
+  if (!confirm('Delete this entry?')) return;
+  duties = duties.filter(x => x.id !== id);
+  save('jwElderDuties', duties);
+  renderDuties();
+}
+
+renderDuties();
+
+/* ═══════════════════════════════════════════
+   MEDIA & AV CHECKLIST
+═══════════════════════════════════════════ */
+const checklistDef = [
+  { key: 'projector', label: 'Projector on and displaying correctly', sub: 'Check input source and focus' },
+  { key: 'sound', label: 'Sound levels checked and balanced', sub: 'Test microphone, speakers, and streaming audio' },
+  { key: 'mics', label: 'Microphones tested (roving + chairman)', sub: 'Check batteries and volume levels' },
+  { key: 'zoom', label: 'Zoom / streaming active and connected', sub: 'Verify attendees can hear and see' },
+  { key: 'jwstream', label: 'JW Stream ready (if needed)', sub: 'Test playback and audio routing' },
+  { key: 'video', label: 'Meeting videos queued and tested', sub: 'Check all media plays correctly' },
+  { key: 'lighting', label: 'Stage lighting set', sub: 'Platform and audience lighting appropriate' },
+  { key: 'backup', label: 'Backup laptop / device ready', sub: 'In case of primary device failure' }
+];
+
+function renderChecklist() {
+  const state = load('jwChecklist', {});
+  document.getElementById('checklistItems').innerHTML = checklistDef.map(c => {
+    const checked = state[c.key] ? ' checked' : '';
+    return '<div class="check-item' + checked + '" onclick="toggleCheck(\'' + c.key + '\')">' +
+      '<div class="check-box"></div>' +
+      '<div><div class="check-label">' + c.label + '</div><div class="check-sub">' + c.sub + '</div></div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleCheck(key) {
+  const state = load('jwChecklist', {});
+  state[key] = !state[key];
+  save('jwChecklist', state);
+  renderChecklist();
+}
+
+function resetChecklist() {
+  save('jwChecklist', {});
+  renderChecklist();
+}
+
+renderChecklist();
+
+/* ═══════════════════════════════════════════
+   ESCAPE HTML
+═══════════════════════════════════════════ */
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

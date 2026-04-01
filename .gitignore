@@ -1,0 +1,6 @@
+node_modules/
+edmund_os.db
+sf_session.json
+*.pdf
+.DS_Store
+Thumbs.db

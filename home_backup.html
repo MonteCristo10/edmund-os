@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Edmund">
+<meta name="theme-color" content="#090b13">
+<link rel="manifest" href="manifest.json">
+<title>Edmund — AI Life OS</title>
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  background: #090b13;
+  color: #e2e4ef;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   SQUAD COLOUR TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --sq-claude:    #a78bfa;
+  --sq-milwaukee: #c8102e;
+  --sq-salesforce:#0070d2;
+  --sq-intel:     #f59e0b;
+  --sq-prompt:    #06b6d4;
+  --sq-route:     #10b981;
+  --team:         #a78bfa;
+}
+
+/* ═══════════════════════════════════════════
+   HERO HEADER
+═══════════════════════════════════════════ */
+.hero {
+  background: linear-gradient(160deg, #0e1022 0%, #090b13 60%);
+  border-bottom: 1px solid #161927;
+  padding: 32px 40px 28px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+}
+.hero-left h1 {
+  font-size: 28px; font-weight: 800;
+  color: #fff; letter-spacing: -0.6px; line-height: 1;
+}
+.hero-left h1 span { color: #3b82f6; }
+.hero-left .tagline {
+  font-size: 12px; color: #2e3352;
+  margin-top: 8px; letter-spacing: 0.3px;
+}
+.hero-right { text-align: right; flex-shrink: 0; }
+.hero-date { font-size: 15px; font-weight: 600; color: #3b82f6; }
+.hero-greeting { font-size: 11px; color: #1e2235; margin-top: 4px; text-transform: uppercase; letter-spacing: 1.4px; }
+
+/* ═══════════════════════════════════════════
+   EXTERNAL LINKS BAR
+═══════════════════════════════════════════ */
+.extbar {
+  background: #070910;
+  border-bottom: 1px solid #111422;
+  padding: 9px 40px;
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+}
+.extbar-label { font-size: 9px; color: #1e2235; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700; margin-right: 4px; white-space: nowrap; }
+.elink {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: transparent; border: 1px solid #161927;
+  border-radius: 6px; padding: 5px 11px;
+  font-size: 11px; font-weight: 600; color: #2e3352;
+  text-decoration: none; transition: all 0.12s; white-space: nowrap;
+}
+.elink:hover { border-color: #2a2d4a; color: #8892cc; background: #0e1022; }
+.elink.red:hover { border-color: #ef444440; color: #f08888; }
+.elink.green:hover { border-color: #10b98140; color: #5ddba8; }
+
+/* ═══════════════════════════════════════════
+   STATUS DASHBOARD
+═══════════════════════════════════════════ */
+.dash {
+  background: #070910;
+  border-bottom: 1px solid #111422;
+  padding: 14px 40px;
+  display: flex; gap: 16px; flex-wrap: wrap;
+}
+.dash-stat {
+  display: flex; align-items: center; gap: 8px;
+  background: #0e1120; border: 1px solid #161927;
+  border-radius: 8px; padding: 8px 14px;
+  min-width: 120px;
+}
+.dash-num { font-size: 20px; font-weight: 800; color: var(--c, #fff); }
+.dash-label { font-size: 10px; color: #3d4260; line-height: 1.3; }
+.dash-label strong { color: #5a5f80; font-weight: 700; }
+
+/* ═══════════════════════════════════════════
+   STICKY NAV
+═══════════════════════════════════════════ */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(9,11,19,0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid #111422;
+  padding: 10px 40px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+  overflow-x: auto;
+}
+.nav::-webkit-scrollbar { display: none; }
+.navbtn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 8px;
+  font-size: 11px; font-weight: 700;
+  color: #2e3352; border: none; background: transparent;
+  text-decoration: none; cursor: pointer; transition: all 0.12s;
+  white-space: nowrap; letter-spacing: 0.3px;
+}
+.navbtn:hover, .navbtn.active { background: #13162a; color: #fff; }
+.navbtn.active { color: var(--c); }
+.navbtn[data-sec="sq-claude"]    { --c: var(--sq-claude); }
+.navbtn[data-sec="sq-milwaukee"] { --c: var(--sq-milwaukee); }
+.navbtn[data-sec="sq-salesforce"]{ --c: var(--sq-salesforce); }
+.navbtn[data-sec="sq-intel"]     { --c: var(--sq-intel); }
+.navbtn[data-sec="sq-prompt"]    { --c: var(--sq-prompt); }
+.navbtn[data-sec="sq-route"]     { --c: var(--sq-route); }
+.navbtn[data-sec="other"]        { --c: #6b7280; }
+.navbtn[data-sec="team"]         { --c: var(--team); }
+.navbtn.active { background: color-mix(in srgb, var(--c) 10%, #13162a); }
+
+/* ═══════════════════════════════════════════
+   PAGE CONTAINER
+═══════════════════════════════════════════ */
+.page { max-width: 1080px; margin: 0 auto; padding: 0 32px 80px; }
+
+/* ═══════════════════════════════════════════
+   SECTION STRUCTURE
+═══════════════════════════════════════════ */
+.sec {
+  padding: 52px 0 0;
+  scroll-margin-top: 54px;
+}
+.sec-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #111422;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+.sec-name { display: flex; align-items: center; gap: 12px; }
+.sec-badge {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.sec-title {
+  font-size: 24px; font-weight: 800;
+  letter-spacing: -0.4px; line-height: 1;
+}
+.sec-desc { font-size: 12px; color: #2e3352; margin-top: 4px; }
+.sec-right { text-align: right; flex-shrink: 0; }
+.sec-meta { font-size: 11px; color: #1e2235; font-weight: 600; white-space: nowrap; }
+
+/* Squad colours */
+.s-claude  .sec-badge { background: color-mix(in srgb, var(--sq-claude)    12%, #13162a); }
+.s-claude  .sec-title { color: var(--sq-claude); }
+.s-mke     .sec-badge { background: color-mix(in srgb, var(--sq-milwaukee) 12%, #13162a); }
+.s-mke     .sec-title { color: var(--sq-milwaukee); }
+.s-sf      .sec-badge { background: color-mix(in srgb, var(--sq-salesforce)12%, #13162a); }
+.s-sf      .sec-title { color: var(--sq-salesforce); }
+.s-intel   .sec-badge { background: color-mix(in srgb, var(--sq-intel)     12%, #13162a); }
+.s-intel   .sec-title { color: var(--sq-intel); }
+.s-prompt  .sec-badge { background: color-mix(in srgb, var(--sq-prompt)    12%, #13162a); }
+.s-prompt  .sec-title { color: var(--sq-prompt); }
+.s-route   .sec-badge { background: color-mix(in srgb, var(--sq-route)     12%, #13162a); }
+.s-route   .sec-title { color: var(--sq-route); }
+.s-other   .sec-badge { background: color-mix(in srgb, #6b7280 12%, #13162a); }
+.s-other   .sec-title { color: #6b7280; }
+.s-team    .sec-badge { background: color-mix(in srgb, var(--team) 12%, #13162a); }
+.s-team    .sec-title { color: var(--team); }
+
+/* Team pills */
+.team-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #13162a; border: 1px solid #1c2040;
+  border-radius: 12px; padding: 3px 10px;
+  font-size: 10px; font-weight: 700; color: #6a70a0;
+  letter-spacing: 0.3px;
+}
+.pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #27ae60;
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Squad stats bar */
+.squad-stats {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.sq-stat {
+  background: #0b0d19; border: 1px solid #111422;
+  border-radius: 8px; padding: 8px 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+.sq-stat-num { font-size: 16px; font-weight: 800; }
+.sq-stat-label { font-size: 10px; color: #3d4260; }
+.sq-stat.green  .sq-stat-num { color: #27ae60; }
+.sq-stat.red    .sq-stat-num { color: #e74c3c; }
+.sq-stat.orange .sq-stat-num { color: #f39c12; }
+.sq-stat.blue   .sq-stat-num { color: #3b82f6; }
+.sq-stat.purple .sq-stat-num { color: #a78bfa; }
+.sq-stat.white  .sq-stat-num { color: #fff; }
+.sq-stat.cyan   .sq-stat-num { color: #06b6d4; }
+
+/* Status dot */
+.status-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-left: 8px; vertical-align: middle;
+}
+.status-dot.green { background: #27ae60; animation: pulse 2s ease infinite; }
+
+/* ═══════════════════════════════════════════
+   GRIDS
+═══════════════════════════════════════════ */
+.grid    { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.grid-sm { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.grid-xs { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+
+/* ═══════════════════════════════════════════
+   TOOL CARDS
+═══════════════════════════════════════════ */
+.card {
+  background: #0e1120;
+  border: 1px solid #161927;
+  border-left: 3px solid var(--accent, #161927);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-decoration: none; color: inherit; display: block;
+  transition: all 0.14s ease;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--accent, transparent) 4%, transparent), transparent 70%);
+  opacity: 0; transition: opacity 0.2s;
+  pointer-events: none;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--accent, #2a2d4a); }
+.card:hover::before { opacity: 1; }
+.card-top { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 10px; }
+.card-ico {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  background: color-mix(in srgb, var(--accent, #4f6ef7) 12%, #13162a);
+}
+.card-title { font-size: 14px; font-weight: 700; color: #e8eaf6; line-height: 1.3; }
+.card-sub   { font-size: 11px; color: #2e3352; margin-top: 3px; }
+.card-desc  { font-size: 12px; color: #3d4260; line-height: 1.6; padding-left: 49px; margin-top: -4px; }
+.card-new   { position: absolute; top: 10px; right: 10px; background: #27ae60; color: #fff; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.8px; }
+
+/* SF buttons */
+.sf-wrap {
+  background: #0e1120; border: 1px solid #161927; border-left: 3px solid var(--sq-salesforce);
+  border-radius: 12px; padding: 18px 20px; transition: all 0.14s;
+}
+.sf-wrap:hover { border-color: var(--sq-salesforce); }
+.sf-btns { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 49px; margin-top: 6px; }
+.sf-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #090b13; border: 1px solid #161927;
+  border-radius: 6px; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: #2e3352;
+  text-decoration: none; transition: all 0.12s;
+}
+.sf-btn:hover { border-color: #0070d240; color: #5a9fd4; }
+
+/* Inbox */
+.inbox { margin-top: 18px; }
+.inbox-hd { font-size: 9px; font-weight: 800; color: #1a1d2e; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; padding-left: 2px; }
+.doc { background: #0b0d19; border: 1px solid #111422; border-radius: 8px; padding: 10px 13px; text-decoration: none; color: inherit; display: block; transition: all 0.12s; }
+.doc:hover { background: #0e1120; border-color: #1c2030; }
+.doc-title { font-size: 12px; font-weight: 600; color: #4a506e; margin-bottom: 2px; }
+.doc-sub   { font-size: 10px; color: #1e2235; line-height: 1.4; }
+
+/* Team cards */
+.squad-group { margin-bottom: 20px; }
+.squad-group-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 10px; padding-left: 2px; }
+.tcrd { background: #0b0d19; border: 1px solid #111422; border-radius: 10px; padding: 13px 15px; transition: border-color 0.12s; }
+.tcrd:hover { border-color: #1c2030; }
+.tcrd-name { font-size: 13px; font-weight: 700; color: #c8ccee; }
+.tcrd-role { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+.tcrd-what { font-size: 11px; color: #1e2235; margin-top: 7px; line-height: 1.5; }
+
+/* Mini sections */
+.mini-section { margin-bottom: 24px; }
+.mini-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.4px; margin-bottom: 10px; padding-left: 2px; }
+
+/* ═══════════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════════ */
+@media (max-width: 680px) {
+  .hero { padding: 22px 20px 18px; }
+  .hero-left h1 { font-size: 22px; }
+  .extbar, .dash { padding-left: 20px; padding-right: 20px; }
+  .nav { padding: 8px 20px; }
+  .page { padding: 0 16px 60px; }
+  .sec { padding-top: 40px; }
+  .sec-title { font-size: 20px; }
+  .grid, .grid-sm { grid-template-columns: 1fr; }
+  .grid-xs { grid-template-columns: 1fr 1fr; }
+  .card-desc { padding-left: 0; margin-top: 10px; }
+  .sf-btns { padding-left: 0; }
+}
+@media (max-width: 400px) {
+  .grid-xs { grid-template-columns: 1fr; }
+  .elink span, .navbtn span.nl { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SYNC BANNER ══ -->
+<div id="syncBar" style="display:none;background:#2a1a00;border-bottom:1px solid #f39c12;padding:8px 24px;font-size:12px;color:#f39c12;text-align:center;cursor:pointer" onclick="window.location='data_sync.html'">
+  <span id="syncMsg"></span> — <strong>Click here to sync</strong>
+</div>
+
+<!-- ══ HERO ══ -->
+<header class="hero">
+  <div class="hero-left">
+    <h1>Edmund <span>·</span> AI Life OS</h1>
+    <div class="tagline">6 Squads &nbsp;·&nbsp; 16 Specialists &nbsp;·&nbsp; One Orchestrator &nbsp;·&nbsp; Fully Automated</div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-date" id="hDate"></div>
+    <div class="hero-greeting">SQUAD COMMAND</div>
+  </div>
+</header>
+
+<!-- ══ EXTERNAL LINKS ══ -->
+<div class="extbar">
+  <span class="extbar-label">Quick access</span>
+  <a class="elink red" href="https://ttibrandsanz.lightning.force.com/lightning/o/Dashboard/home?queryScope=mru" target="_blank">☁️ <span>Salesforce</span></a>
+  <a class="elink"     href="https://outlook.cloud.microsoft/mail/?deeplink=mail%2F0%2Finbox" target="_blank">📧 <span>Outlook</span></a>
+  <a class="elink red" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank">🔴 <span>Redemptions</span></a>
+  <a class="elink"     href="https://servicedocs.ttibrands.com.au" target="_blank">📋 <span>TTI Docs</span></a>
+  <a class="elink green" href="https://www.droneshield.com/open-positions" target="_blank">🛡️ <span>DroneShield</span></a>
+  <a class="elink"     href="https://wol.jw.org" target="_blank">📖 <span>JW Library</span></a>
+</div>
+
+<!-- ══ STATUS DASHBOARD ══ -->
+<div class="dash" id="dash">
+  <div class="dash-stat" style="--c:#fff">
+    <div class="dash-num" id="d-accounts">—</div>
+    <div class="dash-label"><strong>Accounts</strong><br>Tracked</div>
+  </div>
+  <div class="dash-stat" style="--c:#e74c3c">
+    <div class="dash-num" id="d-overdue">—</div>
+    <div class="dash-label"><strong>Overdue</strong><br>Need Visit</div>
+  </div>
+  <div class="dash-stat" style="--c:#f39c12">
+    <div class="dash-num" id="d-reminders">—</div>
+    <div class="dash-label"><strong>Reminders</strong><br>Active</div>
+  </div>
+  <div class="dash-stat" style="--c:#a78bfa">
+    <div class="dash-num" id="d-contacts">—</div>
+    <div class="dash-label"><strong>LinkedIn</strong><br>Contacts</div>
+  </div>
+  <div class="dash-stat" style="--c:#10b981">
+    <div class="dash-num" id="d-jobs">—</div>
+    <div class="dash-label"><strong>Jobs</strong><br>Tracked</div>
+  </div>
+</div>
+
+<!-- ══ STICKY NAV ══ -->
+<nav class="nav">
+  <a class="navbtn" data-sec="sq-claude"    href="#sq-claude"   >🟣 <span class="nl">Claude</span></a>
+  <a class="navbtn" data-sec="sq-milwaukee" href="#sq-milwaukee">🔴 <span class="nl">Milwaukee</span></a>
+  <a class="navbtn" data-sec="sq-salesforce" href="#sq-salesforce">☁️ <span class="nl">Salesforce</span></a>
+  <a class="navbtn" data-sec="sq-intel"     href="#sq-intel"    >🔍 <span class="nl">Intel</span></a>
+  <a class="navbtn" data-sec="sq-prompt"    href="#sq-prompt"   >⚡ <span class="nl">Prompts</span></a>
+  <a class="navbtn" data-sec="sq-route"     href="#sq-route"    >🗺️ <span class="nl">Routes</span></a>
+  <a class="navbtn" data-sec="other"        href="#other"       >📂 <span class="nl">Other</span></a>
+  <a class="navbtn" data-sec="team"         href="#team"        >🤖 <span class="nl">Team</span></a>
+</nav>
+
+<div class="page">
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 1: CLAUDE NAVIGATION
+  ═══════════════════════════════════════ -->
+  <section class="sec s-claude" id="sq-claude">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">🟣</div>
+        <div>
+          <div class="sec-title">Claude Navigation</div>
+          <div class="sec-desc">Master Claude Code — tips, shortcuts, automation</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Edmund</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 1 · Guide & Training</div>
+      </div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-claude)" href="claude_guide.html">
+        <span class="card-new">NEW</span>
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-claude)">🟣</div>
+          <div class="card-info">
+            <div class="card-title">Claude Guide</div>
+            <div class="card-sub">Beginner + Power User · searchable tips · FAQ</div>
+          </div>
+        </div>
+        <div class="card-desc">Everything you need to master Claude Code. Commands, prompt patterns, hooks, MCP servers, and how to talk to your AI team.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 2: MILWAUKEE TOOLS
+  ═══════════════════════════════════════ -->
+  <section class="sec s-mke" id="sq-milwaukee">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">🔴</div>
+        <div>
+          <div class="sec-title">Milwaukee Tools</div>
+          <div class="sec-desc">Products, deals, retailers, redemptions — everything Milwaukee</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Max</span>
+            <span class="pill"><span class="dot"></span> Zara</span>
+            <span class="pill"><span class="dot"></span> Marco</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 2 · Product & Deals<span class="status-dot green"></span></div>
+      </div>
+    </div>
+    <div class="squad-stats">
+      <div class="sq-stat white"><div class="sq-stat-num" id="mke-accounts">202</div><div class="sq-stat-label">Accounts</div></div>
+      <div class="sq-stat red"><div class="sq-stat-num" id="mke-promos">—</div><div class="sq-stat-label">Active Promos</div></div>
+      <div class="sq-stat orange"><div class="sq-stat-num" id="mke-retailers">—</div><div class="sq-stat-label">Retailers</div></div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-milwaukee)" href="milwaukee.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-milwaukee)">🔴</div>
+          <div class="card-info">
+            <div class="card-title">Milwaukee OS</div>
+            <div class="card-sub">Central hub — stats, runs, products</div>
+          </div>
+        </div>
+        <div class="card-desc">Territory dashboard. Stats, tools, run schedule, redemptions, objection handling, product ref.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-milwaukee)" href="milwaukee_new_products.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-milwaukee)">🆕</div>
+          <div class="card-info">
+            <div class="card-title">New Products 2026</div>
+            <div class="card-sub">Max + Zara — specs, pitches, competitive counters</div>
+          </div>
+        </div>
+        <div class="card-desc">SURGE driver, TOP-OFF charger, PACKOUT roller, 165mm saw, M12 FUEL 3-pack.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-milwaukee)" href="retailer_tracker.html">
+        <span class="card-new">NEW</span>
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-milwaukee)">🏪</div>
+          <div class="card-info">
+            <div class="card-title">Retailer Tracker</div>
+            <div class="card-sub">Max + Zara — every retailer in your territory</div>
+          </div>
+        </div>
+        <div class="card-desc">Track retailers by cluster, tier, visit status. Google Maps links. Full contact management.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-milwaukee)" href="redemption_tracker.html">
+        <span class="card-new">NEW</span>
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-milwaukee)">🎁</div>
+          <div class="card-info">
+            <div class="card-title">Redemption Tracker</div>
+            <div class="card-sub">Zara — active promos, countdowns, talking points</div>
+          </div>
+        </div>
+        <div class="card-desc">Every Milwaukee promotion tracked. Countdown timers, SKUs, qualifying purchases, pitch scripts.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-milwaukee)" href="sales_cycle.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-milwaukee)">🔄</div>
+          <div class="card-info">
+            <div class="card-title">Sales Cycle</div>
+            <div class="card-sub">Felix + Marco — T1/T2/T3 tiered call cycle</div>
+          </div>
+        </div>
+        <div class="card-desc">202 accounts by region. Monthly, six-weekly, quarterly tiers. Bowen Basin mines included.</div>
+      </a>
+    </div>
+    <div class="inbox">
+      <div class="inbox-hd">Delivered — Milwaukee</div>
+      <div class="grid-sm">
+        <a class="doc" href="../Brock's Inbox/Milwaukee/Briefs/Brisbane_GoldCoast_Account_Intelligence_March2026.md">
+          <div class="doc-title">📊 Brisbane & Gold Coast Intel</div>
+          <div class="doc-sub">Marco — 36 accounts prioritised, 5-day run plan</div>
+        </a>
+        <a class="doc" href="../Brock's Inbox/Milwaukee/Briefs/Q1_Quote_Intelligence_Brief_March2026.md">
+          <div class="doc-title">💰 Q1 Quote Intelligence</div>
+          <div class="doc-sub">Oaky Creek, Moranbah contractor, Gladstone leads</div>
+        </a>
+        <a class="doc" href="../Brock's Inbox/Milwaukee/LinkedIn/LinkedIn_Messages_By_Industry.md">
+          <div class="doc-title">✉️ LinkedIn Messages — By Industry</div>
+          <div class="doc-sub">Marco — template messages per sector</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 3: SALESFORCE OPS
+  ═══════════════════════════════════════ -->
+  <section class="sec s-sf" id="sq-salesforce">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">☁️</div>
+        <div>
+          <div class="sec-title">Salesforce Ops</div>
+          <div class="sec-desc">Automation, objectives, pipeline, run scheduling</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Ava</span>
+            <span class="pill"><span class="dot"></span> Felix</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 3 · CRM Automation<span class="status-dot green"></span></div>
+      </div>
+    </div>
+    <div class="squad-stats">
+      <div class="sq-stat blue"><div class="sq-stat-num">26</div><div class="sq-stat-label">Runs</div></div>
+      <div class="sq-stat green"><div class="sq-stat-num">5</div><div class="sq-stat-label">Scripts</div></div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-salesforce)" href="salesforce_command.html">
+        <span class="card-new">NEW</span>
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-salesforce)">🎯</div>
+          <div class="card-info">
+            <div class="card-title">Salesforce Command</div>
+            <div class="card-sub">Ava + Felix — your SF automation hub</div>
+          </div>
+        </div>
+        <div class="card-desc">Run scheduler, objectives tracker, pipeline summary, script launcher, Salesforce quick links.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-salesforce)" href="salesforce_calendar.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-salesforce)">📅</div>
+          <div class="card-info">
+            <div class="card-title">Run Calendar</div>
+            <div class="card-sub">Ava — 26 runs, copy-paste ready for Salesforce</div>
+          </div>
+        </div>
+        <div class="card-desc">All 26 sales runs pre-formatted. One-click copy per field. Roma 13 Apr flagged.</div>
+      </a>
+      <div class="sf-wrap">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-salesforce)">☁️</div>
+          <div class="card-info">
+            <div class="card-title">Salesforce Quick Access</div>
+            <div class="card-sub">TTI Brands ANZ — jump straight in</div>
+          </div>
+        </div>
+        <div class="sf-btns">
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Dashboard/home?queryScope=mru" target="_blank">📊 Dashboard</a>
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Account/home" target="_blank">🏢 Accounts</a>
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Event/home" target="_blank">📅 Events</a>
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Opportunity/home" target="_blank">💰 Opps</a>
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Task/home" target="_blank">✅ Tasks</a>
+          <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Report/home" target="_blank">📈 Reports</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 4: ACCOUNT INTELLIGENCE
+  ═══════════════════════════════════════ -->
+  <section class="sec s-intel" id="sq-intel">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">🔍</div>
+        <div>
+          <div class="sec-title">Account Intelligence</div>
+          <div class="sec-desc">Deep research, LinkedIn intel, mining accounts, enrichment</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Rex</span>
+            <span class="pill"><span class="dot"></span> Daz</span>
+            <span class="pill"><span class="dot"></span> Marco</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 4 · Research & Data<span class="status-dot green"></span></div>
+      </div>
+    </div>
+    <div class="squad-stats">
+      <div class="sq-stat white"><div class="sq-stat-num" id="intel-total">—</div><div class="sq-stat-label">Accounts</div></div>
+      <div class="sq-stat red"><div class="sq-stat-num" id="intel-never">—</div><div class="sq-stat-label">Never Visited</div></div>
+      <div class="sq-stat purple"><div class="sq-stat-num" id="intel-linkedin">—</div><div class="sq-stat-label">LinkedIn Contacts</div></div>
+      <div class="sq-stat cyan"><div class="sq-stat-num" id="intel-enriched">—</div><div class="sq-stat-label">Enriched</div></div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-intel)" href="accounts.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-intel)">🏢</div>
+          <div class="card-info">
+            <div class="card-title">Account CRM</div>
+            <div class="card-sub">202 QLD accounts · visit history · contacts</div>
+          </div>
+        </div>
+        <div class="card-desc">Full territory CRM. Overdue indicators, contact notes, 12 clusters.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-intel)" href="linkedin_contacts.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-intel)">🔗</div>
+          <div class="card-info">
+            <div class="card-title">LinkedIn Contacts</div>
+            <div class="card-sub">Rex — mining + industry connections</div>
+          </div>
+        </div>
+        <div class="card-desc">Connection status, messages sent, follow-up tracking per contact.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-intel)" href="lead_brief.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-intel)">📋</div>
+          <div class="card-info">
+            <div class="card-title">Lead Brief</div>
+            <div class="card-sub">Marco + Max — pre-call intelligence</div>
+          </div>
+        </div>
+        <div class="card-desc">Company intel, contacts, recommended products, talk track.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 5: PROMPT WRITER
+  ═══════════════════════════════════════ -->
+  <section class="sec s-prompt" id="sq-prompt">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">⚡</div>
+        <div>
+          <div class="sec-title">Prompt Writer</div>
+          <div class="sec-desc">Think it rough, get it polished — Penn writes it better</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Penn</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 5 · Prompt Engineering</div>
+      </div>
+    </div>
+    <div class="squad-stats">
+      <div class="sq-stat cyan"><div class="sq-stat-num">18</div><div class="sq-stat-label">Templates</div></div>
+      <div class="sq-stat white"><div class="sq-stat-num" id="prompt-history">—</div><div class="sq-stat-label">Prompts Written</div></div>
+      <div class="sq-stat purple"><div class="sq-stat-num" id="prompt-favs">—</div><div class="sq-stat-label">Favourites</div></div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-prompt)" href="prompt_writer.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-prompt)">⚡</div>
+          <div class="card-info">
+            <div class="card-title">Prompt Writer</div>
+            <div class="card-sub">Penn — templates, history, favourites, copy-paste</div>
+          </div>
+        </div>
+        <div class="card-desc">Milwaukee, Research, Writing, Career, Image, Claude Code & Custom. Fill in blanks, copy, paste, done.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SQUAD 6: ROUTE MAPPING
+  ═══════════════════════════════════════ -->
+  <section class="sec s-route" id="sq-route">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">🗺️</div>
+        <div>
+          <div class="sec-title">Route Mapping</div>
+          <div class="sec-desc">Plan runs, optimise routes, map your territory</div>
+          <div class="team-pills">
+            <span class="pill"><span class="dot"></span> Atlas</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Squad 6 · Territory & Routes<span class="status-dot green"></span></div>
+      </div>
+    </div>
+    <div class="squad-stats">
+      <div class="sq-stat green"><div class="sq-stat-num">12</div><div class="sq-stat-label">Clusters</div></div>
+      <div class="sq-stat white"><div class="sq-stat-num" id="route-saved">—</div><div class="sq-stat-label">Saved Routes</div></div>
+    </div>
+    <div class="grid">
+      <a class="card" style="--accent:var(--sq-route)" href="route_planner.html">
+        <span class="card-new">NEW</span>
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-route)">📍</div>
+          <div class="card-info">
+            <div class="card-title">Route Planner</div>
+            <div class="card-sub">Atlas — plan runs, open in Google Maps</div>
+          </div>
+        </div>
+        <div class="card-desc">Select accounts, reorder stops, set times, view on map, open in Google Maps. Save run plans.</div>
+      </a>
+      <a class="card" style="--accent:var(--sq-route)" href="territory_hub.html">
+        <div class="card-top">
+          <div class="card-ico" style="--accent:var(--sq-route)">🗺️</div>
+          <div class="card-info">
+            <div class="card-title">Territory Hub</div>
+            <div class="card-sub">Atlas — interactive map + overdue status</div>
+          </div>
+        </div>
+        <div class="card-desc">Accounts colour-coded by overdue status. Mine sites in purple. Search, filter, zoom.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       📂  OTHER DOMAINS
+  ═══════════════════════════════════════ -->
+  <section class="sec s-other" id="other">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">📂</div>
+        <div>
+          <div class="sec-title">Other Domains</div>
+          <div class="sec-desc">Career, Ministry, Training, Elevated Imagery, System Tools</div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Non-squad tools</div>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#3b82f6;">☀️ Daily Command</div>
+      <div class="grid">
+        <a class="card" style="--accent:#3b82f6" href="daily_briefing.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#3b82f6">☀️</div>
+            <div class="card-info">
+              <div class="card-title">Daily Briefing</div>
+              <div class="card-sub">Morning command centre</div>
+            </div>
+          </div>
+          <div class="card-desc">Overdue items, today's tasks, next 7 days, your next Milwaukee run.</div>
+        </a>
+        <a class="card" style="--accent:#3b82f6" href="reminders.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#3b82f6">✅</div>
+            <div class="card-info">
+              <div class="card-title">Reminders & Notes</div>
+              <div class="card-sub">Tasks, follow-ups, notes — all areas</div>
+            </div>
+          </div>
+          <div class="card-desc">Add reminders with due dates across Milwaukee, EI, JW, Personal.</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#f59e0b;">🚁 Elevated Imagery · Scout</div>
+      <div class="grid">
+        <a class="card" style="--accent:#f59e0b" href="../Brock's Inbox/Elevated Imagery/Research/elevated_imagery_market_research_2026.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#f59e0b">📊</div>
+            <div class="card-info">
+              <div class="card-title">Market Research 2026</div>
+              <div class="card-sub">Daz — 5 niches, business plan</div>
+            </div>
+          </div>
+          <div class="card-desc">Mining photogrammetry. $35K start, $180K-$360K recurring revenue.</div>
+        </a>
+        <a class="card" style="--accent:#f59e0b" href="../Brock's Inbox/Elevated Imagery/Grants/Grant_Applications_2026.md">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#f59e0b">💼</div>
+            <div class="card-info">
+              <div class="card-title">Grant Applications 2026</div>
+              <div class="card-sub">Daz + Cara — 6 letters drafted</div>
+            </div>
+          </div>
+          <div class="card-desc">Defence Industry, CSIRO Kick-Start, METS Accelerator, DVA SVOB.</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#10b981;">🎯 Career · Cara</div>
+      <div class="grid">
+        <a class="card" style="--accent:#10b981" href="job_tracker.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#10b981">🎯</div>
+            <div class="card-info">
+              <div class="card-title">Job Tracker</div>
+              <div class="card-sub">Cara — applications, interviews, follow-ups</div>
+            </div>
+          </div>
+          <div class="card-desc">Every application tracked. Status pipeline, follow-up alerts, interview notes.</div>
+        </a>
+      </div>
+      <div class="inbox">
+        <div class="inbox-hd">Delivered — Career</div>
+        <div class="grid-sm">
+          <a class="doc" href="../Brock's Inbox/Personal/Resumes/Resume_Cara_DroneDefence_2026.md">
+            <div class="doc-title">📄 Resume A — Drone / Defence / Tech BD</div>
+            <div class="doc-sub">Cara — ATS optimised</div>
+          </a>
+          <a class="doc" href="../Brock's Inbox/Personal/Resumes/Resume_Cara_IndustrialTech_2026.md">
+            <div class="doc-title">📄 Resume B — Industrial / Mining / Sales</div>
+            <div class="doc-sub">Cara — ATS optimised</div>
+          </a>
+          <a class="doc" href="../Brock's Inbox/Personal/Cover Letters/CoverLetter_DroneShield_BDM_APAC.md">
+            <div class="doc-title">✍️ Cover Letter — DroneShield BDM APAC</div>
+            <div class="doc-sub">Cara — tailored for DroneShield role</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#8b5cf6;">📖 Ministry · Grace</div>
+      <div class="grid">
+        <a class="card" style="--accent:#8b5cf6" href="jw_library.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#8b5cf6">📖</div>
+            <div class="card-info">
+              <div class="card-title">JW Resource Manager</div>
+              <div class="card-sub">Grace — talks, study library</div>
+            </div>
+          </div>
+          <div class="card-desc">Public talks, outlines, scripture notes, congregation admin.</div>
+        </a>
+        <a class="card" style="--accent:#8b5cf6" href="media_training.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#8b5cf6">🎙️</div>
+            <div class="card-info">
+              <div class="card-title">Media Training</div>
+              <div class="card-sub">Grace — AV training guide</div>
+            </div>
+          </div>
+          <div class="card-desc">Mic positioning, stage setup, sound system. Interactive checklists.</div>
+        </a>
+        <a class="card" style="--accent:#8b5cf6" href="north_congregation_media.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#8b5cf6">🏛️</div>
+            <div class="card-info">
+              <div class="card-title">North Congregation Media</div>
+              <div class="card-sub">Built from S-144, S-260, S-261</div>
+            </div>
+          </div>
+          <div class="card-desc">AV guide specific to North. Two-operator model.</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#06b6d4;">💪 Training</div>
+      <div class="grid">
+        <a class="card" style="--accent:#06b6d4" href="training.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#06b6d4">🤸</div>
+            <div class="card-info">
+              <div class="card-title">Calisthenics Program</div>
+              <div class="card-sub">28-day · 5 sessions/week</div>
+            </div>
+          </div>
+          <div class="card-desc">Push, Pull, Legs, Full Body, Skill + Core.</div>
+        </a>
+        <a class="card" style="--accent:#06b6d4" href="wod_timer.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#06b6d4">⏱️</div>
+            <div class="card-info">
+              <div class="card-title">1 IN 10 WOD Timer</div>
+              <div class="card-sub">Smart EMOM · offline PWA</div>
+            </div>
+          </div>
+          <div class="card-desc">Auto-selects today's exercise, tracks rounds, audio cues.</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="mini-section">
+      <div class="mini-label" style="color:#6b7280;">⚙️ System · Kai</div>
+      <div class="grid">
+        <a class="card" style="--accent:#6b7280" href="data_sync.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#6b7280">📲</div>
+            <div class="card-info">
+              <div class="card-title">Data Sync</div>
+              <div class="card-sub">Kai — export & import across devices</div>
+            </div>
+          </div>
+          <div class="card-desc">Export all localStorage as JSON. Import on any device.</div>
+        </a>
+        <a class="card" style="--accent:#6b7280" href="import_tasks.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#6b7280">📥</div>
+            <div class="card-info">
+              <div class="card-title">Import Tasks</div>
+              <div class="card-sub">Kai — bulk import reminders</div>
+            </div>
+          </div>
+          <div class="card-desc">Paste tasks from CSV or spreadsheet format.</div>
+        </a>
+        <a class="card" style="--accent:#6b7280" href="seed_accounts.html">
+          <div class="card-top">
+            <div class="card-ico" style="--accent:#6b7280">🌱</div>
+            <div class="card-info">
+              <div class="card-title">Seed Accounts</div>
+              <div class="card-sub">Kai — load 199 account records</div>
+            </div>
+          </div>
+          <div class="card-desc">Set up accounts on a new device or after reset.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       🤖  AI TEAM — BY SQUAD
+  ═══════════════════════════════════════ -->
+  <section class="sec s-team" id="team">
+    <div class="sec-header">
+      <div class="sec-name">
+        <div class="sec-badge">🤖</div>
+        <div>
+          <div class="sec-title">Your AI Team</div>
+          <div class="sec-desc">16 specialists · 6 squads · Edmund orchestrates</div>
+        </div>
+      </div>
+      <div class="sec-right">
+        <div class="sec-meta">Always active</div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-claude)">🟣 Claude Navigation Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Edmund</div><div class="tcrd-role" style="color:var(--sq-claude)">Orchestrator</div><div class="tcrd-what">Runs everything. Delegates to the right squad.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-milwaukee)">🔴 Milwaukee Tools Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Max</div><div class="tcrd-role" style="color:var(--sq-milwaukee)">Product Specialist</div><div class="tcrd-what">SKUs, specs, demo prep, competitive counters.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Zara</div><div class="tcrd-role" style="color:var(--sq-milwaukee)">Milwaukee Expert</div><div class="tcrd-what">Promotions, redemptions, TTI service docs.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Marco</div><div class="tcrd-role" style="color:var(--sq-milwaukee)">Sales & BD</div><div class="tcrd-what">Pre-call briefs, emails, proposals, call cycle.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-salesforce)">☁️ Salesforce Ops Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Ava</div><div class="tcrd-role" style="color:var(--sq-salesforce)">Exec Assistant</div><div class="tcrd-what">Calendar, admin, Salesforce events.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Felix</div><div class="tcrd-role" style="color:var(--sq-salesforce)">Performance</div><div class="tcrd-what">Pipeline, targets, expense logging.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-intel)">🔍 Account Intelligence Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Rex</div><div class="tcrd-role" style="color:var(--sq-intel)">Mining Research</div><div class="tcrd-what">Targets, contact discovery, mine intel.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Daz</div><div class="tcrd-role" style="color:var(--sq-intel)">Senior Researcher</div><div class="tcrd-what">Deep research on any topic.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-prompt)">⚡ Prompt Writer Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Penn</div><div class="tcrd-role" style="color:var(--sq-prompt)">Prompt Architect</div><div class="tcrd-what">Builds prompts for Claude and image AI.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: var(--sq-route)">🗺️ Route Mapping Squad</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Atlas</div><div class="tcrd-role" style="color:var(--sq-route)">Territory & Maps</div><div class="tcrd-what">Routes, mine sites, cluster planning.</div></div>
+      </div>
+    </div>
+
+    <div class="squad-group">
+      <div class="squad-group-title" style="color: #6b7280">📂 Other Specialists</div>
+      <div class="grid-xs">
+        <div class="tcrd"><div class="tcrd-name">Grace</div><div class="tcrd-role" style="color:#8b5cf6">Ministry</div><div class="tcrd-what">Talk prep, media training, congregation.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Lexi</div><div class="tcrd-role" style="color:#a78bfa">Personal Brand</div><div class="tcrd-what">LinkedIn strategy, content.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Kai</div><div class="tcrd-role" style="color:#6b7280">Systems Dev</div><div class="tcrd-what">Builds all HTML tools and databases.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Cara</div><div class="tcrd-role" style="color:#10b981">Career</div><div class="tcrd-what">Resumes, cover letters, interview prep.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Scout</div><div class="tcrd-role" style="color:#f59e0b">Elevated Imagery</div><div class="tcrd-what">CASA, UAV missions, drone BD.</div></div>
+        <div class="tcrd"><div class="tcrd-name">Nolan</div><div class="tcrd-role" style="color:#6b7280">HR & Hiring</div><div class="tcrd-what">Defines and onboards new team members.</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Date
+  document.getElementById('hDate').textContent =
+    new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // ═══════════════════════════════════════
+  //  STATUS ENGINE
+  // ═══════════════════════════════════════
+  function statusEngine() {
+    try {
+      const accounts = JSON.parse(localStorage.getItem('accountData') || '[]');
+      const arr = Array.isArray(accounts) ? accounts : Object.values(accounts);
+      const total = arr.length;
+      document.getElementById('d-accounts').textContent = total || '—';
+      document.getElementById('intel-total').textContent = total || '—';
+      document.getElementById('mke-accounts').textContent = total || '202';
+      const now = Date.now(), sixtyDays = 60*24*60*60*1000;
+      let overdue = 0, never = 0;
+      arr.forEach(a => {
+        const lv = a.lastVisit || a.last_visit || a.lastActivity;
+        if (!lv) { never++; overdue++; }
+        else if (now - new Date(lv).getTime() > sixtyDays) overdue++;
+      });
+      document.getElementById('d-overdue').textContent = overdue || '0';
+      document.getElementById('intel-never').textContent = never || '0';
+    } catch(e) {}
+
+
+    try {
+      const items = JSON.parse(localStorage.getItem('edmundItems') || '[]');
+      document.getElementById('d-reminders').textContent = items.filter(i => !i.done && !i.completed).length || '0';
+    } catch(e) {}
+
+    try {
+      const li = JSON.parse(localStorage.getItem('liConnected') || '[]');
+      const c = Array.isArray(li) ? li.length : 0;
+      document.getElementById('d-contacts').textContent = c || '0';
+      document.getElementById('intel-linkedin').textContent = c || '0';
+    } catch(e) {}
+
+    try {
+      const jobs = JSON.parse(localStorage.getItem('caraJobs') || '[]');
+      document.getElementById('d-jobs').textContent = jobs.length || '0';
+    } catch(e) {}
+
+    try {
+      const r = JSON.parse(localStorage.getItem('retailerData') || '[]');
+      document.getElementById('mke-retailers').textContent = r.length || '0';
+    } catch(e) {}
+
+    try {
+      const p = JSON.parse(localStorage.getItem('redemptionData') || '[]');
+      document.getElementById('mke-promos').textContent = p.filter(x => new Date(x.endDate) > new Date()).length || '0';
+    } catch(e) {}
+
+    try {
+      const e = JSON.parse(localStorage.getItem('accountEnrichment') || '{}');
+      document.getElementById('intel-enriched').textContent = Object.keys(e).length || '0';
+    } catch(e) {}
+
+    try {
+      const rp = JSON.parse(localStorage.getItem('routePlans') || '[]');
+      document.getElementById('route-saved').textContent = rp.length || '0';
+    } catch(e) {}
+
+    try {
+      const h = JSON.parse(localStorage.getItem('promptHistory') || '[]');
+      document.getElementById('prompt-history').textContent = h.length || '0';
+      const f = JSON.parse(localStorage.getItem('promptFavorites') || '[]');
+      document.getElementById('prompt-favs').textContent = f.length || '0';
+    } catch(e) {}
+  }
+  statusEngine();
+  setInterval(statusEngine, 60000);
+
+  // ═══════════════════════════════════════
+  //  SYNC BANNER — detects empty/stale data
+  // ═══════════════════════════════════════
+  (function checkSync() {
+    const bar = document.getElementById('syncBar');
+    const msg = document.getElementById('syncMsg');
+    const keys = ['accountData','edmundItems','liConnected','felixDeals','caraJobs'];
+    const empty = keys.filter(k => !localStorage.getItem(k) || localStorage.getItem(k) === '{}' || localStorage.getItem(k) === '[]');
+    const meta = JSON.parse(localStorage.getItem('edmundSyncMeta') || '{}');
+    if (empty.length >= 3) {
+      bar.style.display = 'block';
+      bar.style.background = '#2a0d0d';
+      bar.style.borderColor = '#e74c3c';
+      msg.style.color = '#e74c3c';
+      msg.textContent = 'Most tool data is empty on this device';
+      bar.querySelector('strong').style.color = '#e74c3c';
+    } else if (meta.lastExport) {
+      const hrs = Math.floor((Date.now() - new Date(meta.lastExport).getTime()) / 3600000);
+      if (hrs > 48) {
+        bar.style.display = 'block';
+        msg.textContent = 'Data hasn\'t been synced in ' + Math.floor(hrs/24) + ' days';
+      }
+    }
+  })();
+
+  // Nav highlight
+  const secs = document.querySelectorAll('section.sec');
+  const btns = document.querySelectorAll('.navbtn');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        btns.forEach(b => b.classList.remove('active'));
+        const a = document.querySelector('.navbtn[data-sec="' + e.target.id + '"]');
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  secs.forEach(s => observer.observe(s));
+
+  // PWA — relative path for cross-machine compat
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

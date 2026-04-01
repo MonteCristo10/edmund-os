@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edmund</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111113;
+    --surface: #1c1c1e;
+    --surface2: #242426;
+    --border: rgba(255,255,255,0.06);
+    --border-hover: rgba(255,255,255,0.12);
+    --text: #f5f5f7;
+    --text2: rgba(255,255,255,0.55);
+    --text3: rgba(255,255,255,0.3);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --milwaukee: #e8243c;
+    --jw: #a78bfa;
+    --personal: #60a5fa;
+    --elevated: #22d3ee;
+    --training: #fbbf24;
+    --brainstorm: #34d399;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Sync banner ── */
+  .sync-bar {
+    display: none;
+    background: rgba(232,36,60,0.08);
+    border-bottom: 1px solid rgba(232,36,60,0.2);
+    padding: 10px 24px;
+    font-size: 13px;
+    color: var(--milwaukee);
+    text-align: center;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  /* ── Page container ── */
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ── Hero / Greeting ── */
+  .hero {
+    padding: 48px 0 8px;
+  }
+  .greeting {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .date-line {
+    font-size: 15px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  /* ── Quick stats row ── */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin: 24px 0 32px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 16px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .stat-pill:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stat-label { font-size: 13px; font-weight: 500; color: var(--text2); }
+  .stat-val { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  /* ── Section headers ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text3);
+    margin: 32px 0 12px;
+    padding-left: 4px;
+  }
+
+  /* ── Category cards ── */
+  .spaces { display: flex; flex-direction: column; gap: 8px; }
+
+  .space {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .space:hover { border-color: var(--border-hover); }
+  .space.open { border-color: var(--border-hover); }
+
+  .space-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .space-header:hover { background: rgba(255,255,255,0.02); }
+
+  .space-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .space-info { flex: 1; min-width: 0; }
+  .space-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .space-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+  .space-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    color: var(--text3);
+  }
+  .space-chevron {
+    color: var(--text3);
+    font-size: 11px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .space.open .space-chevron { transform: rotate(90deg); }
+
+  /* Tool list */
+  .space-tools {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .space.open .space-tools { max-height: 600px; }
+
+  .space-tools-inner {
+    padding: 0 12px 12px;
+  }
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s ease;
+  }
+  .tool:hover {
+    background: rgba(255,255,255,0.04);
+  }
+  .tool-indicator {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+  .tool-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.75);
+    flex: 1;
+  }
+  .tool:hover .tool-label { color: var(--text); }
+  .tool-meta {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .tool-arrow {
+    font-size: 10px;
+    color: var(--text3);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .tool:hover .tool-arrow { opacity: 1; }
+
+  /* ── Category icon backgrounds ── */
+  .space.milwaukee .space-icon { background: rgba(232,36,60,0.12); }
+  .space.milwaukee .tool-indicator { background: var(--milwaukee); }
+  .space.milwaukee.open { border-color: rgba(232,36,60,0.2); }
+
+  .space.jw .space-icon { background: rgba(167,139,250,0.12); }
+  .space.jw .tool-indicator { background: var(--jw); }
+  .space.jw.open { border-color: rgba(167,139,250,0.2); }
+
+  .space.personal .space-icon { background: rgba(96,165,250,0.12); }
+  .space.personal .tool-indicator { background: var(--personal); }
+  .space.personal.open { border-color: rgba(96,165,250,0.2); }
+
+  .space.elevated .space-icon { background: rgba(34,211,238,0.12); }
+  .space.elevated .tool-indicator { background: var(--elevated); }
+  .space.elevated.open { border-color: rgba(34,211,238,0.2); }
+
+  .space.training .space-icon { background: rgba(251,191,36,0.12); }
+  .space.training .tool-indicator { background: var(--training); }
+  .space.training.open { border-color: rgba(251,191,36,0.2); }
+
+  .space.brainstorm .space-icon { background: rgba(52,211,153,0.12); }
+  .space.brainstorm .tool-indicator { background: var(--brainstorm); }
+  .space.brainstorm.open { border-color: rgba(52,211,153,0.2); }
+
+  /* ── Quick links footer ── */
+  .quick-links {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .qlink {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+  }
+  .qlink:hover {
+    color: var(--text2);
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 600px) {
+    .hero { padding: 36px 0 4px; }
+    .greeting { font-size: 24px; }
+    .stats-row { gap: 8px; margin: 20px 0 28px; }
+    .space-header { padding: 14px 16px; gap: 12px; }
+    .space-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 8px; }
+    .space-name { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sync-bar" id="syncBar" onclick="window.location='data_sync.html'">
+  <span id="syncMsg"></span> &mdash; Tap to sync
+</div>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="greeting" id="greeting"></div>
+    <div class="date-line" id="dateLine"></div>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="stats-row">
+    <a class="stat-pill" href="accounts.html">
+      <span class="stat-dot" style="background:var(--milwaukee)"></span>
+      <span class="stat-label">Accounts</span>
+      <span class="stat-val" id="sAccounts">&mdash;</span>
+    </a>
+    <a class="stat-pill" href="reminders.html">
+      <span class="stat-dot" style="background:var(--personal)"></span>
+      <span class="stat-label">Open tasks</span>
+      <span class="stat-val" id="sTasks">&mdash;</span>
+    </a>
+    <a class="stat-pill" href="linkedin_contacts.html">
+      <span class="stat-dot" style="background:var(--elevated)"></span>
+      <span class="stat-label">Contacts</span>
+      <span class="stat-val" id="sContacts">&mdash;</span>
+    </a>
+  </div>
+
+  <!-- Workspaces -->
+  <div class="section-label">Workspaces</div>
+  <div class="spaces">
+
+    <!-- Milwaukee -->
+    <div class="space milwaukee" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#9881;&#65039;</div>
+        <div class="space-info">
+          <div class="space-name">Milwaukee</div>
+          <div class="space-sub">Territory, accounts, pipeline, products</div>
+        </div>
+        <div class="space-badge" id="mkeBadge"></div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="milwaukee.html"><span class="tool-indicator"></span><span class="tool-label">Command Centre</span><span class="tool-meta">Dashboard</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="accounts.html"><span class="tool-indicator"></span><span class="tool-label">Accounts</span><span class="tool-meta">CRM &amp; visits</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="account_intel.html"><span class="tool-indicator"></span><span class="tool-label">Account Intel</span><span class="tool-meta">Research</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="sales_cycle.html"><span class="tool-indicator"></span><span class="tool-label">Sales Cycle</span><span class="tool-meta">Pipeline</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="territory_hub.html"><span class="tool-indicator"></span><span class="tool-label">Territory Hub</span><span class="tool-meta">Region</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="territory_map.html"><span class="tool-indicator"></span><span class="tool-label">Territory Map</span><span class="tool-meta">Visual</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="route_planner.html"><span class="tool-indicator"></span><span class="tool-label">Route Planner</span><span class="tool-meta">Sales runs</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="linkedin_contacts.html"><span class="tool-indicator"></span><span class="tool-label">LinkedIn Contacts</span><span class="tool-meta">Network</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="lead_brief.html"><span class="tool-indicator"></span><span class="tool-label">Lead Brief</span><span class="tool-meta">Prep</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="salesforce_command.html"><span class="tool-indicator"></span><span class="tool-label">Salesforce Command</span><span class="tool-meta">Integration</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="salesforce_calendar.html"><span class="tool-indicator"></span><span class="tool-label">Salesforce Calendar</span><span class="tool-meta">Events</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="milwaukee_new_products.html"><span class="tool-indicator"></span><span class="tool-label">New Products</span><span class="tool-meta">Releases</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="redemption_tracker.html"><span class="tool-indicator"></span><span class="tool-label">Redemption Tracker</span><span class="tool-meta">Promos</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="retailer_tracker.html"><span class="tool-indicator"></span><span class="tool-label">Retailer Tracker</span><span class="tool-meta">Stores</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="seed_accounts.html"><span class="tool-indicator"></span><span class="tool-label">Seed Accounts</span><span class="tool-meta">Import</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+    <!-- JW -->
+    <div class="space jw" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#128214;</div>
+        <div class="space-info">
+          <div class="space-name">JW</div>
+          <div class="space-sub">Talks, study, media, congregation</div>
+        </div>
+        <div class="space-badge" id="jwBadge"></div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="kingdom_hall.html"><span class="tool-indicator"></span><span class="tool-label">Kingdom Hall</span><span class="tool-meta">Hub</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="jw_library.html"><span class="tool-indicator"></span><span class="tool-label">JW Library</span><span class="tool-meta">Study</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="media_training.html"><span class="tool-indicator"></span><span class="tool-label">Media Training</span><span class="tool-meta">Course</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="media_training_quickstart.html"><span class="tool-indicator"></span><span class="tool-label">Media Quickstart</span><span class="tool-meta">Guide</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="north_congregation_media.html"><span class="tool-indicator"></span><span class="tool-label">North Media</span><span class="tool-meta">Congregation</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+    <!-- Personal -->
+    <div class="space personal" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#128100;</div>
+        <div class="space-info">
+          <div class="space-name">Personal</div>
+          <div class="space-sub">Tasks, briefing, career, email</div>
+        </div>
+        <div class="space-badge" id="perBadge"></div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="reminders.html"><span class="tool-indicator"></span><span class="tool-label">Reminders</span><span class="tool-meta">Tasks</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="daily_briefing.html"><span class="tool-indicator"></span><span class="tool-label">Daily Briefing</span><span class="tool-meta">Morning</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="job_tracker.html"><span class="tool-indicator"></span><span class="tool-label">Job Tracker</span><span class="tool-meta">Applications</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="interview_coach.html"><span class="tool-indicator"></span><span class="tool-label">Interview Coach</span><span class="tool-meta">STAR prep</span><span class="tool-arrow">&#8250;</span></a>
+        <a class="tool" href="email_drafts.html"><span class="tool-indicator"></span><span class="tool-label">Email Drafts</span><span class="tool-meta">Templates</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+    <!-- Elevated -->
+    <div class="space elevated" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#128681;</div>
+        <div class="space-info">
+          <div class="space-name">Elevated Imagery</div>
+          <div class="space-sub">Drone ops, clients, CASA</div>
+        </div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="elevated.html"><span class="tool-indicator"></span><span class="tool-label">Elevated Dashboard</span><span class="tool-meta">Missions</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+    <!-- Training -->
+    <div class="space training" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#127891;</div>
+        <div class="space-info">
+          <div class="space-name">Training</div>
+          <div class="space-sub">Guides &amp; learning</div>
+        </div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="claude_guide.html"><span class="tool-indicator"></span><span class="tool-label">Claude Guide</span><span class="tool-meta">AI usage</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+    <!-- Brainstorming -->
+    <div class="space brainstorm" onclick="toggle(this,event)">
+      <div class="space-header">
+        <div class="space-icon">&#128161;</div>
+        <div class="space-info">
+          <div class="space-name">Brainstorming</div>
+          <div class="space-sub">Ideas &amp; prompt building</div>
+        </div>
+        <div class="space-chevron">&#9654;</div>
+      </div>
+      <div class="space-tools"><div class="space-tools-inner">
+        <a class="tool" href="prompt_writer.html"><span class="tool-indicator"></span><span class="tool-label">Prompt Writer</span><span class="tool-meta">Build</span><span class="tool-arrow">&#8250;</span></a>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- Quick links -->
+  <div class="quick-links">
+    <a class="qlink" href="team_hub.html">Team Hub</a>
+    <a class="qlink" href="data_sync.html">Data Sync</a>
+    <a class="qlink" href="import_tasks.html">Import Tasks</a>
+    <a class="qlink" href="https://ttibrandsanz.lightning.force.com/lightning/o/Dashboard/home?queryScope=mru" target="_blank">Salesforce</a>
+    <a class="qlink" href="https://outlook.cloud.microsoft/mail/?deeplink=mail%2F0%2Finbox" target="_blank">Outlook</a>
+    <a class="qlink" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank">Redemptions</a>
+  </div>
+
+</div>
+
+<script>
+  // Greeting
+  const h = new Date().getHours();
+  const time = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${time}, Brock`;
+
+  // Date
+  document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-AU', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  // Toggle
+  function toggle(el, e) {
+    if (e.target.closest('.tool')) return;
+    el.classList.toggle('open');
+  }
+
+  // Stats
+  try {
+    const ad = JSON.parse(localStorage.getItem('accountData') || '{}');
+    const n = Object.keys(ad).length;
+    if (n) {
+      document.getElementById('sAccounts').textContent = n;
+      document.getElementById('mkeBadge').textContent = n + ' accounts';
+    }
+  } catch(e) {}
+
+  try {
+    const items = JSON.parse(localStorage.getItem('edmundItems') || '[]');
+    const open = items.filter(i => !i.done && !i.completed).length;
+    if (open) {
+      document.getElementById('sTasks').textContent = open;
+      document.getElementById('perBadge').textContent = open + ' open';
+    }
+  } catch(e) {}
+
+  try {
+    const li = JSON.parse(localStorage.getItem('liConnected') || '[]');
+    if (li.length) document.getElementById('sContacts').textContent = li.length;
+  } catch(e) {}
+
+  try {
+    const talks = JSON.parse(localStorage.getItem('jwTalks') || '[]');
+    if (talks.length) document.getElementById('jwBadge').textContent = talks.length + ' talks';
+  } catch(e) {}
+
+  // Sync check
+  (function() {
+    const keys = ['accountData','edmundItems','liConnected','felixDeals','caraJobs'];
+    const empty = keys.filter(k => !localStorage.getItem(k) || localStorage.getItem(k) === '{}' || localStorage.getItem(k) === '[]');
+    if (empty.length >= 3) {
+      const bar = document.getElementById('syncBar');
+      bar.style.display = 'block';
+      document.getElementById('syncMsg').textContent = 'Data is empty on this device';
+    }
+  })();
+</script>
+</body>
+</html>

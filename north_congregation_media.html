@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Congregation — Media Quick Guide</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+header { background: #1a1d27; border-bottom: 2px solid #8b5cf6; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.header-left h1 { font-size: 19px; font-weight: 800; color: #fff; }
+.header-left .sub { font-size: 11px; color: #555; margin-top: 3px; }
+.badge { background: #8b5cf6; color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 1px; }
+.print-btn { background: #1a1d27; border: 1px solid #2a2d3a; color: #666; font-size: 11px; font-weight: 600; padding: 6px 14px; border-radius: 7px; cursor: pointer; transition: all 0.15s; }
+.print-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+
+.tabs { background: #13151f; border-bottom: 1px solid #2a2d3a; padding: 0 18px; display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 12px 16px; font-size: 12px; font-weight: 700; color: #444; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+.tab:hover { color: #aaa; }
+.tab.active { color: #8b5cf6; border-bottom-color: #8b5cf6; }
+
+.main { max-width: 920px; margin: 0 auto; padding: 22px 16px 60px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.sec { font-size: 10px; font-weight: 800; color: #8b5cf6; text-transform: uppercase; letter-spacing: 1.8px; margin: 24px 0 11px; display: flex; align-items: center; gap: 8px; }
+.sec:first-child { margin-top: 0; }
+.sec::after { content: ''; flex: 1; height: 1px; background: #2a2d3a; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 11px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 11px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 11px; }
+
+.card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 11px; padding: 15px; }
+.card.pur { border-color: #8b5cf640; }
+.card.grn { border-color: #27ae6040; }
+.card.blu { border-color: #4f6ef740; }
+.card.org { border-color: #f39c1240; }
+.card.red { border-color: #e74c3c40; }
+.card h3 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+.card p, .card li { font-size: 12px; color: #777; line-height: 1.75; }
+.card ul { padding-left: 14px; }
+.card ul li { margin-bottom: 3px; }
+.card strong { color: #bbb; }
+
+/* CHECKLIST */
+.cl { list-style: none; }
+.cl li { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; border-bottom: 1px solid #161820; font-size: 12.5px; color: #888; line-height: 1.5; cursor: pointer; user-select: none; }
+.cl li:last-child { border-bottom: none; }
+.cl li:hover { color: #ccc; }
+.cb { width: 19px; height: 19px; min-width: 19px; border: 2px solid #2a2d3a; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 1px; }
+.cb.done { background: #27ae60; border-color: #27ae60; }
+.cb.done::after { content: '✓'; font-size: 11px; color: #fff; font-weight: 800; }
+.ct.done { text-decoration: line-through; color: #3a3d4a; }
+
+/* OFFICIAL NOTE */
+.official { background: #13151f; border: 1px solid #8b5cf630; border-left: 3px solid #8b5cf6; border-radius: 0 8px 8px 0; padding: 12px 14px; margin-bottom: 14px; font-size: 12px; color: #888; line-height: 1.7; }
+.official strong { color: #8b5cf6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 4px; }
+
+/* QUOTE */
+.quote { background: #1a1d27; border-left: 3px solid #8b5cf6; border-radius: 0 8px 8px 0; padding: 13px 15px; margin-bottom: 18px; }
+.quote p { font-size: 13px; color: #bbb; font-style: italic; line-height: 1.6; }
+.quote cite { font-size: 11px; color: #444; margin-top: 5px; display: block; font-style: normal; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th { background: #13151f; color: #8b5cf6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; padding: 9px 11px; text-align: left; border-bottom: 1px solid #2a2d3a; }
+.tbl td { padding: 8px 11px; color: #777; border-bottom: 1px solid #161820; vertical-align: top; line-height: 1.5; }
+.tbl td:first-child { color: #ccc; font-weight: 600; white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: #16192260; }
+
+/* TROUBLE TABLE */
+.trbl { width: 100%; border-collapse: collapse; }
+.trbl th { background: #13151f; color: #e74c3c; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; padding: 9px 11px; text-align: left; border-bottom: 1px solid #2a2d3a; }
+.trbl td { padding: 8px 11px; font-size: 12px; border-bottom: 1px solid #161820; vertical-align: top; line-height: 1.5; }
+.trbl td:first-child { color: #e08080; font-weight: 700; }
+.trbl td:nth-child(2) { color: #666; }
+.trbl td:nth-child(3) { color: #5dbe8a; font-weight: 600; }
+.trbl tr:last-child td { border-bottom: none; }
+.trbl tr:hover td { background: #16192260; }
+
+/* MIC CARDS */
+.mic { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 11px; padding: 16px; }
+.mic-name { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+.mic-use { font-size: 11px; color: #8b5cf6; font-weight: 600; margin-bottom: 13px; }
+.mic-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #161820; font-size: 12px; }
+.mic-row:last-of-type { border-bottom: none; }
+.mic-lbl { color: #555; }
+.mic-val { color: #ddd; font-weight: 600; text-align: right; }
+.dos { margin-top: 12px; border-top: 1px solid #2a2d3a; padding-top: 11px; }
+.di { font-size: 12px; padding: 4px 0; display: flex; gap: 8px; }
+.di.y { color: #5dbe8a; }
+.di.n { color: #e08080; }
+.di span { flex-shrink: 0; margin-top: 1px; }
+
+/* ROLE CARDS */
+.role { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 11px; padding: 16px; }
+.role-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.role-sub { font-size: 11px; color: #8b5cf6; font-weight: 600; margin-bottom: 13px; }
+.role-item { display: flex; gap: 9px; padding: 7px 0; border-bottom: 1px solid #161820; font-size: 12px; color: #777; line-height: 1.5; }
+.role-item:last-child { border-bottom: none; }
+.role-num { color: #8b5cf6; font-weight: 800; font-size: 11px; min-width: 18px; margin-top: 1px; }
+
+/* SHORTCUT TABLE */
+.keys { width: 100%; border-collapse: collapse; font-size: 12px; }
+.keys td { padding: 7px 11px; border-bottom: 1px solid #161820; }
+.keys td:first-child { color: #aaa; }
+.keys td:last-child { color: #8b5cf6; font-weight: 700; font-family: monospace; font-size: 12px; background: #13151f; border-radius: 4px; }
+.keys tr:last-child td { border-bottom: none; }
+
+/* STAGE DIAGRAM */
+.stage { background: #13151f; border: 1px dashed #2a2d3a; border-radius: 10px; padding: 22px 18px; text-align: center; font-family: monospace; font-size: 13px; line-height: 2.4; }
+.stage .s-pur { color: #8b5cf6; }
+.stage .s-gold { color: #f39c12; }
+.stage .s-dim { color: #2a2d3a; font-size: 11px; }
+.stage .s-div { color: #2a2d3a; }
+
+/* RULES */
+.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.rule { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px; }
+.rule-n { font-size: 24px; font-weight: 900; color: #8b5cf610; margin-bottom: 4px; }
+.rule-t { font-size: 12px; font-weight: 800; color: #ccc; margin-bottom: 5px; }
+.rule-b { font-size: 11px; color: #555; line-height: 1.65; }
+
+/* RESET */
+.reset { background: #13151f; border: 1px solid #2a2d3a; color: #444; font-size: 11px; padding: 7px 16px; border-radius: 7px; cursor: pointer; margin-top: 12px; transition: all 0.15s; }
+.reset:hover { border-color: #8b5cf6; color: #8b5cf6; }
+
+@media (max-width: 580px) {
+  .grid, .grid-2, .grid-3, .rules { grid-template-columns: 1fr; }
+  .tab { padding: 10px 12px; font-size: 11px; }
+  header { padding: 12px 14px; }
+}
+@media print {
+  body { background: #fff; color: #000; }
+  header { background: #f0f0f0; border: none; }
+  .tabs, .print-btn, .reset { display: none; }
+  .panel { display: block !important; page-break-before: always; }
+  .panel:first-of-type { page-break-before: avoid; }
+  .card, .mic, .role, .rule { background: #f9f9f9; border: 1px solid #ddd; break-inside: avoid; }
+  .sec::after { background: #ccc; }
+  .sec { color: #333; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>North Congregation — Media Quick Guide</h1>
+    <div class="sub">Midweek Meeting &amp; Weekend Meeting · Based on S-144, S-260, S-261</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="print-btn" onclick="window.print()">🖨 Print</button>
+    <span class="badge">Congregation Use</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('setup')">Setup &amp; Roles</div>
+  <div class="tab" onclick="showTab('midweek')">Midweek</div>
+  <div class="tab" onclick="showTab('weekend')">Weekend</div>
+  <div class="tab" onclick="showTab('mics')">Microphones</div>
+  <div class="tab" onclick="showTab('jwlib')">JW Library</div>
+  <div class="tab" onclick="showTab('stage')">Stage</div>
+  <div class="tab" onclick="showTab('trouble')">Troubleshooting</div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════ SETUP & ROLES ══════════════════ -->
+<div id="tab-setup" class="panel active">
+
+  <div class="quote">
+    <p>"Whatever you are doing, work at it whole-souled as for Jehovah, and not for men."</p>
+    <cite>— Colossians 3:23</cite>
+  </div>
+
+  <div class="official">
+    <strong>From S-260 &amp; S-261 (Official Direction)</strong>
+    At least two exemplary brothers should be assigned to care for audio/video support at each meeting. One brother operates the audio mixer. The other operates the media computer. Brothers caring for audio/video support must arrive no later than 30 minutes before the meeting begins.
+  </div>
+
+  <div class="sec">The Two Roles</div>
+  <div class="grid-2">
+    <div class="role">
+      <div class="role-title">🎚️ Audio Operator</div>
+      <div class="role-sub">Mixer · Microphones · Sound levels</div>
+      <div class="role-item"><span class="role-num">1</span>Operate the audio mixer throughout the meeting</div>
+      <div class="role-item"><span class="role-num">2</span>Sanitize all audio/video touch areas and microphones before and after the meeting</div>
+      <div class="role-item"><span class="role-num">3</span>Test all microphones before the meeting begins</div>
+      <div class="role-item"><span class="role-num">4</span>Ensure wireless microphones have fully charged batteries</div>
+      <div class="role-item"><span class="role-num">5</span>Communicate with brothers assigned parts about which microphones will be used</div>
+    </div>
+    <div class="role">
+      <div class="role-title">🖥️ Video Operator</div>
+      <div class="role-sub">JW Library · Display · Media playback</div>
+      <div class="role-item"><span class="role-num">1</span>Download all media before the meeting — do not rely on streaming during the meeting</div>
+      <div class="role-item"><span class="role-num">2</span>Operate the media computer — play songs, videos, display images</div>
+      <div class="role-item"><span class="role-num">3</span>Ensure correct JW Library week is loaded and all media verified before the meeting</div>
+      <div class="role-item"><span class="role-num">4</span>Obtain each speaker's cues for displaying images and playing videos</div>
+      <div class="role-item"><span class="role-num">5</span>Keep yeartext displayed on monitors when no media is playing</div>
+    </div>
+  </div>
+
+  <div class="sec">Arrive 30 Minutes Early — Pre-Meeting Checklist</div>
+
+  <div class="grid-2">
+    <div class="card grn">
+      <h3>⚡ Power On — In This Order</h3>
+      <ul class="cl" id="cl-power">
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Confirm mixer master fader is at minimum before powering on</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power on the amplifier / mixer</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power on the display / screen</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power on the media computer</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Slowly raise master fader to operating level</span></li>
+      </ul>
+    </div>
+
+    <div class="card pur">
+      <h3>🎤 Microphone Checks (Audio Operator)</h3>
+      <ul class="cl" id="cl-mics">
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Check all wireless mic batteries — replace if below 40%</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power on each wireless mic — confirm signal on mixer</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Speaking test on handheld mic at podium — not tap test</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Speaking test on both roving mics</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Walk to back row — confirm audio is clear and comfortable</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Sanitize all mic surfaces and touch areas</span></li>
+      </ul>
+    </div>
+
+    <div class="card blu">
+      <h3>🖥️ Display &amp; JW Library (Video Operator)</h3>
+      <ul class="cl" id="cl-display">
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Display on — yeartext showing, no desktop visible to congregation</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">JW Library open — correct meeting week loaded</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">All videos downloaded (not streaming) — cloud icon = not downloaded</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">First song pre-loaded and ready to play immediately</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Display each image and play excerpt of each video to verify</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Obtain speaker's cues for any images or videos during talk</span></li>
+      </ul>
+    </div>
+
+    <div class="card org">
+      <h3>🪑 Stage</h3>
+      <ul class="cl" id="cl-stage">
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Podium in position — Bible and study material placed</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Demo chairs placed for Midweek (not needed for Weekend)</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">No cables crossing the walking path — taped down or wall-routed</span></li>
+        <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Stage clear — no clutter visible to congregation</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec">S-144 Official Meeting Checklist (Before Every Meeting)</div>
+  <div class="card">
+    <ul class="cl" id="cl-official">
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Download all JW Library media included in the Life and Ministry Meeting Workbook or Watchtower article</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Verify that the song selected for the public talk is downloaded</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">If a media playlist from JW Hub is used — open it and download or import any included videos</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">If a personal playlist is used — create or import and verify all videos downloaded</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Display each image and play an excerpt of each video to confirm it works correctly</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Obtain each speaker's cues for displaying images and playing videos</span></li>
+    </ul>
+  </div>
+
+  <div class="sec">Power Off — After Meeting</div>
+  <div class="card red">
+    <ul class="cl" id="cl-off">
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Play closing song — wait for prayer to fully finish before any action</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Bring master fader down slowly</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power off computer</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power off amplifier / mixer</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power off display</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Power off all wireless mics — return to charging station</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Sanitize all mic surfaces and touch areas</span></li>
+      <li onclick="toggle(this)"><span class="cb"></span><span class="ct">Store demo chairs (if used)</span></li>
+    </ul>
+  </div>
+
+  <button class="reset" onclick="resetAll()">Reset All Checklists</button>
+</div>
+
+<!-- ══════════════════ MIDWEEK ══════════════════ -->
+<div id="tab-midweek" class="panel">
+
+  <div class="sec">Life &amp; Ministry Meeting — Program Order</div>
+  <table class="tbl">
+    <thead>
+      <tr><th>Part</th><th>Duration</th><th>Audio Operator</th><th>Video Operator</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Music before meeting</td>
+        <td>Until start</td>
+        <td>Music channel active (computer)</td>
+        <td>Play audio edition of "Sing Out Joyfully" — Meetings on shuffle. Yeartext shows on display.</td>
+      </tr>
+      <tr>
+        <td>Opening Song</td>
+        <td>~3 min</td>
+        <td>Computer channel (CH 5/6)</td>
+        <td>Play song from JW Library as soon as announced — don't wait for chairman to finish speaking</td>
+      </tr>
+      <tr>
+        <td>Opening Prayer</td>
+        <td>~2 min</td>
+        <td>Podium handheld active</td>
+        <td>Yeartext or blank — no media needed</td>
+      </tr>
+      <tr>
+        <td>Treasures — 10-Min Talk</td>
+        <td>10 min</td>
+        <td>Podium handheld active</td>
+        <td>Images/videos from JW Library if assigned — cue from speaker beforehand</td>
+      </tr>
+      <tr>
+        <td>Digging for Spiritual Gems</td>
+        <td>10 min</td>
+        <td>Podium handheld + roving mics ready</td>
+        <td>No media — monitor for any assigned video clip</td>
+      </tr>
+      <tr>
+        <td>Bible Reading</td>
+        <td>4 min</td>
+        <td>Podium handheld active</td>
+        <td>No media needed</td>
+      </tr>
+      <tr>
+        <td>Song (between sections)</td>
+        <td>~3 min</td>
+        <td>Computer channel active, mics down</td>
+        <td>Play song from JW Library promptly on announcement. Move demo chairs quietly if needed.</td>
+      </tr>
+      <tr>
+        <td>Apply Yourself — Student Talks</td>
+        <td>~15 min</td>
+        <td>Podium handheld + roving mics active for demos</td>
+        <td>No media — unless a video assignment is listed in the workbook</td>
+      </tr>
+      <tr>
+        <td>Song (between sections)</td>
+        <td>~3 min</td>
+        <td>Computer channel active, mics down</td>
+        <td>Play song from JW Library. Move demo chairs aside during this song if still on stage.</td>
+      </tr>
+      <tr>
+        <td>Local Needs / Video / CBS Review</td>
+        <td>~15 min</td>
+        <td>Podium or roving as needed</td>
+        <td>If video assigned — play from JW Library. After video ends: confirm mic channel back up before chairman continues.</td>
+      </tr>
+      <tr>
+        <td>Congregation Bible Study (CBS)</td>
+        <td>~30 min</td>
+        <td>Podium + both roving mics active</td>
+        <td>No media — monitor for any assigned video or image</td>
+      </tr>
+      <tr>
+        <td>Closing Song &amp; Prayer</td>
+        <td>~5 min</td>
+        <td>Podium mic active for prayer</td>
+        <td>Play closing song. Do not power down until prayer fully ends and hall begins to clear.</td>
+      </tr>
+      <tr>
+        <td>Music after meeting</td>
+        <td>Until cleared</td>
+        <td>Music channel active</td>
+        <td>Resume "Sing Out Joyfully" audio shuffle — yeartext shows on display</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec">Midweek — Key Points</div>
+  <div class="grid">
+    <div class="card grn">
+      <h3>🚪 Demo Assignments</h3>
+      <p>2 demo chairs at demo area before meeting — angled ~15° toward congregation.<br><br>
+      Brief student brothers beforehand: <em>"Keep the handheld mic between you naturally when your partner speaks."</em><br><br>
+      If all participants in a student demo are not physically present — they should all attend via Zoom, not a mix.</p>
+    </div>
+    <div class="card pur">
+      <h3>🎬 Videos (JW Library)</h3>
+      <p>Check the workbook before the meeting — note if a video is assigned for any part.<br><br>
+      Download it in JW Library before the meeting. Never search or stream live during the program.<br><br>
+      <strong>After video ends:</strong> Confirm mic channel is raised before the conductor continues speaking.</p>
+    </div>
+    <div class="card blu">
+      <h3>🎵 Music Before &amp; After</h3>
+      <p>Use the <strong>audio edition</strong> of "Sing Out Joyfully" — Meetings (not video edition) so the yeartext remains visible on the display while music plays.<br><br>
+      Select <strong>Shuffle</strong> so songs play in random order.<br><br>
+      Path: JW Library → Library → Audio → "Sing Out Joyfully" — Meetings</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ WEEKEND ══════════════════ -->
+<div id="tab-weekend" class="panel">
+
+  <div class="sec">Weekend Meeting — Program Order</div>
+  <table class="tbl">
+    <thead>
+      <tr><th>Part</th><th>Duration</th><th>Audio Operator</th><th>Video Operator</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Music before meeting</td>
+        <td>Until start</td>
+        <td>Music channel active</td>
+        <td>Audio edition "Sing Out Joyfully" on shuffle — yeartext on display</td>
+      </tr>
+      <tr>
+        <td>Opening Song</td>
+        <td>~3 min</td>
+        <td>Computer channel (CH 5/6)</td>
+        <td>Play song from JW Library immediately on announcement</td>
+      </tr>
+      <tr>
+        <td>Opening Prayer</td>
+        <td>~2 min</td>
+        <td>Podium handheld active</td>
+        <td>Yeartext — no media needed</td>
+      </tr>
+      <tr>
+        <td>Public Talk (30 min)</td>
+        <td>30 min</td>
+        <td>Podium handheld active throughout talk</td>
+        <td>Images or videos per speaker's playlist (S-34mp or personal). Have cues from speaker before meeting. No roving mics during talk.</td>
+      </tr>
+      <tr>
+        <td>Song (between parts)</td>
+        <td>~3 min</td>
+        <td>Computer channel active, podium mic down</td>
+        <td>Play song from JW Library promptly. Verify Watchtower week is ready.</td>
+      </tr>
+      <tr>
+        <td>Watchtower Study (60 min)</td>
+        <td>60 min</td>
+        <td>Podium handheld (conductor) + both roving mics active throughout</td>
+        <td>No media during WT Study. <strong>Do not display commenters on screen</strong> — audio only from roving mics. Monitor for any assigned video in the study article.</td>
+      </tr>
+      <tr>
+        <td>Closing Song &amp; Prayer</td>
+        <td>~5 min</td>
+        <td>Podium mic active for prayer</td>
+        <td>Play closing song. Do not power down until prayer fully ends.</td>
+      </tr>
+      <tr>
+        <td>Music after meeting</td>
+        <td>Until cleared</td>
+        <td>Music channel active</td>
+        <td>Resume "Sing Out Joyfully" audio shuffle — yeartext on display</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec">Weekend — Key Points</div>
+  <div class="grid">
+    <div class="card blu">
+      <h3>🎤 Public Talk Speaker</h3>
+      <p>Greet the visiting speaker as soon as he arrives — before the meeting, not during.<br><br>
+      Discuss his media needs: does he have a playlist? Images? Videos?<br><br>
+      If using a public talk media playlist (S-34mp downloaded from JW Hub), open it in JW Library beforehand and verify all media is downloaded or imported.<br><br>
+      Do a speaking test at the podium together.</p>
+    </div>
+    <div class="card grn">
+      <h3>📖 Watchtower Study — Roving</h3>
+      <p>Both roving mics active for the full 60 minutes.<br><br>
+      Comments are <strong>audio only</strong> — do not display commenters on the monitors (S-260 direction).<br><br>
+      Mute roving mic between commentors. Hold steady at mouth level when active. Anticipate the next raised hand — move before the current comment ends.</p>
+    </div>
+    <div class="card org">
+      <h3>📋 Stage for Weekend</h3>
+      <p>Demo chairs <strong>not used</strong> on the weekend — keep stage clear.<br><br>
+      Podium: Bible + current Watchtower.<br><br>
+      No lapel mic — podium handheld used for both Public Talk and Watchtower conductor.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MICROPHONES ══════════════════ -->
+<div id="tab-mics" class="panel">
+
+  <div class="official">
+    <strong>North Congregation Setup</strong>
+    Lapel mics are not used at North Congregation. All spoken parts use either the podium handheld or roving mics. Two roving microphones are used during audience participation parts.
+  </div>
+
+  <div class="sec">Microphone Types Used</div>
+  <div class="grid-3">
+
+    <div class="mic">
+      <div class="mic-name">🎤 Wireless Handheld</div>
+      <div class="mic-use">Podium · Talks · Demonstrations · Bible Reading</div>
+      <div class="mic-row"><span class="mic-lbl">Distance from mouth</span><span class="mic-val">15–25 cm (6–10 in)</span></div>
+      <div class="mic-row"><span class="mic-lbl">Angle</span><span class="mic-val">45° pointing toward mouth</span></div>
+      <div class="mic-row"><span class="mic-lbl">Grip</span><span class="mic-val">Body of mic — not the head</span></div>
+      <div class="mic-row"><span class="mic-lbl">Arm posture</span><span class="mic-val">Relaxed and natural</span></div>
+      <div class="mic-row"><span class="mic-lbl">During demos</span><span class="mic-val">Mic between both speakers</span></div>
+      <div style="background:#1e2235;border-left:3px solid #4f6ef7;border-radius:6px;padding:12px 14px;margin:10px 0;font-size:0.88rem;line-height:1.6;color:#c8cce0;">
+        <strong style="color:#4f6ef7;">Why 45°?</strong><br>
+        Holding the mic straight up (90°) puts the capsule directly in front of the mouth — this picks up every breath and plosive sound ("p", "b", "t") which causes distracting pops and thumps through the speakers.<br><br>
+        Holding it straight out (0°, parallel to the floor) means the capsule is pointing sideways, missing the voice almost entirely — weak, distant sound.<br><br>
+        At 45° the capsule angles <em>up toward</em> the speaker's mouth from below. This captures the voice clearly while staying just off-axis from the direct breath path — natural volume, no pops, and the arm stays in a comfortable relaxed position. Teach brothers to think: <em>"Mic points up at my mouth, not straight at my lips."</em>
+      </div>
+      <div class="dos">
+        <div class="di y"><span>✓</span> Maintain consistent distance while speaking</div>
+        <div class="di y"><span>✓</span> Brief demo students: keep mic naturally between you</div>
+        <div class="di y"><span>✓</span> Arm relaxed — not stiff or locked in place</div>
+        <div class="di n"><span>✗</span> Don't cup the mic head — causes feedback</div>
+        <div class="di n"><span>✗</span> Don't drop arm when looking down — volume drops</div>
+        <div class="di n"><span>✗</span> Don't swing mic when walking between parts</div>
+      </div>
+    </div>
+
+    <div class="mic">
+      <div class="mic-name">🚶 Roving Mic A</div>
+      <div class="mic-use">Audience comments · WT Study · CBS · Q&amp;A</div>
+      <div class="mic-row"><span class="mic-lbl">Distance from mouth</span><span class="mic-val">15–20 cm (6–8 in)</span></div>
+      <div class="mic-row"><span class="mic-lbl">Height</span><span class="mic-val">Level with speaker's mouth</span></div>
+      <div class="mic-row"><span class="mic-lbl">When moving</span><span class="mic-val">Muted or held down</span></div>
+      <div class="mic-row"><span class="mic-lbl">When comment is active</span><span class="mic-val">Completely still</span></div>
+      <div class="mic-row"><span class="mic-lbl">Position relative to face</span><span class="mic-val">Below chin — not above</span></div>
+      <div class="dos">
+        <div class="di y"><span>✓</span> Move quietly and purposefully between rows</div>
+        <div class="di y"><span>✓</span> Anticipate — be positioned before they start speaking</div>
+        <div class="di y"><span>✓</span> Mute between commentors — no handling noise</div>
+        <div class="di n"><span>✗</span> Don't hold mic above head — catches breath noise</div>
+        <div class="di n"><span>✗</span> Don't move the mic while someone is speaking</div>
+        <div class="di n"><span>✗</span> Don't display commentors on the monitors</div>
+      </div>
+    </div>
+
+    <div class="mic">
+      <div class="mic-name">🚶 Roving Mic B</div>
+      <div class="mic-use">Second roving — used alongside Mic A during WT Study &amp; CBS</div>
+      <div class="mic-row"><span class="mic-lbl">When used</span><span class="mic-val">WT Study / CBS — both active</span></div>
+      <div class="mic-row"><span class="mic-lbl">Coverage</span><span class="mic-val">Split Hall — one side each</span></div>
+      <div class="mic-row"><span class="mic-lbl">When not in a comment</span><span class="mic-val">Muted / off at rest</span></div>
+      <div class="mic-row"><span class="mic-lbl">Positioning</span><span class="mic-val">Same as Roving Mic A</span></div>
+      <div class="mic-row"><span class="mic-lbl">Battery</span><span class="mic-val">Replace below 40% before meeting</span></div>
+      <div class="dos">
+        <div class="di y"><span>✓</span> Coordinate with Mic A operator — no overlap</div>
+        <div class="di y"><span>✓</span> Stay attentive for raised hands on your side</div>
+        <div class="di y"><span>✓</span> Stay muted when returning to position</div>
+        <div class="di n"><span>✗</span> Don't cross into the other operator's territory</div>
+        <div class="di n"><span>✗</span> Don't rest mic on pew or seat — handling noise</div>
+        <div class="di n"><span>✗</span> Don't watch the program — watch the audience</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec">Feedback Prevention</div>
+  <div class="card red">
+    <h3>⚠️ If You Hear a Squeal — Act Immediately</h3>
+    <p>
+      <strong>What it is:</strong> A mic is picking up its own amplified sound from the speakers, creating a loop.<br><br>
+      <strong>Immediate action:</strong> Pull the channel fader DOWN right away — calmly. Do not panic.<br><br>
+      <strong>Then find the cause:</strong> Was the mic near a PA speaker? Was gain too high? Was the mic head cupped?<br><br>
+      <strong>Prevention:</strong> Never walk a live mic toward the main PA speakers. Always mute mics not in active use. Feedback often peaks at 1–3kHz — a small EQ cut there can prevent recurring issues.
+    </p>
+  </div>
+
+  <div class="sec">Mixer Channel Map</div>
+  <table class="tbl">
+    <thead><tr><th>Channel</th><th>Source</th><th>Level Target</th><th>When Active</th></tr></thead>
+    <tbody>
+      <tr><td>CH 1</td><td>Wireless handheld (podium)</td><td>–12 dB peak</td><td>Talks, Bible reading, demonstrations</td></tr>
+      <tr><td>CH 2</td><td>Roving mic A</td><td>–12 dB peak</td><td>WT comments, CBS, Q&amp;A (audience left)</td></tr>
+      <tr><td>CH 3</td><td>Roving mic B</td><td>–12 dB peak</td><td>WT comments, CBS, Q&amp;A (audience right)</td></tr>
+      <tr><td>CH 4/5</td><td>Computer — JW Library</td><td>–18 dB (music lower than speech)</td><td>Songs, videos, music before/after</td></tr>
+      <tr><td>Hearing Loop</td><td>Master output</td><td>Match main PA</td><td>Always on when system is active</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════ JW LIBRARY ══════════════════ -->
+<div id="tab-jwlib" class="panel">
+
+  <div class="sec">Windows Setup (One-Time Configuration)</div>
+  <div class="grid-2">
+    <div class="card pur">
+      <h3>🖥️ Display Settings</h3>
+      <p>
+        <strong>Display mode:</strong> Set to "Extend these displays" — not duplicate.<br>
+        <strong>Main display:</strong> Computer monitor at the AV desk must be set as "Make this my main display."<br>
+        <strong>Desktop background:</strong> Set to black on the audience screen — least distracting if briefly visible.<br>
+        <strong>Desktop icons:</strong> Do not place any icons on the screen shown to the audience.
+      </p>
+    </div>
+    <div class="card grn">
+      <h3>⚙️ JW Library Settings</h3>
+      <p>
+        <strong>Video Playback:</strong> Enable "Play video on second display" → ON. This sends video output to the audience screen.<br><br>
+        <em>If the secondary window is accidentally closed:</em> Toggle "Play video on second display" off then on again to restore it.<br><br>
+        <strong>Yeartext language:</strong> Set to "Same as Meetings tab."
+      </p>
+    </div>
+  </div>
+
+  <div class="sec">Downloading Media — Do This Before Every Meeting</div>
+  <div class="official">
+    <strong>S-144 Direction</strong>
+    Download videos before the meeting so they play from local storage. This eliminates the risk of an Internet connection failure interrupting video playback during the meeting. A video not downloaded shows a cloud icon — select the cloud icon and choose a resolution to download it. Select the highest resolution available (usually 720p) for local audiences.
+  </div>
+
+  <div class="grid">
+    <div class="card blu">
+      <h3>📥 Downloading Meeting Videos</h3>
+      <p>In JW Library → Meetings tab → select the correct week → select "Show Media" icon (top right).<br><br>
+      Cloud icon = not downloaded. Tap cloud → select 720p (best for local display).<br><br>
+      If "Show Media" shows nothing — verify you have downloaded the publications for that week first.</p>
+    </div>
+    <div class="card org">
+      <h3>🎵 Downloading Songs</h3>
+      <p><strong>Video editions</strong> (with lyrics on screen): Meetings → Show Media → "More Songs" → select 720p.<br><br>
+      <strong>Audio editions</strong> (for before/after music + yeartext): Library → Audio → "Sing Out Joyfully" — Meetings → cloud icon to download each song.<br><br>
+      Download both editions.</p>
+    </div>
+    <div class="card pur">
+      <h3>📋 Public Talk Playlist (S-34mp)</h3>
+      <p>Visiting speakers may bring a media playlist (S-34mp JWPUB file).<br><br>
+      Double-click the file to open in JW Library — it saves under Library → Publications → Outlines.<br><br>
+      Download or import any videos in the playlist. Verify each one plays before the meeting. If a video says "not available" — select "Import File" and locate it on the device.</p>
+    </div>
+  </div>
+
+  <div class="sec">Playing Media During the Meeting</div>
+  <div class="grid-2">
+    <div class="card grn">
+      <h3>▶ Playing a Video</h3>
+      <p>Select the video thumbnail or hyperlink to play it.<br><br>
+      Video plays in JW Library and simultaneously on the audience display (if "Play video on second display" is ON).<br><br>
+      <strong>Caution:</strong> The close icon for the video is near the close icon for the app — easy to confuse. Select carefully.<br><br>
+      Use Space Bar to pause if needed. Press Esc to exit.</p>
+    </div>
+    <div class="card blu">
+      <h3>📄 Displaying an Image</h3>
+      <p>Select the image in the publication or playlist to display it on the audience screen.<br><br>
+      Select the close icon to stop displaying it.<br><br>
+      <strong>Caution:</strong> Same as video — the image close icon and app close icon are nearby. Be careful.<br><br>
+      If multiple versions of an image exist — select the one that looks best on your display.</p>
+    </div>
+  </div>
+
+  <div class="sec">Music Before &amp; After Meetings</div>
+  <div class="card">
+    <p>Use the <strong>audio edition</strong> of "Sing Out Joyfully" — Meetings so the yeartext remains visible on the audience display while music plays. (Using the video edition replaces the yeartext with the song video.)<br><br>
+    Path: JW Library → Library → Audio → "Sing Out Joyfully" — Meetings → select <strong>Shuffle</strong> → Play All.<br><br>
+    The yeartext in JW Library should be displayed on the monitors at the front of the Kingdom Hall whenever no media is playing or being displayed.</p>
+  </div>
+
+  <div class="sec">Video Playback Shortcut Keys (Windows)</div>
+  <table class="keys">
+    <tr><td>Play or Pause</td><td>Space Bar</td></tr>
+    <tr><td>Rewind 5 seconds</td><td>← Left Arrow</td></tr>
+    <tr><td>Forward 15 seconds</td><td>→ Right Arrow</td></tr>
+    <tr><td>Increase playback speed</td><td>Ctrl + ↑ Up Arrow</td></tr>
+    <tr><td>Decrease playback speed</td><td>Ctrl + ↓ Down Arrow</td></tr>
+    <tr><td>Previous playlist item</td><td>Page Up or Ctrl + ← Left</td></tr>
+    <tr><td>Next playlist item</td><td>Page Down or Ctrl + → Right</td></tr>
+    <tr><td>Exit video</td><td>Esc</td></tr>
+  </table>
+
+  <div class="sec">Using the Playlist Feature</div>
+  <div class="card">
+    <p>Use playlists when displaying images or videos that are not in a standard publication — e.g. images a brother provides for his public talk.<br><br>
+    <strong>Create:</strong> Personal Study → Playlists → + → Create Playlist → name it (e.g. "Public Talk") → drag files from File Explorer into the playlist.<br><br>
+    <strong>End actions per item:</strong> Stop (returns to list) · Freeze (holds last frame) · Continue (auto-plays next) · Repeat (loops).<br><br>
+    <strong>Verify every item</strong> plays correctly before the meeting begins. Set end actions for each item based on how the speaker will use it.</p>
+  </div>
+</div>
+
+<!-- ══════════════════ STAGE ══════════════════ -->
+<div id="tab-stage" class="panel">
+
+  <div class="sec">Stage Diagram</div>
+  <div class="stage">
+    <div class="s-pur">[ DISPLAY SCREEN — rear wall or side mount ]</div>
+    <div class="s-div">────────────────────────────────────────</div>
+    <div class="s-pur">[ Speaker Chair ] &nbsp;&nbsp; [ PODIUM ] &nbsp;&nbsp; [ Chairman Chair ]</div>
+    <div class="s-div">────────────────────────────────────────</div>
+    <div class="s-gold">[ Demo Chair A ] &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ Demo Chair B ]</div>
+    <div class="s-dim">( Midweek only · Angled ~15° toward audience · Simulate doorstep )</div>
+  </div>
+
+  <div class="sec">Setup by Meeting Type</div>
+  <div class="grid-2">
+    <div class="card pur">
+      <h3>📋 Midweek Meeting</h3>
+      <p>
+        <strong>Demo chairs:</strong> 2 chairs placed at demo area, angled ~15° toward congregation. Both participants' faces visible to audience — not profile views.<br><br>
+        <strong>Podium:</strong> Bible + Life and Ministry Meeting Workbook<br><br>
+        <strong>Mics:</strong> Handheld at podium + both roving mics<br><br>
+        <strong>Transition:</strong> Move demo chairs quietly during the song between Apply Yourself and Living as Christians sections.<br><br>
+        <strong>Student demos:</strong> If one participant is not present, the other must also attend via Zoom — not one in-person and one remote.
+      </p>
+    </div>
+    <div class="card blu">
+      <h3>📖 Weekend Meeting</h3>
+      <p>
+        <strong>Demo chairs:</strong> Not used — keep stage clear<br><br>
+        <strong>Podium:</strong> Bible + current Watchtower<br><br>
+        <strong>Mics:</strong> Handheld at podium (Public Talk + WT conductor) + both roving mics (WT Study)<br><br>
+        <strong>Visiting speaker:</strong> Greet on arrival. Do a speaking test at the podium together before the meeting starts — never during the meeting.<br><br>
+        <strong>Camera (if used for Zoom):</strong> Wide shot of stage only — never show the audience.
+      </p>
+    </div>
+  </div>
+
+  <div class="sec">Cable Management</div>
+  <div class="card">
+    <p>
+      No cable should cross a walking path uncovered. Run cables along walls or under carpet edges — secure with gaffer tape if needed.<br><br>
+      After packing down: coil cables using the over-under method to prevent kinks and extend cable life.<br><br>
+      Wireless microphones reduce cable clutter significantly — prioritise wireless for all active podium and roving positions.
+    </p>
+  </div>
+
+  <div class="sec">Monitors — What to Display</div>
+  <div class="card org">
+    <h3>🖥️ Monitor Display Rules (S-261 Direction)</h3>
+    <p>
+      <strong>Default:</strong> Yeartext from JW Library — always visible when no media is playing.<br><br>
+      <strong>During media:</strong> Video or image as assigned.<br><br>
+      <strong>Commenters:</strong> Do not display video of commenters on the Kingdom Hall monitors — audio only through roving mics.<br><br>
+      <strong>Zoom audience:</strong> Do not display Zoom participants on the monitors before or after meetings.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════ TROUBLESHOOTING ══════════════════ -->
+<div id="tab-trouble" class="panel">
+
+  <div class="sec">Quick Troubleshooting Reference</div>
+  <table class="trbl">
+    <thead>
+      <tr><th>What You See / Hear</th><th>Likely Cause</th><th>Fix It Now</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>No sound from handheld mic</td>
+        <td>Muted · Battery flat · Transmitter off · Fader down</td>
+        <td>Check mute button → check battery → power on transmitter → raise channel fader</td>
+      </tr>
+      <tr>
+        <td>No sound from roving mic</td>
+        <td>Muted · Battery flat · Out of range</td>
+        <td>Unmute → swap battery → move within range of receiver antenna</td>
+      </tr>
+      <tr>
+        <td>Feedback squeal</td>
+        <td>Mic near PA speaker · Gain too high · Mic head cupped</td>
+        <td>Pull channel fader DOWN immediately · Reposition mic · Reduce gain · Check EQ (1–3kHz)</td>
+      </tr>
+      <tr>
+        <td>Display not showing / black screen</td>
+        <td>HDMI loose · Wrong display input · Computer asleep</td>
+        <td>Check HDMI cable → switch display input source → wake computer</td>
+      </tr>
+      <tr>
+        <td>JW Library secondary window missing</td>
+        <td>"Play video on second display" toggled off or window closed</td>
+        <td>Settings → toggle "Play video on second display" OFF then back ON</td>
+      </tr>
+      <tr>
+        <td>Song not playing</td>
+        <td>Wrong week loaded · Media not downloaded · Computer audio muted</td>
+        <td>Navigate to correct week → check cloud icon (download) → check system volume</td>
+      </tr>
+      <tr>
+        <td>Video has no audio</td>
+        <td>Computer volume muted · CH 4/5 fader down</td>
+        <td>Check computer volume → raise CH 4/5 fader on mixer</td>
+      </tr>
+      <tr>
+        <td>Roving mic crackling / dropout</td>
+        <td>Low battery · RF interference · Antenna position</td>
+        <td>Swap battery → reposition receiver antenna → move away from other wireless devices</td>
+      </tr>
+      <tr>
+        <td>Handling noise from roving mic</td>
+        <td>Mic not muted when moving between rows</td>
+        <td>Always mute or hold button when moving. Unmute only when stationary and ready.</td>
+      </tr>
+      <tr>
+        <td>Muffled handheld sound</td>
+        <td>Mic head cupped by hand · Held too far away</td>
+        <td>Re-hold at body of mic (not head) · Bring to correct distance 15–25cm</td>
+      </tr>
+      <tr>
+        <td>One speaker louder than the other</td>
+        <td>L/R balance off on master · Amp channel issue</td>
+        <td>Check master L/R balance on mixer → check amplifier indicators</td>
+      </tr>
+      <tr>
+        <td>Hearing loop not working</td>
+        <td>Loop amp off · Output muted · Input disconnected</td>
+        <td>Check loop amplifier power → check level → confirm input cable from mixer</td>
+      </tr>
+      <tr>
+        <td>Video "Item Not Available" in JW Library</td>
+        <td>Video must be imported, not downloaded</td>
+        <td>Select "Import File" → locate the video file on the computer and import it</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec">6 Golden Rules</div>
+  <div class="rules">
+    <div class="rule"><div class="rule-n">01</div><div class="rule-t">Batteries</div><div class="rule-b">Replace any mic below 40% before every meeting. Keep a full spare set at the AV desk at all times.</div></div>
+    <div class="rule"><div class="rule-n">02</div><div class="rule-t">Arrive Early</div><div class="rule-b">30 minutes minimum. Equipment problems cannot be solved in the last 5 minutes. The meeting starts on time.</div></div>
+    <div class="rule"><div class="rule-n">03</div><div class="rule-t">Download First</div><div class="rule-b">Never rely on streaming during a meeting. All videos must be downloaded before the meeting begins.</div></div>
+    <div class="rule"><div class="rule-n">04</div><div class="rule-t">Mute When Moving</div><div class="rule-b">Roving mics are muted between commentors. No handling noise ever reaches the congregation.</div></div>
+    <div class="rule"><div class="rule-n">05</div><div class="rule-t">Stay Calm</div><div class="rule-b">When something goes wrong, your calm posture tells the congregation everything is under control. Composure is contagious.</div></div>
+    <div class="rule"><div class="rule-n">06</div><div class="rule-t">Sanitize</div><div class="rule-b">Sanitize all mic surfaces and AV touch areas before AND after every meeting. This is an official responsibility of the audio operator.</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function toggle(li) {
+  li.querySelector('.cb').classList.toggle('done');
+  li.querySelector('.ct').classList.toggle('done');
+}
+function resetAll() {
+  document.querySelectorAll('.cb').forEach(c => c.classList.remove('done'));
+  document.querySelectorAll('.ct').forEach(c => c.classList.remove('done'));
+}
+</script>
+</body>
+</html>

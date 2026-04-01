@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edmund — Email Drafts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 20px; font-weight: 600; color: #fff; }
+  header .date { font-size: 14px; color: #888; }
+  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+  .draft { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+  .draft-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .draft-to { font-size: 13px; color: #888; }
+  .draft-to strong { color: #4f6ef7; }
+  .draft-subject { font-size: 15px; font-weight: 600; color: #ccc; margin-bottom: 10px; }
+  .draft-body { font-size: 14px; color: #e8e8e8; line-height: 1.6; white-space: pre-wrap; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 16px; }
+  .copy-btn { background: #4f6ef7; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.2s; }
+  .copy-btn:hover { background: #3d5ce8; }
+  .copied { background: #27ae60 !important; }
+  .priority { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 10px; }
+  .p-high { background: #3a1a1a; color: #e74c3c; }
+  .p-med { background: #3a2a1a; color: #f39c12; }
+  .p-low { background: #1a2a3a; color: #4f6ef7; }
+  .section-title { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; margin-top: 30px; }
+  .section-title:first-of-type { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Edmund — Email Draft Replies</h1>
+  <div class="date" id="headerDate"></div>
+</header>
+
+<div class="container">
+
+  <div class="section-title">High Priority — Reply Needed</div>
+
+  <!-- Wade Salter — M12 Hammervac -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>Wade Salter</strong> (wades@ausgroupind.com.au)<span class="priority p-high">HIGH</span></div>
+    </div>
+    <div class="draft-subject">RE: M12 Hammervac dust extractor</div>
+    <div class="draft-body" id="draft1">Hey Wade,
+
+Thanks for getting back to me mate, great to hear from you.
+
+I've noted the lanyard — I'll get that added to the order and resend the quote with the attachment included. You should have it in your inbox shortly.
+
+Regarding the 600 holes at 65mm embedment — sounds like a solid scope. Happy to chat through the best kit setup for that if you need.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft1', this)">Copy to clipboard</button>
+  </div>
+
+  <!-- Zachary Dreier — Fenner Conveyor -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>Zachary Dreier</strong> (Zachary.Dreier@fenner.com.au)<span class="priority p-high">HIGH</span></div>
+    </div>
+    <div class="draft-subject">RE: Milwaukee tooling - Fenner Conveyor</div>
+    <div class="draft-body" id="draft2">Hey Zach,
+
+Thanks for reaching out mate, good to hear from you.
+
+Happy to help sort out a buff and batteries for you. Can you let me know the specific models you're after and I'll check availability and get pricing across to you ASAP?
+
+If you're not sure on exact SKUs, let me know what application you're using them for and I'll point you in the right direction.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft2', this)">Copy to clipboard</button>
+  </div>
+
+  <!-- Stuart Dukes — Premiums -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>Stuart Dukes</strong> (stuartdukes192@hotmail.com)<span class="priority p-high">HIGH</span></div>
+    </div>
+    <div class="draft-subject">RE: Premiums</div>
+    <div class="draft-body" id="draft3">Hey Stuart,
+
+Legend, thanks for the address mate. I've got it noted down:
+19 Melaleuca Avenue, Dalby 4405
+
+I'll get those premiums sorted and sent out to you. Will let you know once they're on the way.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft3', this)">Copy to clipboard</button>
+  </div>
+
+  <div class="section-title">Medium Priority — Follow Up</div>
+
+  <!-- James Laird — Sydney Tools quote -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>James Laird</strong> (jamesl@sydneytools.com.au)<span class="priority p-med">MEDIUM</span></div>
+    </div>
+    <div class="draft-subject">RE: Quote follow-up</div>
+    <div class="draft-body" id="draft4">Hey James,
+
+Thanks for getting that quote updated mate, appreciate the quick turnaround.
+
+No dramas on the 5-pack 5.0AH being out of stock — if you can source them from another store that works for me. Just let me know the updated lead time when you've got it confirmed.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft4', this)">Copy to clipboard</button>
+  </div>
+
+  <!-- Kerryn Csik — Blacksmith Jacks -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>Kerryn Csik</strong> (kerryn@blacksmithjacks.com.au)<span class="priority p-med">MEDIUM</span></div>
+    </div>
+    <div class="draft-subject">RE: Fav two really the only two that matter!</div>
+    <div class="draft-body" id="draft5">Hey Kerryn,
+
+No rush at all, thanks for the update legend. Looking forward to seeing what you've put together.
+
+Let me know if you need anything from my end in the meantime.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft5', this)">Copy to clipboard</button>
+  </div>
+
+  <!-- Mineral Technologies / Total Tools RFQ -->
+  <div class="draft">
+    <div class="draft-header">
+      <div class="draft-to">To: <strong>Lachlan Mcintyre</strong> (l.mcintyre@TotalTools.com.au)<span class="priority p-med">MEDIUM</span></div>
+    </div>
+    <div class="draft-subject">RE: RFQ — Mineral Technologies 12v Impact Drivers</div>
+    <div class="draft-body" id="draft6">Hey Lachlan,
+
+Thanks for getting that quote sorted for Mineral Technologies. Good to know you've got 2 in stock with 3-5 days for the rest.
+
+I'll follow up with the end user and make sure we close this off. Appreciate the support mate.
+
+Cheers,
+Brock</div>
+    <button class="copy-btn" onclick="copyDraft('draft6', this)">Copy to clipboard</button>
+  </div>
+
+  <div class="section-title">Low Priority — Info Only / No Reply Needed</div>
+
+  <div class="draft" style="opacity:0.6">
+    <div class="draft-header">
+      <div class="draft-to">From: <strong>Communications ANZ</strong><span class="priority p-low">INFO</span></div>
+    </div>
+    <div class="draft-subject">Driving Impact - Q1 2026</div>
+    <div class="draft-body" style="padding:10px 16px;font-size:13px;color:#888">Internal newsletter — no reply needed. Read when you have time.</div>
+  </div>
+
+  <div class="draft" style="opacity:0.6">
+    <div class="draft-header">
+      <div class="draft-to">From: <strong>Matthew Mather</strong><span class="priority p-low">INFO</span></div>
+    </div>
+    <div class="draft-subject">RE: TNT</div>
+    <div class="draft-body" style="padding:10px 16px;font-size:13px;color:#888">Shipping labels booked for collection after 1pm — no reply needed unless there's an issue.</div>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function copyDraft(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy to clipboard'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>

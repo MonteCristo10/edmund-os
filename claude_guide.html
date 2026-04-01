@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Guide — Edmund</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  /* ═══════════════════════════════
+     HEADER
+  ═══════════════════════════════ */
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header-left { display: flex; flex-direction: column; gap: 6px; }
+  .squad-badge { display: inline-block; background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.3); color: #a78bfa; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; padding: 4px 10px; border-radius: 6px; width: fit-content; }
+  header h1 { font-size: 22px; font-weight: 700; color: #fff; }
+  header h1 span { color: #a78bfa; }
+  header .sub { font-size: 13px; color: #666; margin-top: 2px; }
+  .header-right { text-align: right; }
+  .header-date { font-size: 14px; font-weight: 600; color: #a78bfa; }
+  .back-link { font-size: 13px; color: #a78bfa; text-decoration: none; display: block; margin-top: 4px; }
+  .back-link:hover { text-decoration: underline; }
+
+  /* ═══════════════════════════════
+     CONTAINER
+  ═══════════════════════════════ */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* ═══════════════════════════════
+     TAB NAV
+  ═══════════════════════════════ */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab { padding: 10px 24px; border-radius: 8px; border: 1px solid #2a2d3a; background: #1a1d27; color: #888; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .tab:hover { border-color: #a78bfa; color: #ccc; }
+  .tab.active { background: #a78bfa; border-color: #a78bfa; color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ═══════════════════════════════
+     SEARCH
+  ═══════════════════════════════ */
+  .search-bar { margin-bottom: 24px; }
+  .search-bar input { width: 100%; background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 12px 16px 12px 42px; color: #e8e8e8; font-size: 14px; font-family: inherit; transition: border-color 0.15s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; }
+  .search-bar input:focus { outline: none; border-color: #a78bfa; }
+  .search-bar input::placeholder { color: #555; }
+
+  /* ═══════════════════════════════
+     SECTIONS & CARDS
+  ═══════════════════════════════ */
+  .section { margin-bottom: 32px; }
+  .section-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #2a2d3a; display: flex; align-items: center; gap: 10px; }
+  .section-title .icon { font-size: 20px; }
+  .section-desc { font-size: 14px; color: #999; line-height: 1.7; margin-bottom: 16px; }
+
+  .card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 20px; margin-bottom: 12px; transition: border-color 0.15s; cursor: default; }
+  .card:hover { border-color: #3a3d4a; }
+  .card.viewed { border-left: 3px solid #a78bfa; }
+  .card-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card-tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 4px; background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .card-tag.green { background: rgba(39,174,96,0.15); color: #27ae60; }
+  .card-tag.orange { background: rgba(243,156,18,0.15); color: #f39c12; }
+  .card-tag.blue { background: rgba(79,110,247,0.15); color: #4f6ef7; }
+  .card-tag.red { background: rgba(200,16,46,0.15); color: #c8102e; }
+  .card-body { font-size: 13px; color: #999; line-height: 1.7; }
+  .card-body p { margin-bottom: 8px; }
+  .card-body ul { margin: 8px 0 8px 20px; }
+  .card-body li { margin-bottom: 4px; }
+  .card-body strong { color: #ccc; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
+  /* ═══════════════════════════════
+     COMMAND CARDS (compact)
+  ═══════════════════════════════ */
+  .cmd-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 16px; transition: border-color 0.15s; }
+  .cmd-card:hover { border-color: #3a3d4a; }
+  .cmd-name { font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 14px; font-weight: 700; color: #a78bfa; margin-bottom: 4px; }
+  .cmd-desc { font-size: 12px; color: #888; line-height: 1.5; }
+
+  /* ═══════════════════════════════
+     CODE BLOCKS
+  ═══════════════════════════════ */
+  .code-block { position: relative; background: #0a0c14; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px 16px; margin: 10px 0; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 13px; color: #c8d0e0; line-height: 1.6; white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #2a2d3a; border: none; color: #888; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .copy-btn:hover { background: #a78bfa; color: #fff; }
+  .copy-btn.copied { background: #27ae60; color: #fff; }
+
+  /* ═══════════════════════════════
+     ACCORDION (FAQ)
+  ═══════════════════════════════ */
+  .accordion { margin-bottom: 8px; }
+  .accordion-header { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: #ccc; transition: all 0.15s; user-select: none; }
+  .accordion-header:hover { border-color: #a78bfa; color: #fff; }
+  .accordion-header .arrow { font-size: 12px; color: #666; transition: transform 0.2s; }
+  .accordion.open .accordion-header { border-color: #a78bfa; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .accordion.open .accordion-header .arrow { transform: rotate(180deg); }
+  .accordion-body { display: none; background: #1a1d27; border: 1px solid #2a2d3a; border-top: none; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; padding: 16px 18px; font-size: 13px; color: #999; line-height: 1.7; }
+  .accordion.open .accordion-body { display: block; }
+
+  /* ═══════════════════════════════
+     PROMPT EXAMPLE
+  ═══════════════════════════════ */
+  .prompt-example { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+  .prompt-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #a78bfa; margin-bottom: 8px; }
+  .prompt-text { font-size: 13px; color: #ccc; line-height: 1.7; font-style: italic; }
+
+  /* ═══════════════════════════════
+     FOOTER
+  ═══════════════════════════════ */
+  footer { text-align: center; padding: 30px 20px; border-top: 1px solid #2a2d3a; }
+  footer a { color: #a78bfa; text-decoration: none; font-size: 13px; }
+  footer a:hover { text-decoration: underline; }
+  footer .footer-label { font-size: 12px; color: #444; margin-bottom: 4px; }
+
+  /* ═══════════════════════════════
+     TEMPLATE FORMULA
+  ═══════════════════════════════ */
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .formula-part { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.25); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #a78bfa; }
+  .formula-plus { color: #555; font-size: 16px; font-weight: 700; }
+
+  /* ═══════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════ */
+  @media (max-width: 600px) {
+    header { padding: 16px; }
+    header h1 { font-size: 18px; }
+    .container { padding: 16px 14px 40px; }
+    .tabs { flex-wrap: wrap; }
+    .tab { padding: 8px 16px; font-size: 13px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .formula { flex-direction: column; align-items: flex-start; }
+    .formula-plus { display: none; }
+  }
+
+  /* Hide cards when filtered out */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     HEADER
+═══════════════════════════════ -->
+<header>
+  <div class="header-top">
+    <div class="header-left">
+      <div class="squad-badge">Claude Navigation Squad</div>
+      <h1><span>Claude Guide</span> — Edmund</h1>
+      <div class="sub">Your guide to mastering Claude Code</div>
+    </div>
+    <div class="header-right">
+      <div class="header-date" id="headerDate"></div>
+      <a href="home.html" class="back-link">Back to Home</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════
+       TAB NAV
+  ═══════════════════════════════ -->
+  <div class="tabs">
+    <div class="tab active" data-tab="beginner">Beginner</div>
+    <div class="tab" data-tab="power">Power User</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       BEGINNER TAB
+  ═══════════════════════════════════════════════ -->
+  <div class="tab-content active" id="tab-beginner">
+
+    <div class="search-bar">
+      <input type="text" placeholder="Search beginner tips..." data-search="beginner">
+    </div>
+
+    <!-- Getting Started -->
+    <div class="section searchable" data-keywords="getting started what is claude code introduction basics">
+      <div class="section-title"><span class="icon">&#9889;</span> Getting Started</div>
+
+      <div class="card" data-section="what-is-claude" data-keywords="what is claude code cli anthropic terminal">
+        <div class="card-title">What is Claude Code? <span class="card-tag">Basics</span></div>
+        <div class="card-body">
+          <p>Claude Code is a <strong>command-line interface (CLI) tool</strong> built by Anthropic. It lets you talk to Claude directly from your terminal to work with your codebase.</p>
+          <p>Unlike ChatGPT or the Claude web app, Claude Code can <strong>read your files, edit code, run commands, and search your entire project</strong> — all from a single conversation.</p>
+          <p>For a BDM, this means Claude can build HTML tools, update your CRM data, write emails, generate reports, and manage your AI Life OS — all without you touching a code editor.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="how-to-talk" data-keywords="how to talk natural language conversation context specific">
+        <div class="card-title">How to Talk to Claude <span class="card-tag green">Communication</span></div>
+        <div class="card-body">
+          <p>Claude understands <strong>natural language</strong> — just tell it what you want like you'd tell a colleague. The key is being specific:</p>
+          <ul>
+            <li><strong>Vague:</strong> "Fix the accounts page"</li>
+            <li><strong>Better:</strong> "In Team/accounts.html, the search filter doesn't match on company name — fix it so it searches both name and suburb"</li>
+          </ul>
+          <p>Always give <strong>context</strong> — file paths, what you tried, what the expected behaviour is. The more context, the better the result.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="ai-team" data-keywords="ai team edmund marco felix max rex ava orchestrator specialists">
+        <div class="card-title">The AI Team Concept <span class="card-tag blue">Team</span></div>
+        <div class="card-body">
+          <p>Your AI Life OS uses a <strong>team of AI specialists</strong>, each with a defined role. Edmund orchestrates — he never works directly but delegates to the right specialist.</p>
+          <ul>
+            <li><strong>Marco</strong> — Sales & BD (pre-call briefs, emails, proposals)</li>
+            <li><strong>Felix</strong> — Performance & Finance (pipeline, targets)</li>
+            <li><strong>Max</strong> — Product Specialist (SKUs, competitive counters)</li>
+            <li><strong>Kai</strong> — Systems Developer (HTML tools, database)</li>
+            <li><strong>Penn</strong> — Prompt Architect (builds prompts for every tool)</li>
+          </ul>
+          <p>When you say "Act as Marco," you're telling Claude to adopt that specialist's mindset and expertise.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basic Commands -->
+    <div class="section searchable" data-keywords="basic commands slash help clear compact shell">
+      <div class="section-title"><span class="icon">&#128187;</span> Basic Commands</div>
+
+      <div class="card-grid">
+        <div class="cmd-card" data-section="cmd-help" data-keywords="help commands reference">
+          <div class="cmd-name">/help</div>
+          <div class="cmd-desc">Show all available commands, keyboard shortcuts, and usage tips.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-clear" data-keywords="clear conversation reset fresh">
+          <div class="cmd-name">/clear</div>
+          <div class="cmd-desc">Clear the current conversation and start fresh. Use when context gets messy.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-compact" data-keywords="compact compress context long conversation">
+          <div class="cmd-name">/compact</div>
+          <div class="cmd-desc">Compress the conversation to save context window. Use when the conversation gets long.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-shell" data-keywords="shell command terminal bash exclamation">
+          <div class="cmd-name">!command</div>
+          <div class="cmd-desc">Run a shell command directly. Example: <code>!ls Team/</code> to list files.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-read" data-keywords="read files look at open view">
+          <div class="cmd-name">"Read [file]"</div>
+          <div class="cmd-desc">Ask Claude to read any file. Example: "Read Team/accounts.html" or "Look at CLAUDE.md"</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-edit" data-keywords="edit code change modify update fix">
+          <div class="cmd-name">"Edit [file]"</div>
+          <div class="cmd-desc">Ask Claude to make changes. Example: "In Team/home.html, add a link to claude_guide.html"</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-search" data-keywords="search find grep codebase look for">
+          <div class="cmd-name">"Search for..."</div>
+          <div class="cmd-desc">Ask Claude to search your codebase. Example: "Find all files that reference localStorage"</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-create" data-keywords="create new file build make generate">
+          <div class="cmd-name">"Create [file]"</div>
+          <div class="cmd-desc">Ask Claude to create new files. Example: "Create a new HTML tool at Team/reports.html"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips for Better Results -->
+    <div class="section searchable" data-keywords="tips better results effective usage best practices">
+      <div class="section-title"><span class="icon">&#127919;</span> Tips for Better Results</div>
+
+      <div class="card" data-section="tip-specific" data-keywords="specific details precise instructions clear">
+        <div class="card-title">Be Specific About What You Want <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>Instead of "make it better," say exactly what "better" means:</p>
+          <div class="code-block">"In Team/pipeline.html, change the deal card layout so the dollar amount is displayed in bold green text on the right side of the card header"<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="card" data-section="tip-paths" data-keywords="file paths directory location where">
+        <div class="card-title">Provide File Paths When You Can <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>Claude can search for files, but giving the path saves time and avoids ambiguity:</p>
+          <div class="code-block">"Look at Team/accounts.html and tell me how the localStorage accountData is structured"<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="card" data-section="tip-scope" data-keywords="scope creep dont change anything else limit prevent">
+        <div class="card-title">Prevent Scope Creep <span class="card-tag orange">Important</span></div>
+        <div class="card-body">
+          <p>When you only want a small change, say so explicitly:</p>
+          <div class="code-block">"Fix the date format in the header. Don't change anything else."<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Without this, Claude might "helpfully" refactor other parts of the file.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="tip-explain" data-keywords="explain before changing understand first review">
+        <div class="card-title">Ask Claude to Explain Before Changing <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>If you're unsure what needs changing, ask Claude to analyse first:</p>
+          <div class="code-block">"Look at Team/reminders.html and explain how the task sorting works before making any changes"<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="card" data-section="tip-orient" data-keywords="orient context file look at read first">
+        <div class="card-title">Use "Look at [file]" to Orient Claude <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>Before asking Claude to make changes, have it read the file first. This gives Claude full context:</p>
+          <div class="code-block">"Look at Team/home.html, then add a new card for the Claude Guide tool in the Systems section"<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="card" data-section="tip-undo" data-keywords="undo revert rollback mistake wrong">
+        <div class="card-title">How to Undo <span class="card-tag orange">Important</span></div>
+        <div class="card-body">
+          <p>If Claude makes a change you don't like:</p>
+          <ul>
+            <li>Press <strong>Ctrl+Z</strong> in the conversation to undo the last tool action</li>
+            <li>Say <strong>"undo that"</strong> or <strong>"revert that change"</strong></li>
+            <li>If using Git: <code>git diff</code> to see changes, <code>git checkout -- [file]</code> to revert</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end beginner tab -->
+
+  <!-- ═══════════════════════════════════════════════
+       POWER USER TAB
+  ═══════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-power">
+
+    <div class="search-bar">
+      <input type="text" placeholder="Search power user tips..." data-search="power">
+    </div>
+
+    <!-- Slash Commands & Shortcuts -->
+    <div class="section searchable" data-keywords="slash commands shortcuts keyboard init memory review pr commit">
+      <div class="section-title"><span class="icon">&#9889;</span> Slash Commands & Shortcuts</div>
+
+      <div class="card-grid">
+        <div class="cmd-card" data-section="cmd-init" data-keywords="init claude.md create project instructions">
+          <div class="cmd-name">/init</div>
+          <div class="cmd-desc">Generate a CLAUDE.md file for your project. This gives Claude persistent context about your codebase.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-memory" data-keywords="memory manage remember preferences settings">
+          <div class="cmd-name">/memory</div>
+          <div class="cmd-desc">View and manage Claude's memory — project preferences and conventions it should remember.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-review" data-keywords="review code quality bugs issues audit">
+          <div class="cmd-name">/review</div>
+          <div class="cmd-desc">Ask Claude to review code for bugs, quality issues, and improvements.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-pr" data-keywords="pull request github pr create merge">
+          <div class="cmd-name">/pr</div>
+          <div class="cmd-desc">Create a GitHub pull request with auto-generated title and description from your changes.</div>
+        </div>
+        <div class="cmd-card" data-section="cmd-commit" data-keywords="commit git save changes message">
+          <div class="cmd-name">/commit</div>
+          <div class="cmd-desc">Smart commit — Claude analyses your changes and generates a meaningful commit message.</div>
+        </div>
+      </div>
+
+      <div class="card" data-section="shortcuts" data-keywords="keyboard shortcuts escape tab cancel accept multiline">
+        <div class="card-title">Keyboard Shortcuts <span class="card-tag blue">Reference</span></div>
+        <div class="card-body">
+          <ul>
+            <li><strong>Escape</strong> — Cancel the current operation or stop Claude mid-response</li>
+            <li><strong>Tab</strong> — Accept a suggestion or autocomplete</li>
+            <li><strong>Shift+Tab</strong> — Enter multi-line input mode (write longer prompts)</li>
+            <li><strong>Up Arrow</strong> — Recall previous messages</li>
+            <li><strong>Ctrl+C</strong> — Cancel current input</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompt Engineering -->
+    <div class="section searchable" data-keywords="prompt engineering writing effective prompts template formula">
+      <div class="section-title"><span class="icon">&#9999;&#65039;</span> Prompt Engineering</div>
+
+      <div class="card" data-section="prompt-formula" data-keywords="formula template structure role context task constraints output">
+        <div class="card-title">The Prompt Formula <span class="card-tag">Framework</span></div>
+        <div class="card-body">
+          <p>For best results, structure your prompts with these five parts:</p>
+          <div class="formula">
+            <span class="formula-part">Role</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-part">Context</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-part">Task</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-part">Constraints</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-part">Output Format</span>
+          </div>
+          <p>You don't always need all five, but the more you include, the better the result.</p>
+        </div>
+      </div>
+
+      <div class="prompt-example" data-section="prompt-marco" data-keywords="marco pre-call brief sales account milwaukee">
+        <div class="prompt-label">Sales Brief Example (Marco)</div>
+        <div class="prompt-text">"Act as Marco. Write a pre-call brief for Hastings Deering in Mackay. Include their fleet size, recent projects, current Milwaukee products they stock, and three talking points for my next visit. Format as a one-page brief I can review in the car."</div>
+        <button class="copy-btn" onclick="copyBlock(this)" style="position:relative; margin-top:8px;">Copy</button>
+      </div>
+
+      <div class="prompt-example" data-section="prompt-penn" data-keywords="penn prompt builder architect template">
+        <div class="prompt-label">Prompt Builder Example (Penn)</div>
+        <div class="prompt-text">"Act as Penn. Build a reusable prompt template for generating LinkedIn connection messages to mining procurement managers. It should include placeholders for [company], [mutual connection], and [product category]. Output the template with instructions for use."</div>
+        <button class="copy-btn" onclick="copyBlock(this)" style="position:relative; margin-top:8px;">Copy</button>
+      </div>
+
+      <div class="prompt-example" data-section="prompt-rex" data-keywords="rex research mining company contacts discovery">
+        <div class="prompt-label">Research Example (Rex)</div>
+        <div class="prompt-text">"Act as Rex. Research BHP Mitsubishi Alliance's Goonyella Riverside mine. Find the site manager, procurement contacts, current tool suppliers, fleet size, and any recent tenders. Deliver as a structured brief with confidence levels for each data point."</div>
+        <button class="copy-btn" onclick="copyBlock(this)" style="position:relative; margin-top:8px;">Copy</button>
+      </div>
+
+      <div class="prompt-example" data-section="prompt-kai" data-keywords="kai developer html tool build create code">
+        <div class="prompt-label">Developer Example (Kai)</div>
+        <div class="prompt-text">"Act as Kai. Create a new HTML tool at Team/expense_tracker.html. It should use the design system from CLAUDE.md, store data in localStorage key 'felixExpenses', and let me log date, amount, category, and description. Include export to CSV."</div>
+        <button class="copy-btn" onclick="copyBlock(this)" style="position:relative; margin-top:8px;">Copy</button>
+      </div>
+
+      <div class="prompt-example" data-section="prompt-cara" data-keywords="cara career resume cover letter job application interview">
+        <div class="prompt-label">Career Example (Cara)</div>
+        <div class="prompt-text">"Act as Cara. I'm applying for the Senior BDM role at DroneShield. Look at Team Inbox/Personal/Resumes/ for my latest resume, then write a tailored cover letter highlighting my ADF background, UAV experience with Elevated Imagery, and territory management skills from Milwaukee."</div>
+        <button class="copy-btn" onclick="copyBlock(this)" style="position:relative; margin-top:8px;">Copy</button>
+      </div>
+    </div>
+
+    <!-- Hooks & Automation -->
+    <div class="section searchable" data-keywords="hooks automation pre post tool events shell commands settings">
+      <div class="section-title"><span class="icon">&#9881;&#65039;</span> Hooks & Automation</div>
+
+      <div class="card" data-section="hooks-intro" data-keywords="hooks what are events trigger automatic pre post">
+        <div class="card-title">What Are Hooks? <span class="card-tag blue">Automation</span></div>
+        <div class="card-body">
+          <p>Hooks are <strong>shell commands that run automatically</strong> when certain events happen in Claude Code. They let you set up automated behaviours like "every time Claude edits a file, run the linter."</p>
+          <p>There are two types:</p>
+          <ul>
+            <li><strong>Pre-tool hooks</strong> — run before Claude uses a tool (e.g., before editing a file)</li>
+            <li><strong>Post-tool hooks</strong> — run after Claude uses a tool (e.g., after writing a file)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" data-section="hooks-setup" data-keywords="hooks setup configure settings.json example">
+        <div class="card-title">Setting Up Hooks <span class="card-tag blue">Config</span></div>
+        <div class="card-body">
+          <p>Hooks are configured in your <strong>settings.json</strong> file. Example configuration:</p>
+          <div class="code-block">{
+  "hooks": {
+    "post-tool": [
+      {
+        "tool": "write",
+        "command": "echo 'File written successfully'"
+      }
+    ]
+  }
+}<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Use the <code>/update-config</code> skill to configure hooks through Claude Code itself.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCP Servers -->
+    <div class="section searchable" data-keywords="mcp servers model context protocol integrations external tools">
+      <div class="section-title"><span class="icon">&#128268;</span> MCP Servers</div>
+
+      <div class="card" data-section="mcp-what" data-keywords="mcp what are model context protocol external integrations">
+        <div class="card-title">What Are MCP Servers? <span class="card-tag blue">Integration</span></div>
+        <div class="card-body">
+          <p>MCP (Model Context Protocol) servers are <strong>external tool integrations</strong> that give Claude new capabilities beyond its built-in tools. They let Claude connect to web APIs, databases, and other services.</p>
+          <p>Examples of what MCP servers can add:</p>
+          <ul>
+            <li><strong>Web search</strong> — Search the internet for current information</li>
+            <li><strong>File system tools</strong> — Enhanced file management</li>
+            <li><strong>Database access</strong> — Query databases directly</li>
+            <li><strong>API integrations</strong> — Connect to Salesforce, Slack, etc.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" data-section="mcp-add" data-keywords="mcp add configure setup install connect">
+        <div class="card-title">Adding MCP Servers <span class="card-tag blue">Setup</span></div>
+        <div class="card-body">
+          <p>MCP servers are configured in your Claude Code settings. The basic structure:</p>
+          <div class="code-block">{
+  "mcpServers": {
+    "server-name": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-name"],
+      "env": {
+        "API_KEY": "your-api-key"
+      }
+    }
+  }
+}<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Check the <a href="https://modelcontextprotocol.io/docs" style="color:#a78bfa;" target="_blank">MCP documentation</a> for available servers.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLAUDE.md Best Practices -->
+    <div class="section searchable" data-keywords="claude.md best practices project context conventions instructions">
+      <div class="section-title"><span class="icon">&#128220;</span> CLAUDE.md Best Practices</div>
+
+      <div class="card" data-section="claudemd-what" data-keywords="claude.md what is project instructions context memory">
+        <div class="card-title">What Goes in CLAUDE.md <span class="card-tag">Essential</span></div>
+        <div class="card-body">
+          <p>CLAUDE.md is a <strong>project instruction file</strong> that Claude reads at the start of every session. It's your way of giving Claude persistent context about your project. Include:</p>
+          <ul>
+            <li><strong>Project structure</strong> — folder layout, where things live</li>
+            <li><strong>Conventions</strong> — design system, naming patterns, code style</li>
+            <li><strong>Key data</strong> — localStorage keys, API endpoints, account info</li>
+            <li><strong>Workflow rules</strong> — inbox/outbox flow, file handling rules</li>
+            <li><strong>Team definitions</strong> — who does what in your AI team</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" data-section="claudemd-tips" data-keywords="claude.md tips maintaining updating keeping current">
+        <div class="card-title">Keeping CLAUDE.md Current <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <ul>
+            <li>Update it whenever you add new tools or change the folder structure</li>
+            <li>Keep it concise — Claude reads the whole thing every session</li>
+            <li>Use tables and structured formatting for quick scanning</li>
+            <li>Include hard dates and deadlines for time-sensitive work</li>
+            <li>Don't store secrets or credentials in CLAUDE.md</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supercharge Your Setup (added Mar 2026) -->
+    <div class="section searchable" data-keywords="supercharge setup performance speed permissions scheduling triggers automation full access computer">
+      <div class="section-title"><span class="icon">&#128640;</span> Supercharge Your Setup</div>
+
+      <div class="card" data-section="super-permissions" data-keywords="permissions skip approve deny allow stop asking">
+        <div class="card-title">Stop Approving Every Action <span class="card-tag red">Game Changer</span></div>
+        <div class="card-body">
+          <p>Tired of clicking "approve" for every file read? Two options:</p>
+          <ul>
+            <li><strong>Selective permissions</strong> — Run <code>/config</code> or edit settings to allow specific tools (Read, Write, Bash, etc.) without prompting</li>
+            <li><strong>Full trust mode</strong> — Run <code>claude --dangerously-skip-permissions</code> to skip all permission prompts. Only use this when you fully trust the setup.</li>
+          </ul>
+          <p>You can also set per-tool permissions in <code>~/.claude/settings.json</code>:</p>
+          <div class="code-block">{
+  "permissions": {
+    "allow": ["Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"],
+    "deny": []
+  }
+}<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-root" data-keywords="full access computer root whole machine documents downloads">
+        <div class="card-title">Give Claude Full Computer Access <span class="card-tag orange">Important</span></div>
+        <div class="card-body">
+          <p>By default, Claude Code only sees the folder you started it in. To give it access to your whole machine:</p>
+          <div class="code-block">cd C:\Users\brock
+claude<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Now Claude can read/write anywhere — Documents, Downloads, OneDrive, all of it. Every action still shows in the chat for you to review.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-schedule" data-keywords="schedule triggers automatic morning brief recurring cron loop">
+        <div class="card-title">Scheduled Tasks — Run Claude Automatically <span class="card-tag blue">Automation</span></div>
+        <div class="card-body">
+          <p>Claude can run tasks on a schedule — even when your laptop is off (runs on Anthropic's cloud):</p>
+          <div class="code-block"># Morning brief every weekday at 6am
+/schedule create "Morning brief: check overdue accounts, flag what needs attention today"
+
+# Recurring check every 4 hours
+/loop 4h check if any T1 accounts are overdue and alert me
+
+# Friday weekly review
+/schedule create --cron "0 16 * * 5" "Weekly review: accounts visited, pipeline changes, next week plan"<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Supported intervals: <code>s</code> (seconds), <code>m</code> (minutes), <code>h</code> (hours), <code>d</code> (days).</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-mcp-setup" data-keywords="mcp servers install add brave search github setup">
+        <div class="card-title">Install MCP Servers for Superpowers <span class="card-tag blue">Integration</span></div>
+        <div class="card-body">
+          <p>Add external integrations with one command:</p>
+          <div class="code-block"># Better web search
+claude mcp add brave-search --scope user
+
+# GitHub integration (PRs, issues)
+claude mcp add github --scope user
+
+# Auto-install GitHub app for PR reviews
+/install-github-app<button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <p>Check <a href="https://claudefa.st/blog/tools/mcp-extensions/best-addons" style="color:#a78bfa" target="_blank">50+ Best MCP Servers</a> for Outlook, Google Calendar, Salesforce connectors as they become available.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-subagents" data-keywords="subagents parallel research multiple tasks agents background">
+        <div class="card-title">Use Subagents for Parallel Research <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>Say <strong>"use subagents to research X"</strong> and Claude launches multiple agents that work in parallel — each exploring a different angle without clogging your main conversation.</p>
+          <p>Example: <em>"Launch 5 agents in parallel: research Anglo American contacts, find Glencore procurement people, check Milwaukee competitors, pull Kestrel Coal jobs, and find all mining contractors in Paget with phone numbers."</em></p>
+          <p>They run simultaneously and report back. This is one of Claude Code's most powerful features.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-clear" data-keywords="clear context compact memory window performance slow">
+        <div class="card-title">Clear Context = Faster Claude <span class="card-tag green">Tip</span></div>
+        <div class="card-body">
+          <p>When switching topics or starting new work:</p>
+          <ul>
+            <li><strong><code>/clear</code></strong> — Wipes the conversation. Start fresh. Use this often.</li>
+            <li><strong><code>/compact</code></strong> — Compresses the conversation instead of wiping it. Good if you want Claude to remember context but need to free up space.</li>
+          </ul>
+          <p>If Claude starts forgetting things or slowing down, <code>/clear</code> is the fix.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-cowork" data-keywords="cowork dispatch computer use screen control browser outlook salesforce">
+        <div class="card-title">Cowork vs Claude Code — Know the Difference <span class="card-tag orange">Important</span></div>
+        <div class="card-body">
+          <table style="width:100%;border-collapse:collapse;margin-top:8px">
+            <tr style="border-bottom:1px solid #2a2d3a"><th style="text-align:left;padding:6px;color:#a78bfa;font-size:12px">Feature</th><th style="text-align:left;padding:6px;color:#a78bfa;font-size:12px">Cowork (Computer Use)</th><th style="text-align:left;padding:6px;color:#a78bfa;font-size:12px">Claude Code (Edmund)</th></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Sees your screen</td><td style="padding:6px;font-size:12px;color:#27ae60">Yes</td><td style="padding:6px;font-size:12px;color:#e74c3c">No</td></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Controls mouse/keyboard</td><td style="padding:6px;font-size:12px;color:#27ae60">Yes</td><td style="padding:6px;font-size:12px;color:#e74c3c">No</td></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Works inside Outlook</td><td style="padding:6px;font-size:12px;color:#27ae60">Yes</td><td style="padding:6px;font-size:12px;color:#e74c3c">No (copy-paste)</td></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Builds tools & files</td><td style="padding:6px;font-size:12px;color:#e74c3c">Limited</td><td style="padding:6px;font-size:12px;color:#27ae60">Full power</td></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Web research</td><td style="padding:6px;font-size:12px;color:#f39c12">Via browser</td><td style="padding:6px;font-size:12px;color:#27ae60">Built-in search</td></tr>
+            <tr style="border-bottom:1px solid #1a1d27"><td style="padding:6px;font-size:12px;color:#888">Knows your territory</td><td style="padding:6px;font-size:12px;color:#e74c3c">No memory</td><td style="padding:6px;font-size:12px;color:#27ae60">Full memory via CLAUDE.md</td></tr>
+            <tr><td style="padding:6px;font-size:12px;color:#888">Best for</td><td style="padding:6px;font-size:12px;color:#888">Email drafting, SF navigation, form filling</td><td style="padding:6px;font-size:12px;color:#888">Research, tool building, analysis, heavy work</td></tr>
+          </table>
+          <p style="margin-top:10px"><strong>Best combo:</strong> Use Cowork for Outlook/Salesforce screen work. Use Claude Code (Edmund) for research, intelligence, and building tools.</p>
+        </div>
+      </div>
+
+      <div class="card" data-section="super-checklist" data-keywords="checklist setup todo configure optimise">
+        <div class="card-title">Quick Setup Checklist <span class="card-tag">Action</span></div>
+        <div class="card-body">
+          <ul>
+            <li>Run <code>claude config</code> and set your preferred style</li>
+            <li>Start Claude Code from <code>C:\Users\brock</code> for full computer access</li>
+            <li>Set up <code>/schedule</code> for morning briefs</li>
+            <li>Try <code>/loop 4h</code> for recurring account checks</li>
+            <li>Install MCP servers (Brave Search, GitHub)</li>
+            <li>Use <code>/clear</code> between topics</li>
+            <li>Use subagents for parallel research tasks</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Searchable Tips Database -->
+    <div class="section searchable" data-keywords="tips database advanced techniques workflows">
+      <div class="section-title"><span class="icon">&#128161;</span> Tips Database</div>
+
+      <div class="card" data-section="tip-chain" data-keywords="chain commands multiple steps sequence workflow">
+        <div class="card-title">Chain Multiple Steps <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>Give Claude a multi-step instruction in one message: "First read CLAUDE.md, then look at Team/accounts.html, then add a column for 'Last Visit Date' to the accounts table."</p></div>
+      </div>
+
+      <div class="card" data-section="tip-examples" data-keywords="examples show format output demonstrate">
+        <div class="card-title">Show Examples of What You Want <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>If you want a specific format, paste an example: "Format the output like this: [Account Name] | [Suburb] | [Tier] | [Next Action]"</p></div>
+      </div>
+
+      <div class="card" data-section="tip-constraints" data-keywords="constraints limits boundaries rules dont do not avoid">
+        <div class="card-title">Set Clear Constraints <span class="card-tag orange">Important</span></div>
+        <div class="card-body"><p>Tell Claude what NOT to do: "Update the card styling but don't change the JavaScript logic, don't modify any other files, and don't add any new dependencies."</p></div>
+      </div>
+
+      <div class="card" data-section="tip-iterate" data-keywords="iterate refine adjust tweak improve follow up">
+        <div class="card-title">Iterate and Refine <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>Don't try to get it perfect in one shot. Start simple, review the output, then follow up: "Good, but make the font size bigger and change the colour to match the Milwaukee red."</p></div>
+      </div>
+
+      <div class="card" data-section="tip-context-window" data-keywords="context window long conversation compact clear memory">
+        <div class="card-title">Manage Your Context Window <span class="card-tag orange">Important</span></div>
+        <div class="card-body"><p>Claude has a finite context window. If the conversation gets very long, use <code>/compact</code> to compress it or <code>/clear</code> to start fresh. Signs you need to compact: Claude starts forgetting earlier instructions or repeats itself.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-one-thing" data-keywords="one thing focus single task avoid mixing topics">
+        <div class="card-title">One Thing at a Time <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>For complex changes, break them into separate requests. "Add the new column" then "Style the column" then "Add sorting to it." This gives Claude clear focus and makes it easier to undo if something goes wrong.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-git" data-keywords="git version control save backup commit undo revert">
+        <div class="card-title">Use Git as Your Safety Net <span class="card-tag blue">Workflow</span></div>
+        <div class="card-body"><p>Commit your work before asking Claude to make big changes. If something goes wrong, you can revert. Say: "Commit all current changes, then make these updates to accounts.html..."</p></div>
+      </div>
+
+      <div class="card" data-section="tip-design-system" data-keywords="design system colours colors match consistent style">
+        <div class="card-title">Reference the Design System <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>When asking for visual changes, reference CLAUDE.md: "Use the design system from CLAUDE.md — background #0f1117, cards #1a1d27, border #2a2d3a." This keeps all your tools visually consistent.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-localstorage" data-keywords="localstorage data persistence storage backup export import">
+        <div class="card-title">Protect Your localStorage Data <span class="card-tag red">Warning</span></div>
+        <div class="card-body"><p>All your tool data lives in the browser's localStorage. If you clear browser data, it's gone. Periodically export important data: "Add an export-to-JSON button to Team/accounts.html that downloads all accountData."</p></div>
+      </div>
+
+      <div class="card" data-section="tip-inbox" data-keywords="inbox outbox workflow delivery completed files drop">
+        <div class="card-title">Use the Inbox/Outbox Flow <span class="card-tag blue">Workflow</span></div>
+        <div class="card-body"><p>Drop files into <strong>Team Inbox/</strong> root for Claude to pick up. Completed work goes to <strong>Brock's Inbox/</strong> in the correct subfolder. This keeps the system organized and prevents files getting lost.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-multiline" data-keywords="multiline long prompt shift tab complex instructions">
+        <div class="card-title">Use Multi-line Mode for Long Prompts <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>Press <strong>Shift+Tab</strong> to switch to multi-line input mode. This lets you write longer, more detailed prompts with line breaks — perfect for complex instructions with multiple steps.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-act-as" data-keywords="act as role persona specialist team member">
+        <div class="card-title">Use "Act As" for Specialist Work <span class="card-tag green">Tip</span></div>
+        <div class="card-body"><p>Start your prompt with "Act as [team member]" to set the context. Claude will adopt that specialist's expertise and focus. "Act as Max" for product knowledge, "Act as Lexi" for LinkedIn content, "Act as Grace" for ministry work.</p></div>
+      </div>
+
+      <div class="card" data-section="tip-batch" data-keywords="batch multiple files bulk operations many accounts">
+        <div class="card-title">Batch Operations <span class="card-tag blue">Workflow</span></div>
+        <div class="card-body"><p>Claude can handle bulk work: "Read the CSV in Team Inbox/, then for each account, generate a one-paragraph pre-call brief and save them all to Brock's Inbox/Milwaukee/briefs/"</p></div>
+      </div>
+
+      <div class="card" data-section="tip-verify" data-keywords="verify check confirm review test before after">
+        <div class="card-title">Verify After Changes <span class="card-tag orange">Important</span></div>
+        <div class="card-body"><p>After Claude makes changes, always check the result. Open the HTML file in your browser, run the script, or ask Claude to verify: "Read the file back and confirm the changes are correct."</p></div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section" data-keywords="faq frequently asked questions common">
+      <div class="section-title"><span class="icon">&#10067;</span> Frequently Asked Questions</div>
+
+      <div class="accordion" data-section="faq-internet">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          Can Claude access the internet?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          By default, Claude Code works with your local files only. However, with MCP servers or web search tools configured, Claude can search the web and fetch URLs. The Microsoft Learn MCP server, for example, gives Claude access to Microsoft documentation.
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-memory">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          Does Claude remember between sessions?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Claude does not remember previous conversations. Each session starts fresh. That's why CLAUDE.md exists — it's read at the start of every session and gives Claude all the context it needs. Think of CLAUDE.md as Claude's "long-term memory."
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-files">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          How do I give Claude access to my files?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Claude Code automatically has access to files in your working directory (the folder you launched it from). Just reference files by path: "Read Team/accounts.html" or "Look at the files in Team Inbox/". For files outside your project, use absolute paths.
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-context">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          What happens when the context gets too long?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          When the conversation gets too long, Claude may start losing track of earlier instructions. Signs include: repeating itself, forgetting constraints, or making errors it wouldn't normally make. Use <code>/compact</code> to compress the conversation or <code>/clear</code> to start fresh. The CLAUDE.md file ensures key context is always available regardless.
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-scripts">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          Can Claude run my Node.js scripts?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Yes. Claude can run shell commands, including Node.js scripts. Say "Run the script at Team/scripts/merge_accounts.js" and Claude will execute it and show you the output. Just be careful with scripts that modify data — ask Claude to explain what it will do first.
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-undo">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          How do I undo something Claude did?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Several options:
+          <br><br>
+          <strong>1. Ctrl+Z in Claude Code</strong> — undoes the last tool action.<br>
+          <strong>2. Say "undo that"</strong> — Claude will revert the last change.<br>
+          <strong>3. Git revert</strong> — if you committed before the change, use <code>git checkout -- [file]</code> to restore it.<br>
+          <strong>4. Manual fix</strong> — tell Claude exactly what to put back: "Revert Team/accounts.html to have the original column layout."
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-cost">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          Does Claude Code cost money?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Claude Code requires an Anthropic API key or a Claude subscription plan. Usage is metered — longer conversations and more complex operations use more tokens. Using <code>/compact</code> regularly helps manage costs by reducing the context that needs to be processed.
+        </div>
+      </div>
+
+      <div class="accordion" data-section="faq-safe">
+        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+          Is it safe to let Claude edit my files?
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="accordion-body">
+          Claude Code asks for permission before making changes (unless you've configured auto-approval). It shows you exactly what it plans to change before doing it. For extra safety: use Git so you can always revert, and review the diff before approving writes to critical files.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end power tab -->
+
+</div><!-- end container -->
+
+<!-- ═══════════════════════════════
+     FOOTER
+═══════════════════════════════ -->
+<footer>
+  <div class="footer-label">Edmund — AI Life OS</div>
+  <a href="home.html">Back to Home</a>
+</footer>
+
+<!-- ═══════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════ -->
+<script>
+(function(){
+  // ── Date display ──
+  const d = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('headerDate').textContent = d.toLocaleDateString('en-AU', opts);
+
+  // ── Tab switching ──
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── Search filtering ──
+  document.querySelectorAll('.search-bar input').forEach(input => {
+    input.addEventListener('input', () => {
+      const query = input.value.toLowerCase().trim();
+      const tabId = 'tab-' + input.dataset.search;
+      const tabEl = document.getElementById(tabId);
+      const cards = tabEl.querySelectorAll('.card, .cmd-card, .prompt-example, .accordion');
+      cards.forEach(card => {
+        if (!query) { card.classList.remove('hidden'); return; }
+        const keywords = (card.dataset.keywords || '').toLowerCase();
+        const text = card.textContent.toLowerCase();
+        const match = keywords.includes(query) || text.includes(query);
+        card.classList.toggle('hidden', !match);
+      });
+    });
+  });
+
+  // ── Progress tracking (mark sections as viewed) ──
+  const STORAGE_KEY = 'claudeGuideProgress';
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { progress = {}; }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch(e) {}
+  }
+
+  function markViewed(sectionId) {
+    if (!sectionId || progress[sectionId]) return;
+    progress[sectionId] = Date.now();
+    saveProgress();
+    const el = document.querySelector('[data-section="' + sectionId + '"]');
+    if (el && (el.classList.contains('card') || el.classList.contains('cmd-card'))) {
+      el.classList.add('viewed');
+    }
+  }
+
+  // Mark as viewed on click
+  document.querySelectorAll('[data-section]').forEach(el => {
+    // Restore viewed state
+    if (progress[el.dataset.section] && (el.classList.contains('card') || el.classList.contains('cmd-card'))) {
+      el.classList.add('viewed');
+    }
+    el.addEventListener('click', () => markViewed(el.dataset.section));
+  });
+
+  // ── Accordion toggle ──
+  window.toggleAccordion = function(el) {
+    el.classList.toggle('open');
+    markViewed(el.dataset.section);
+  };
+
+  // ── Copy to clipboard ──
+  window.copyCode = function(btn) {
+    const block = btn.closest('.code-block');
+    const text = block.textContent.replace(/Copy$/, '').replace(/Copied!$/, '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  };
+
+  window.copyBlock = function(btn) {
+    const container = btn.closest('.prompt-example');
+    const text = container.querySelector('.prompt-text').textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  };
+})();
+</script>
+
+</body>
+</html>

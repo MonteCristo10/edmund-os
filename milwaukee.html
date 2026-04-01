@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milwaukee Command — Brock Giumelli</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Header */
+  header { background: #1a1d27; border-bottom: 2px solid #c8102e; padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; z-index: 100; }
+  .mke-badge { background: #c8102e; color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; }
+  header h1 { font-size: 17px; font-weight: 700; color: #fff; }
+  .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hbtn { padding: 5px 10px; border-radius: 5px; border: 1px solid #2a2d3a; background: #0f1117; color: #888; font-size: 10px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.15s; white-space: nowrap; }
+  .hbtn:hover { background: #2a2d3a; color: #fff; }
+  .hbtn.red { background: #c8102e; border-color: #c8102e; color: #fff; }
+  .hbtn.red:hover { background: #a50d25; }
+
+  /* Tabs */
+  .tab-bar { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 0 20px; display: flex; gap: 0; flex-shrink: 0; overflow-x: auto; }
+  .tab { padding: 10px 18px; color: #555; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+  .tab:hover { color: #aaa; }
+  .tab.active { color: #c8102e; border-bottom-color: #c8102e; }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; }
+  .panel { display: none; height: 100%; }
+  .panel.active { display: flex; flex-direction: column; }
+
+  /* Shared */
+  .section-pad { padding: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 16px; }
+  .card h3 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .card p, .card li { font-size: 12px; color: #888; line-height: 1.6; }
+  .card ul { padding-left: 16px; }
+  .red-accent { border-left: 3px solid #c8102e; }
+  .green-accent { border-left: 3px solid #27ae60; }
+  .blue-accent { border-left: 3px solid #4f6ef7; }
+  .orange-accent { border-left: 3px solid #f39c12; }
+
+  /* Map panel */
+  .map-panel { flex: 1; }
+  .map-panel iframe { width: 100%; height: 100%; border: none; }
+
+  /* Search */
+  .search-box { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8; padding: 10px 14px; font-size: 13px; font-family: inherit; margin-bottom: 12px; }
+  .search-box:focus { outline: none; border-color: #c8102e; }
+
+  /* Account results */
+  .acc-result { padding: 10px 12px; border: 1px solid #2a2d3a; border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; }
+  .acc-result:hover { border-color: #c8102e; background: #1a1520; }
+  .acc-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .acc-detail { font-size: 11px; color: #555; margin-top: 2px; }
+  .acc-links { display: flex; gap: 6px; flex-shrink: 0; }
+  .acc-links a { font-size: 10px; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; border: 1px solid; }
+  .sf-link { color: #c8102e; border-color: #c8102e44; }
+  .sf-link:hover { background: #c8102e22; }
+  .dir-link { color: #27ae60; border-color: #27ae6044; }
+  .dir-link:hover { background: #27ae6022; }
+  .acc-link { color: #4f6ef7; border-color: #4f6ef744; }
+  .acc-link:hover { background: #4f6ef722; }
+
+  /* Product cards */
+  .prod-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; margin-bottom: 12px; }
+  .prod-card h3 { font-size: 15px; font-weight: 800; color: #c8102e; margin-bottom: 4px; }
+  .prod-card .tagline { font-size: 12px; color: #888; margin-bottom: 10px; }
+  .prod-card h4 { font-size: 11px; color: #4f6ef7; text-transform: uppercase; letter-spacing: 0.8px; margin: 12px 0 6px; }
+  .prod-card li { font-size: 12px; color: #aaa; line-height: 1.6; }
+  .prod-card .counter { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 11px; color: #f39c12; line-height: 1.5; }
+  .prod-card .mining { background: #c8102e11; border: 1px solid #c8102e33; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 11px; color: #ff8080; line-height: 1.5; }
+
+  /* Email template */
+  .email-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 16px; margin-bottom: 10px; }
+  .email-card h3 { font-size: 13px; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .email-body { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; padding: 12px; font-size: 12px; color: #aaa; line-height: 1.7; white-space: pre-wrap; }
+  .copy-btn { background: #c8102e; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 10px; font-weight: 700; cursor: pointer; }
+  .copy-btn:hover { background: #a50d25; }
+  .copy-btn.copied { background: #27ae60; }
+
+  /* Cycle table */
+  .cycle-month { font-size: 14px; font-weight: 800; color: #c8102e; margin: 16px 0 8px; }
+  .cycle-row { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1a1d27; font-size: 12px; align-items: center; }
+  .cycle-row:hover { background: #1a1520; }
+  .cycle-region { color: #4f6ef7; font-weight: 600; width: 180px; flex-shrink: 0; }
+  .cycle-accs { color: #888; flex: 1; }
+  .cycle-badge { padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+  .badge-high { background: #c8102e22; color: #c8102e; }
+  .badge-med { background: #f39c1222; color: #f39c12; }
+
+  /* Nav tiles */
+  .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 16px; }
+  .nav-tile { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px; text-decoration: none; color: inherit; transition: all 0.15s; }
+  .nav-tile:hover { border-color: #c8102e; background: #1a1520; }
+  .nav-tile h4 { font-size: 13px; color: #fff; margin-bottom: 4px; }
+  .nav-tile p { font-size: 11px; color: #555; }
+
+  /* Objection */
+  .obj-row { padding: 10px 0; border-bottom: 1px solid #2a2d3a; }
+  .obj-row:last-child { border-bottom: none; }
+  .obj-q { font-size: 13px; color: #c8102e; font-weight: 700; margin-bottom: 4px; }
+  .obj-a { font-size: 12px; color: #888; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="mke-badge">MILWAUKEE</span>
+  <h1>Command Centre</h1>
+  <div class="header-right">
+    <a class="hbtn red" href="https://ttibrandsanz.lightning.force.com/lightning/o/Dashboard/home?queryScope=mru" target="_blank">Salesforce</a>
+    <a class="hbtn red" href="https://outlook.cloud.microsoft/mail/?deeplink=mail%2F0%2Finbox" target="_blank">Outlook</a>
+    <a class="hbtn" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank">Redemptions</a>
+    <a class="hbtn" href="https://servicedocs.ttibrands.com.au" target="_blank">Service Docs</a>
+    <a class="hbtn" href="home.html">Home</a>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('map')">Map</div>
+  <div class="tab" onclick="showTab('accounts')">Accounts</div>
+  <div class="tab" onclick="showTab('products')">Products</div>
+  <div class="tab" onclick="showTab('cycle')">Sales Cycle</div>
+  <div class="tab" onclick="showTab('emails')">Email Templates</div>
+  <div class="tab" onclick="showTab('objections')">Objections</div>
+  <div class="tab" onclick="showTab('tools')">Tools</div>
+</div>
+
+<div class="content">
+
+  <!-- ═══ MAP ═══ -->
+  <div class="panel active" id="panel-map">
+    <div class="map-panel">
+      <iframe src="https://www.google.com/maps/d/embed?mid=10IWaqg5n_nrMSnNpWKzvMDNU5l25MAa3&ll=-22.5,148.5&z=7" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- ═══ ACCOUNTS ═══ -->
+  <div class="panel" id="panel-accounts">
+    <div class="section-pad">
+      <input class="search-box" type="text" id="accSearch" placeholder="Search accounts — type name, city, or region..." oninput="searchAccounts()" autofocus />
+      <div id="accResults"></div>
+      <div style="margin-top:16px;font-size:11px;color:#444">Type to search 250+ accounts. Click Salesforce to open directly. Click Directions for Google Maps navigation.</div>
+    </div>
+  </div>
+
+  <!-- ═══ PRODUCTS ═══ -->
+  <div class="panel" id="panel-products">
+    <div class="section-pad" style="overflow-y:auto">
+      <div class="prod-card">
+        <h3>M18 FUEL Platform</h3>
+        <div class="tagline">18V Heavy Duty — The mining and industrial workhorse</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>POWERSTATE Brushless Motor</strong> — delivers more power under load than any competitor in class</li>
+          <li><strong>REDLITHIUM HIGH OUTPUT</strong> batteries — more runtime, more power, less heat. HD12.0 battery is the industry benchmark</li>
+          <li><strong>REDLINK PLUS Intelligence</strong> — protects tool + battery from overload, overheating, over-discharge</li>
+          <li><strong>200+ tools on ONE battery platform</strong> — buy batteries once, run everything</li>
+          <li><strong>All-day runtime</strong> under heavy industrial load — proven in mining workshops across the Bowen Basin</li>
+        </ul>
+        <h4>Top Mining Sellers</h4>
+        <ul>
+          <li><strong>M18 FUEL 1/2" High-Torque Impact Wrench</strong> (M18FHIWF12) — 1356Nm breakaway. HME workshop staple</li>
+          <li><strong>M18 FUEL 3/4" High-Torque Impact Wrench</strong> (M18FHIWP34) — for big bolts on big trucks</li>
+          <li><strong>M18 FUEL 125mm Angle Grinder</strong> (M18FAG125XPD) — paddle switch, dead-man, braking. Conveyor maintenance</li>
+          <li><strong>M18 FUEL Reciprocating Saw</strong> (M18FSX) — cuts steel, pipe, conveyor structure</li>
+          <li><strong>M18 FUEL Band Saw</strong> (M18FBS85) — workshop pipe and structural steel</li>
+          <li><strong>M18 ROCKET Tower Light</strong> (M18HSAL) — 27,000 lumens. Night shift maintenance</li>
+          <li><strong>M18 FUEL Rotary Hammer</strong> (M18FH) — anchor bolts, concrete pads, structural drilling</li>
+          <li><strong>M18 Grease Gun</strong> (M18GG) — mining sites go through grease guns weekly</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: The M18 FUEL platform dominates surface workshops, open-cut maintenance, CHPP operations, and fabrication shops. Cordless = no trailing leads, no compressor setup, instant deployment at breakdown. Focus on the total platform story — one battery system runs the entire workshop.</div>
+        <div class="counter">VS HILTI: Milwaukee has broader platform (200+ vs ~80 tools), better runtime under heavy load, and no fleet management lock-in fee. Hilti charges monthly per tool. Milwaukee: buy once, own it. VS METABO GRINDERS: Check if site spec requires mechanical clutch + dead-man + auto-brake + auto-balancer. M18FAG125XPD has paddle switch + braking but confirm spec compliance before pitching.</div>
+      </div>
+
+      <div class="prod-card">
+        <h3>M12 FUEL Platform</h3>
+        <div class="tagline">12V Compact — Tight spaces, precision, light duty</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>Compact size</strong> — fits where 18V can't. Instrument techs, electricians, tight plant spaces</li>
+          <li><strong>Sub-compact weight</strong> — less fatigue over a full shift</li>
+          <li><strong>Same FUEL technology</strong> — brushless motor, REDLINK intelligence</li>
+        </ul>
+        <h4>Top Mining Sellers</h4>
+        <ul>
+          <li><strong>M12 FUEL Ratchets</strong> (M12FIR14/M12FIR38) — tight-space fastening on machinery</li>
+          <li><strong>M12 FUEL Right Angle Drill</strong> (C12RAD) — access panels, confined spaces</li>
+          <li><strong>M12 FUEL Multi-Tool</strong> (M12FMT) — cutting, scraping, sanding in tight spots</li>
+          <li><strong>M12 Inspection Camera</strong> (M12IC) — bore holes, pipe inspections, behind panels</li>
+          <li><strong>M12 FUEL 3-Piece Power Pack</strong> — drill + impact + ratchet starter kit</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: Instrument technicians, electrical trades, confined space work. Pair with M18 FUEL as the full workshop solution: M18 for heavy work, M12 for precision.</div>
+      </div>
+
+      <div class="prod-card">
+        <h3>MX FUEL Platform</h3>
+        <div class="tagline">Replaces 240V corded, pneumatic, and hydraulic tools</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>No cord, no compressor, no hydraulics</strong> — eliminates support equipment</li>
+          <li><strong>Replaces petrol and diesel tools</strong> — zero emissions on site</li>
+          <li><strong>Same or better performance</strong> than corded equivalents</li>
+          <li><strong>ONE-KEY enabled</strong> — tool tracking, usage data, customisation</li>
+        </ul>
+        <h4>Top Mining Sellers</h4>
+        <ul>
+          <li><strong>MX FUEL Breaker</strong> — replaces pneumatic breaker + compressor</li>
+          <li><strong>MX FUEL Core Drill</strong> — concrete coring without generator</li>
+          <li><strong>MX FUEL Cut-Off Saw</strong> — steel/concrete cutting, no petrol</li>
+          <li><strong>MX FUEL Backpack Concrete Vibrator</strong> — civil/construction</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: The "pneumatics replacement" conversation. Ask: "How much time does your crew spend managing air supply, running hose, setting up compressors?" MX FUEL eliminates all of it. Demo the MX FUEL breaker or cut-off saw on site — the reaction sells itself.</div>
+        <div class="counter">VS PNEUMATICS: Calculate time spent per shift on compressor setup, hose management, and pressure regulation. MX FUEL eliminates all of it. No trailing hoses = safer work area. VS CORDED: No generator needed. No RCD testing. No 240V risk assessment. Instant deployment at breakdown location.</div>
+      </div>
+
+      <div class="prod-card">
+        <h3>PACKOUT Modular Storage System</h3>
+        <div class="tagline">IP54 modular storage — stacks, locks, organises everything</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>IP54 rated</strong> — dust and water resistant. Built for site</li>
+          <li><strong>Stacks and locks</strong> — whole system clicks together, won't separate in transit</li>
+          <li><strong>Modular</strong> — toolboxes, organisers, totes, rolling chest, racking, cooler, radio</li>
+          <li><strong>ONE-KEY compatible</strong> — Bluetooth tracking on PACKOUT units</li>
+        </ul>
+        <h4>Mining Applications</h4>
+        <ul>
+          <li><strong>Workshop organisation</strong> — standardise tool kits per trade, per crew</li>
+          <li><strong>Field service kits</strong> — pre-packed maintenance kits for breakdown response</li>
+          <li><strong>Vehicle fitout</strong> — PACKOUT racking system for service vehicles</li>
+          <li><strong>Tool loss reduction</strong> — organised = accountable. Pair with ONE-KEY tracking</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: When they say "our guys keep losing tools" — this is the PACKOUT conversation. Organised tool kits = accountability. ONE-KEY = Bluetooth tracking. Turn a tool loss problem into a PACKOUT + ONE-KEY sale. Huge in HME workshops and field service vehicles.</div>
+      </div>
+
+      <div class="prod-card">
+        <h3>M18 FUEL 160mm Deep Cut Circular Saw</h3>
+        <div class="tagline">NEW — M18FHAC160 / M18FDDEC160</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>160mm blade</strong> — deeper cut capacity than standard 165mm saws</li>
+          <li><strong>Dust extraction model available</strong> (M18FDDEC160) — meets site dust requirements</li>
+          <li><strong>Cordless</strong> — no cord, no RCD, instant deployment</li>
+        </ul>
+      </div>
+
+      <div class="prod-card">
+        <h3>M18 FUEL Pipe Cutter (M18FPCS0)</h3>
+        <div class="tagline">NEW — Cordless steel pipe cutting</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>Cuts steel pipe</strong> without sparks, heat, or burrs</li>
+          <li><strong>Cold cutting technology</strong> — no hot work permit required</li>
+          <li><strong>One-handed operation</strong> — cut pipe overhead, in tight spaces</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: CHPP pipe maintenance, gas drainage, water management. No hot work permit = faster turnaround. Sell this to maintenance planners who hate the hot work permit paperwork.</div>
+      </div>
+
+      <div class="prod-card">
+        <h3>M12 FUEL 44mm Circular Saw (M12FCS4420)</h3>
+        <div class="tagline">NEW — Ultra-compact cutting</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>44mm cut depth</strong> — sheet material, thin section, finishing work</li>
+          <li><strong>Compact and lightweight</strong> — one-handed cutting capability</li>
+          <li><strong>M12 battery platform</strong> — uses same batteries as ratchets, drills, multi-tools</li>
+        </ul>
+      </div>
+
+      <div class="prod-card">
+        <h3>PACKOUT Rolling Drawer</h3>
+        <div class="tagline">NEW — Transit storage solution</div>
+        <h4>Key Selling Points</h4>
+        <ul>
+          <li><strong>Rolling drawer system</strong> — slides out for easy access, locks for transport</li>
+          <li><strong>Stacks with all PACKOUT</strong> — integrates into existing PACKOUT setups</li>
+          <li><strong>Heavy duty wheels</strong> — designed for rough terrain and site conditions</li>
+        </ul>
+        <div class="mining">MINING APPLICATION: Field service vehicles, mobile maintenance crews. Pre-pack drawers with specific job kits — "electrical drawer", "hydraulic drawer", "fastener drawer". Speeds up breakdown response.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SALES CYCLE ═══ -->
+  <div class="panel" id="panel-cycle">
+    <div class="section-pad" style="overflow-y:auto">
+      <div class="card red-accent" style="margin-bottom:16px">
+        <h3>2026 Sales Cycle — May to December</h3>
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <p><strong style="color:#c8102e">Run 1:</strong> Roma / Surat Basin — Aug, Dec (25 accounts)</p>
+            <p><strong style="color:#c8102e">Run 2:</strong> Gladstone / Rocky / CQ — May, Sep (30 accounts)</p>
+            <p><strong style="color:#c8102e">Run 3:</strong> Brisbane / SC / Toowoomba — Jun, Oct (62 accounts)</p>
+            <p><strong style="color:#c8102e">Run 4:</strong> Bowen Basin South — Jul, Nov (17 accounts)</p>
+          </div>
+          <div>
+            <p><strong style="color:#27ae60">Weekly:</strong> Local Tue–Fri (28 accounts)</p>
+            <p><strong style="color:#27ae60">Day Trip:</strong> Moranbah Wed (4 accounts)</p>
+            <p><strong style="color:#f39c12">Overnight BBN:</strong> Bowen Basin Central/South (13 accounts)</p>
+            <p><strong style="color:#4f6ef7">PNG Run:</strong> Q3 (2 accounts)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3>Monthly Targets</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">75</div><div style="font-size:10px;color:#555">May</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">107</div><div style="font-size:10px;color:#555">Jun</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">51</div><div style="font-size:10px;color:#555">Jul</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">65</div><div style="font-size:10px;color:#555">Aug</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">77</div><div style="font-size:10px;color:#555">Sep</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">107</div><div style="font-size:10px;color:#555">Oct</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">62</div><div style="font-size:10px;color:#555">Nov</div></div>
+          <div style="text-align:center;padding:8px 14px;background:#0f1117;border-radius:6px;border:1px solid #2a2d3a"><div style="font-size:18px;font-weight:800;color:#c8102e">57</div><div style="font-size:10px;color:#555">Dec</div></div>
+        </div>
+      </div>
+
+      <div id="cycleData"></div>
+    </div>
+  </div>
+
+  <!-- ═══ EMAIL TEMPLATES ═══ -->
+  <div class="panel" id="panel-emails">
+    <div class="section-pad" style="overflow-y:auto">
+      <div class="email-card">
+        <h3>Cold Intro <button class="copy-btn" onclick="copyEmail(this, 'email1')">Copy</button></h3>
+        <div class="email-body" id="email1">Good morning [Name],
+
+I'm Brock, Milwaukee Tool's Job Site Solutions Specialist covering mining and resources in QLD.
+
+I wanted to make contact and introduce myself as your local Milwaukee support. My role is to help sites like yours with tooling solutions, on-site demos, and ongoing support.
+
+I'd welcome the chance to catch up briefly — understand what you're working on and see where we can add value.
+
+No pressure — just keen to connect so you've got a direct point of contact when you need it.
+
+What works best to line up a quick intro?
+
+Regards,
+Brock Giumelli
+Job Site Solutions Specialist — Mining & Resources
+Milwaukee Tools</div>
+      </div>
+
+      <div class="email-card">
+        <h3>Warm Intro — Already Using Milwaukee <button class="copy-btn" onclick="copyEmail(this, 'email2')">Copy</button></h3>
+        <div class="email-body" id="email2">Good morning [Name],
+
+I'm Brock, Milwaukee Tool's JSS Specialist for mining and resources in QLD.
+
+I understand Milwaukee tools are already in use on site. My role is to make sure you're getting the full support and value from what you have — and help where there are gaps.
+
+I'd like to catch up when it suits to get across what you're working on, check everything's tracking well, and see how I can help going forward.
+
+Let me know the best way to line up a quick chat.
+
+Regards,
+Brock Giumelli
+Job Site Solutions Specialist — Mining & Resources
+Milwaukee Tools</div>
+      </div>
+
+      <div class="email-card">
+        <h3>Follow-Up After Visit <button class="copy-btn" onclick="copyEmail(this, 'email3')">Copy</button></h3>
+        <div class="email-body" id="email3">Hi [Name],
+
+Good to catch up today — appreciate you taking the time.
+
+Just following up on what we discussed:
+• [Key point 1 — e.g. demo of M18 FUEL impact wrench]
+• [Key point 2 — e.g. PACKOUT storage for the workshop]
+• [Key point 3 — e.g. quote on grinder kits for the crew]
+
+I'll get [action item] across to you by [date].
+
+In the meantime, if anything comes up or you need a hand with anything, don't hesitate to reach out.
+
+Regards,
+Brock Giumelli
+Job Site Solutions Specialist — Mining & Resources
+Milwaukee Tools</div>
+      </div>
+
+      <div class="email-card">
+        <h3>JSS Value Proposition <button class="copy-btn" onclick="copyEmail(this, 'email4')">Copy</button></h3>
+        <div class="email-body" id="email4">What I Do
+My job is to make your job easier — tailored support, practical solutions, and ongoing value. I work as an extension of your team, not just another supplier.
+
+How I Support Your Site
+• On-site visits to confirm you've got the right tools for the job
+• Practical recommendations to standardise gear and simplify operations
+• On-site demos so your crew can trial tools in real conditions — making sure the right tool is matched to the right application before you commit
+• Support with tool conversions for smooth, cost-effective transitions
+• Ongoing support to maximise your investment
+
+Demos & Premiums
+I can bring demo tools directly to site so your team can try before they buy — no obligation, just the right tool for the job. On top of that, we regularly run premium giveaways and value-adds for qualifying purchases — things like free tools, bonus batteries, and gear — as a way of showing our support and saying thanks for the business.
+
+Procurement Support
+I can help build quotes to make sure you're getting the best value. If you're purchasing through a retailer, I work with them to make sure you're receiving Milwaukee's value-adds on the back end.
+
+My focus isn't selling tools — it's making things easier for your team and delivering lasting value.
+
+Brock Giumelli
+Job Site Solutions Specialist — Mining & Resources
+Milwaukee Tools</div>
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid #c8102e">
+        <h3 style="font-size:16px;color:#c8102e;margin-bottom:12px">Phone Call Scripts</h3>
+      </div>
+
+      <div class="email-card red-accent">
+        <h3>Cold Call — Never Spoken Before <button class="copy-btn" onclick="copyEmail(this, 'call1')">Copy</button></h3>
+        <div class="email-body" id="call1">OPENING:
+"G'day [Name], it's Brock from Milwaukee Tool. Have I caught you at an alright time?"
+
+[If yes]:
+"Appreciate it — I'll keep it quick. I'm the Job Site Solutions Specialist covering mining and resources in QLD. I just wanted to introduce myself and see if there's an opportunity to support your team with tooling."
+
+[If they ask what that means]:
+"Basically my role is to work with sites like yours to make sure you've got the right gear for the job — whether that's trialling tools on site, helping spec out kits for your crews, or just being a direct point of contact when you need something."
+
+ASK:
+"Can I ask — what are you mainly running on site at the moment in terms of power tools?"
+
+[Listen. Don't pitch yet. Understand their setup.]
+
+CLOSE:
+"Look, I'd love the chance to get out to site when it suits and show you what we can do. What's the best process your end for booking in a visit?"
+
+[If they can't do a visit]:
+"No worries at all. Can I send you a quick email with my details so you've got a direct contact? And if anything comes up tooling-wise, you've got someone to call."
+
+[Get their email. Send the Cold Intro email template.]</div>
+      </div>
+
+      <div class="email-card green-accent">
+        <h3>Warm Call — Met Before / Follow-Up <button class="copy-btn" onclick="copyEmail(this, 'call2')">Copy</button></h3>
+        <div class="email-body" id="call2">OPENING:
+"G'day [Name], it's Brock from Milwaukee Tool — we caught up [last visit context, e.g. 'a few weeks back at site' / 'at the workshop in February']. How's things going?"
+
+[Small talk — be genuine. Ask about what they were working on.]
+
+FOLLOW UP:
+"Just wanted to follow up on what we talked about last time — [reference specific thing: quote, demo, tool trial, issue they mentioned]."
+
+"Have you had a chance to [look at the quote / trial that grinder / talk to the boys about the PACKOUT setup]?"
+
+[Listen. Address any questions or hesitations.]
+
+NEXT STEP:
+"What would be helpful from my end at this point? Do you want me to [send updated pricing / bring another demo tool / set up a crew trial]?"
+
+CLOSE:
+"Sweet — I'll get that sorted and follow up [day/timeframe]. Anything else you need while I've got you?"
+
+[Lock in a specific next action with a date.]</div>
+      </div>
+
+      <div class="email-card orange-accent">
+        <h3>Mine Site — Limited Access / Can't Get On Site <button class="copy-btn" onclick="copyEmail(this, 'call3')">Copy</button></h3>
+        <div class="email-body" id="call3">OPENING:
+"G'day [Name], it's Brock from Milwaukee Tool. I'm the JSS Specialist covering mining and resources in QLD. Have you got a couple of minutes?"
+
+SITUATION:
+"I've been supporting a number of sites in the [region — e.g. Bowen Basin / Central Highlands] and wanted to reach out to [site name]. I know access can be tricky so I wanted to connect with the right person first and go from there."
+
+KEY QUESTION:
+"Can I ask — who's the best person to speak with about tooling and maintenance consumables on site? Is that yourself or is there a maintenance superintendent or workshop manager I should be talking to?"
+
+[If they redirect you — get the name, title, and best contact method.]
+[If it's them — continue:]
+
+VALUE:
+"What I do is pretty straightforward — I work directly with site maintenance teams to make sure you've got the right tools for the job, run demos in real conditions, and help spec out kits that actually work for your crews. No fluff."
+
+ACCESS QUESTION:
+"What's the process for getting site access your end? Is it an induction, a visitor request, or is there a specific compliance step I need to go through?"
+
+[Listen carefully — write down every step.]
+
+IF ACCESS IS DIFFICULT:
+"Totally understand — I know access isn't always straightforward. A couple of things I can do from my end:
+
+• I can send through product info and spec sheets for anything your team's looking at
+• If there's a specific tool you want to trial, I can arrange a demo unit to be sent to site
+• I'm also happy to meet off-site — at the camp, in town, wherever works
+
+What would be most useful for you?"
+
+CLOSE:
+"I appreciate your time, [Name]. Can I grab your email so I can send through my details and some info? That way you've got a direct line whenever something comes up."
+
+[Send Warm Intro email + any relevant product info.]</div>
+      </div>
+
+      <div class="email-card blue-accent">
+        <h3>Gatekeeper — Receptionist / Admin <button class="copy-btn" onclick="copyEmail(this, 'call4')">Copy</button></h3>
+        <div class="email-body" id="call4">OPENING:
+"G'day, it's Brock from Milwaukee Tool. Could I please speak with your maintenance superintendent or workshop manager?"
+
+[If asked what it's regarding]:
+"I'm the Job Site Solutions Specialist covering mining and resources in QLD. I just wanted to introduce myself and see how we can support the maintenance team with tooling."
+
+[If they ask you to email instead]:
+"Happy to — can I grab the best email for the maintenance or workshop manager? I'll send through a quick intro."
+
+[If they won't give a name]:
+"No worries. Could you let them know Brock from Milwaukee Tool called? I'll try again [specific day]. Appreciate your help."
+
+TIPS:
+• Be polite and respectful — they control the gate
+• Always get a name if you can
+• Call back at a different time if blocked (try early morning 7-8am or late arvo 3-4pm)
+• Try the workshop direct line if the main number goes through admin</div>
+      </div>
+
+      <div class="email-card">
+        <h3>Pre-Call Checklist <button class="copy-btn" onclick="copyEmail(this, 'email5')">Copy</button></h3>
+        <div class="email-body" id="email5">Before Every Visit:
+1. Check account — last visit, what was discussed, key contacts
+2. Check redemptions — current promos they'd qualify for
+3. Check products — what fits their application, what to demo
+4. Check LinkedIn — connected? Recent posts or activity?
+5. Prepare — bring relevant demo tools, samples, leave-behinds
+
+After Every Visit:
+1. Log visit notes — what was discussed, who you met
+2. Set next action — follow-up date, quote to send, demo to arrange
+3. Update contacts — new names, roles, phone numbers
+4. Do it in the car before you drive off</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ OBJECTIONS ═══ -->
+  <div class="panel" id="panel-objections">
+    <div class="section-pad" style="overflow-y:auto">
+      <div class="card">
+        <h3>Objection Handling — Max's Playbook</h3>
+        <div class="obj-row"><div class="obj-q">"We use Hilti"</div><div class="obj-a">Hilti is premium-priced with strong anchoring but weaker cordless runtime under heavy load. M18 FUEL outperforms on runtime, torque and total platform breadth (200+ tools vs ~80). Ask what they're actually using Hilti for — often it's anchoring (not Milwaukee's play) but cordless tools are fair game. <strong>Key threat:</strong> Hilti Fleet Management charges a monthly fee per tool covering repairs, replacements, and tracking. Milwaukee has no equivalent program — sell on ownership economics instead.</div></div>
+        <div class="obj-row"><div class="obj-q">"We use Metabo grinders"</div><div class="obj-a">Many mine sites have safety specs written around Metabo features: mechanical clutch, dead-man paddle switch, auto-brake, auto-balancer. <strong>Before pitching:</strong> Get a copy of their grinder safety spec and confirm M18 FUEL grinder meets every requirement. If it does, pitch the platform advantage. If not, don't fight the grinder — sell everything else around it.</div></div>
+        <div class="obj-row"><div class="obj-q">"We have DeWalt"</div><div class="obj-a">DeWalt is construction-grade. Milwaukee M18 FUEL is purpose-built for professional heavy industrial and mining. Different duty cycle, better battery management, stronger mining presence in QLD. Most DeWalt users are habit-based, not spec-based — a side-by-side demo wins every time.</div></div>
+        <div class="obj-row"><div class="obj-q">"We still use pneumatics"</div><div class="obj-a">That's the MX FUEL conversation. No compressor required, no hose management, no pressure setup. Same or better torque. Ask: "How much time does your crew spend managing air supply each shift?" Demo the MX FUEL impact wrench or breaker on site.</div></div>
+        <div class="obj-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">Total cost of ownership: one battery platform runs 200+ tools. Compare to buying separate chargers, batteries, and tools from multiple brands. Calculate what they spend on corded tool replacement and maintenance annually. Milwaukee is an investment, not a cost.</div></div>
+        <div class="obj-row"><div class="obj-q">"Our guys keep losing tools"</div><div class="obj-a">PACKOUT + ONE-KEY. PACKOUT organises and standardises tool kits per crew. ONE-KEY enables Bluetooth tool tracking — see last known location, set geofence alerts. Turn a tool loss problem into a PACKOUT + ONE-KEY sale.</div></div>
+        <div class="obj-row"><div class="obj-q">"We can't use cordless underground"</div><div class="obj-a">Correct — standard cordless tools are NOT intrinsically safe for underground coal. Don't fight this. Focus on: surface workshops, open-cut operations, CHPP, fabrication shops, store rooms, light vehicles. That's your addressable market. Underground is off limits for now.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOOLS ═══ -->
+  <div class="panel" id="panel-tools">
+    <div class="section-pad" style="overflow-y:auto">
+      <h3 style="color:#fff;margin-bottom:12px">All Milwaukee Tools</h3>
+      <div class="nav-grid">
+        <a class="nav-tile" href="accounts.html"><h4>Accounts CRM</h4><p>250+ accounts, visit logs, contacts, notes</p></a>
+        <a class="nav-tile" href="territory_hub.html"><h4>Territory Hub</h4><p>Interactive map, geocoded pins, SF links</p></a>
+        <a class="nav-tile" href="sales_cycle.html"><h4>Sales Cycle Detail</h4><p>Full 202 account call cycle view</p></a>
+        <a class="nav-tile" href="route_planner.html"><h4>Route Planner</h4><p>Plan runs, reorder stops, export to Google Maps</p></a>
+        <a class="nav-tile" href="pipeline.html"><h4>Pipeline</h4><p>Deals, targets, expenses</p></a>
+        <a class="nav-tile" href="linkedin_contacts.html"><h4>LinkedIn Contacts</h4><p>90+ mining contacts with titles and links</p></a>
+        <a class="nav-tile" href="lead_brief.html"><h4>Lead Brief</h4><p>Pre-call intelligence for priority accounts</p></a>
+        <a class="nav-tile" href="account_intel.html"><h4>Account Intel</h4><p>Deep account research and enrichment</p></a>
+        <a class="nav-tile" href="retailer_tracker.html"><h4>Retailer Tracker</h4><p>QLD retailers, visit history, status</p></a>
+        <a class="nav-tile" href="redemption_tracker.html"><h4>Redemption Tracker</h4><p>Active promos, countdowns, talking points</p></a>
+        <a class="nav-tile" href="milwaukee_new_products.html"><h4>New Products 2026</h4><p>5 new products with full specs</p></a>
+        <a class="nav-tile" href="salesforce_command.html"><h4>Salesforce Command</h4><p>SF ops, run scheduler, objectives</p></a>
+        <a class="nav-tile" href="salesforce_calendar.html"><h4>SF Calendar</h4><p>26 run events formatted for Salesforce</p></a>
+        <a class="nav-tile" href="daily_briefing.html"><h4>Daily Briefing</h4><p>Morning command centre</p></a>
+        <a class="nav-tile" href="reminders.html"><h4>Reminders</h4><p>Tasks, follow-ups, notes</p></a>
+        <a class="nav-tile" href="data_sync.html"><h4>Data Sync</h4><p>Cross-laptop sync</p></a>
+      </div>
+
+      <h3 style="color:#fff;margin:20px 0 12px">External Links</h3>
+      <div class="nav-grid">
+        <a class="nav-tile" href="https://ttibrandsanz.lightning.force.com/lightning/o/Dashboard/home?queryScope=mru" target="_blank"><h4>Salesforce</h4><p>TTI Brands ANZ CRM</p></a>
+        <a class="nav-tile" href="https://outlook.cloud.microsoft/mail/?deeplink=mail%2F0%2Finbox" target="_blank"><h4>Outlook</h4><p>Work email</p></a>
+        <a class="nav-tile" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank"><h4>Redemptions</h4><p>Current promotions</p></a>
+        <a class="nav-tile" href="https://servicedocs.ttibrands.com.au" target="_blank"><h4>Service Docs</h4><p>Exploded views, manuals</p></a>
+        <a class="nav-tile" href="https://www.milwaukeetool.com.au" target="_blank"><h4>Milwaukee AU</h4><p>Product catalogue</p></a>
+        <a class="nav-tile" href="https://www.google.com/maps/d/viewer?mid=10IWaqg5n_nrMSnNpWKzvMDNU5l25MAa3" target="_blank"><h4>Google My Maps</h4><p>Full territory map (edit mode)</p></a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══ TAB SWITCHING ═══
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab[onclick="showTab('${name}')"]`).classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'accounts') document.getElementById('accSearch').focus();
+}
+
+// ═══ ACCOUNT SEARCH ═══
+const ACCOUNTS = [{"name":"Harrap Marine Industries-HMI","city":"Hemmant","cluster":1,"address":"45 Barku Court, Hemmant QLD"},{"name":"Tri-Star Petroleum","city":"Brisbane City","cluster":1,"address":"123 Eagle Street, Brisbane City QLD"},{"name":"ORICA GLADSTONE","city":"Gladstone","cluster":6},{"name":"Tasman Oil Tools Roma","city":"Roma","cluster":5,"address":"26-30 Linton Street, Roma QLD"},{"name":"Wellpro Services Roma","city":"Roma","cluster":5,"address":"49 Spencer Street South, Roma QLD"},{"name":"Weir Minerals - Coolum Beach","city":"Coolum Beach","cluster":3,"address":"15-25 Dacmar Road, Coolum Beach QLD"},{"name":"Glencore Australia Headquarters - Brisbane","city":"Brisbane","cluster":1,"address":"Level 10, 160 Ann St, Brisbane QLD"},{"name":"PCR Polyweld","city":"North Mackay","cluster":10,"address":"Unit C02, Harbour City Central, North Mackay QLD"},{"name":"Control Systems Technology","city":"Paget","cluster":10,"address":"7 Success Street, Paget QLD"},{"name":"Anglo American","city":"Brisbane City","cluster":1,"address":"Level 11, 201 Charlotte Street, Brisbane City QLD"},{"name":"Idemitsu","city":"Brisbane City","cluster":1,"address":"175 Eagle Street, Brisbane City QLD"},{"name":"ABM Contractors - Emerald","city":"Emerald","cluster":8,"address":"69-71 Industrial Drive, Emerald QLD"},{"name":"Golding Mackay","city":"North Mackay","cluster":10,"address":"C01, 216 Harbour Road, North Mackay QLD"},{"name":"Alpha HPA Gladstone","city":"Yarwun","cluster":6,"address":"53 Reid Road, Yarwun QLD"},{"name":"Central Highland Mining Services","city":"Capella","cluster":8,"address":"10 Nagle Road, Capella QLD"},{"name":"Linkforce Queensland","city":"Paget","cluster":10,"address":"48 Len Shield Street, Paget QLD"},{"name":"Drillpro - Mackay","city":"Paget","cluster":10,"address":"9 Ginger Street, Paget QLD"},{"name":"D&T Hardchrome","city":"Paget","cluster":10,"address":"33 Margaret Vella Drive, Paget QLD"},{"name":"Kestrel Coal","city":"Emerald","cluster":8,"address":"Lilyvale Road, Emerald QLD"},{"name":"DRA Operations APAC","city":"Brisbane","cluster":1,"address":"Level 4, 145 Eagle Street, Brisbane QLD"},{"name":"Anglo Coal - Capcoal GTM Grass Tree","city":"Middlemount","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Anglo Coal - Capcoal AQM Aquila","city":"Middlemount","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Anglo Coal - Capcoal GCM German Creek","city":"Middlemount","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Anglo Coal - Capcoal LLM Lake Lindsay","city":"Middlemount","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Anglo Coal - Dawson Mine","city":"Moura","cluster":9,"address":"Moura QLD"},{"name":"Glencore Coal - Clermont","city":"Clermont","cluster":8},{"name":"Glencore Coal - Oaky Creek","city":"Middlemount","cluster":9,"address":"Oakey Creek Mine Access Road, Middlemount QLD"},{"name":"Glencore Coal - Rolleston","city":"Albinia","cluster":8,"address":"Glencore Rolleston Mine, Albinia QLD"},{"name":"Coronado - Curragh Mine","city":"Blackwater","cluster":9,"address":"Curragh North Mine, Blackwater QLD"},{"name":"Qmag - ROCKHAMPTON","city":"Parkhurst","cluster":7,"address":"246 Boundary Road, Parkhurst QLD"},{"name":"MONADELPHOUS ENGINEERING - Gladstone","city":"Gladstone","cluster":6,"address":"47 Benaraby Road, Gladstone QLD"},{"name":"MONADELPHOUS ENGINEERING - Mackay","city":"Paget","cluster":10,"address":"19-23 Merchant Street, Paget QLD"},{"name":"MONADELPHOUS ENGINEERING - Brisbane","city":"Milton","cluster":1,"address":"Level 9, 19 Lang Parade, Milton QLD"},{"name":"Ampol Refineries QLD","city":"Lytton","cluster":1,"address":"37 South Street, Lytton QLD"},{"name":"UGL OPERATIONS - Gladstone","city":"Gladstone","cluster":6,"address":"16 South Trees Drive, Gladstone QLD"},{"name":"THIESS PTY LTD","city":"Darra","cluster":1,"address":"112 Ebbern, Darra QLD"},{"name":"Buma Australia","city":"South Brisbane","cluster":1,"address":"Level 11, 199 Grey Street, South Brisbane QLD"},{"name":"SANTOS LTD- Roma","city":"Roma","cluster":5,"address":"80 McDowall St, Roma QLD"},{"name":"Halliburton- Roma","city":"Roma","cluster":5,"address":"132 Roma Downs Road, Roma QLD"},{"name":"AUSGROUP Industrial Services","city":"Paget","cluster":10,"address":"45 Michelmore Street, Paget QLD"},{"name":"Sandvik Mining - Mackay","city":"Paget","cluster":10,"address":"37/39 Interlink Court, Paget QLD"},{"name":"Sandvik Mining - Brisbane","city":"Virginia","cluster":1,"address":"50 Telford Street, Virginia QLD"},{"name":"MacKellar Group","city":"Nambour","cluster":3,"address":"4 National Park Road, Nambour QLD"},{"name":"Bravus Mining - ADANI","city":"Belyando","cluster":11,"address":"Moray Carmichael Boundary Road, Belyando QLD"},{"name":"Coalroc Contractors","city":"Paget","cluster":10,"address":"41 Michelmore Street, Paget QLD","phone":"07 4944 5700"},{"name":"CQMS Razer","city":"Paget","cluster":10,"address":"36 Enterprise Street, Paget QLD","phone":"07 4963 9800"},{"name":"Force Equipment","city":"Paget","cluster":10,"address":"31 Caterpillar Drive, Paget QLD","phone":"07 4952 1000"},{"name":"3D Engineering Services","city":"Paget","cluster":10,"address":"49-57 Commercial Avenue, Paget QLD","phone":"07 4998 5484"},{"name":"All Metal Solutions","city":"Paget","cluster":10,"address":"7-9 Southgate Drive, Paget QLD","phone":"07 4952 2255"},{"name":"Forge Engineering","city":"Paget","cluster":10,"address":"19b John Vella Drive, Paget QLD","phone":"07 4952 6888"}];
+
+const CLUSTER_NAMES = {1:'Brisbane Metro',2:'Brisbane South/GC',3:'Sunshine Coast',4:'Darling Downs',5:'Roma/Surat Basin',6:'Gladstone/Biloela',7:'Rockhampton',8:'Emerald/Clermont',9:'Middlemount/Blackwater',10:'Paget / Local',11:'Moranbah/Isaac',12:'Ravenshoe'};
+
+// SF IDs from localStorage
+let sfIds = {};
+try { sfIds = JSON.parse(localStorage.getItem('territoryHubSfIds') || '{}'); } catch(e) {}
+
+function getSfUrl(name) {
+  if (sfIds[name]) return 'https://ttibrandsanz.lightning.force.com/lightning/r/Account/' + sfIds[name] + '/view';
+  return 'https://ttibrandsanz.lightning.force.com/lightning/o/Account/list?filterName=__Recent&q=' + encodeURIComponent(name.split(' - ')[0].substring(0, 40));
+}
+
+function getDirUrl(acc) {
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(acc.address || acc.name + ', ' + acc.city + ' QLD');
+}
+
+function searchAccounts() {
+  const q = document.getElementById('accSearch').value.trim().toLowerCase();
+  const results = document.getElementById('accResults');
+  if (!q) { results.innerHTML = '<div style="color:#333;font-size:12px;padding:20px;text-align:center">Start typing to search...</div>'; return; }
+  const matches = ACCOUNTS.filter(a => (a.name + ' ' + (a.city||'') + ' ' + (a.address||'') + ' ' + (CLUSTER_NAMES[a.cluster]||'')).toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { results.innerHTML = '<div style="color:#444;font-size:12px;padding:20px;text-align:center">No accounts found</div>'; return; }
+  results.innerHTML = matches.map(a => {
+    const hasSf = !!sfIds[a.name];
+    const phone = a.phone ? ' | ' + a.phone : '';
+    return `<div class="acc-result">
+      <div><div class="acc-name">${esc(a.name)}</div><div class="acc-detail">${esc(a.city||'')} | ${CLUSTER_NAMES[a.cluster]||''}${phone}</div>${a.address?'<div class="acc-detail">'+esc(a.address)+'</div>':''}</div>
+      <div class="acc-links">
+        <a class="sf-link" href="${getSfUrl(a.name)}" target="_blank" title="${hasSf?'Direct SF link':'Search in SF'}">${hasSf?'Salesforce':'Search SF'}</a>
+        ${a.address?'<a class="dir-link" href="'+getDirUrl(a)+'" target="_blank">Directions</a>':''}
+        <a class="acc-link" href="accounts.html" target="_blank">CRM</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Init account search
+searchAccounts();
+
+// ═══ COPY EMAIL ═══
+function copyEmail(btn, id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ═══ SALES CYCLE DATA ═══
+const CYCLE = {
+  May: {runs:['Run 2 — Gladstone/Rocky/CQ','Overnight BBN — Bowen Basin Central','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:75},
+  Jun: {runs:['Run 3 — Brisbane/Sunshine Coast/Toowoomba','Overnight BBN — Bowen Basin Central','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:107},
+  Jul: {runs:['Run 4 — Bowen Basin South (Emerald/Capella/Blackwater)','Weekly — Local Accounts','Day Trip — Moranbah','PNG Run (Q3)'],accounts:51},
+  Aug: {runs:['Run 1 — Roma/Surat Basin','Overnight — Biloela/Callide','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:65},
+  Sep: {runs:['Run 2 — Gladstone/Rocky/CQ','Overnight BBN — Bowen Basin Central','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:77},
+  Oct: {runs:['Run 3 — Brisbane/Sunshine Coast/Toowoomba','Overnight BBN — Bowen Basin Central','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:107},
+  Nov: {runs:['Run 4 — Bowen Basin South','Overnight BBN — Bowen Basin Central','Weekly — Local Accounts','Day Trip — Moranbah'],accounts:62},
+  Dec: {runs:['Run 1 — Roma/Surat Basin','Weekly — Local Accounts'],accounts:57},
+};
+
+let cycleHtml = '';
+for (const [month, data] of Object.entries(CYCLE)) {
+  cycleHtml += `<div class="cycle-month">${month} — ${data.accounts} accounts</div>`;
+  data.runs.forEach(r => {
+    const isRun = r.startsWith('Run');
+    const isOvernight = r.startsWith('Overnight');
+    cycleHtml += `<div class="cycle-row"><span class="cycle-region">${r.split('—')[0].trim()}</span><span class="cycle-accs">${r.split('—')[1]?.trim()||''}</span><span class="cycle-badge ${isRun?'badge-high':isOvernight?'badge-med':''}">${isRun?'ROAD TRIP':isOvernight?'OVERNIGHT':'HOME'}</span></div>`;
+  });
+}
+document.getElementById('cycleData').innerHTML = cycleHtml;
+</script>
+</body>
+</html>

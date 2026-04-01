@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Sync — Cross-Laptop</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 2px solid #4f6ef7; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left h1 { font-size: 18px; font-weight: 700; color: #fff; }
+  .header-left .sub { font-size: 12px; color: #555; margin-top: 2px; }
+  .header-right { display: flex; gap: 8px; align-items: center; }
+  .back { font-size: 12px; color: #4f6ef7; text-decoration: none; padding: 6px 12px; border: 1px solid #2a2d3a; border-radius: 6px; }
+  .back:hover { background: #1a1d27; border-color: #4f6ef7; }
+
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Sync status banner */
+  .sync-banner { border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .sync-banner.synced { background: #0d2a1a; border: 1px solid #27ae60; }
+  .sync-banner.stale { background: #2a1a00; border: 1px solid #f39c12; }
+  .sync-banner.empty { background: #1a1d27; border: 1px solid #2a2d3a; }
+  .sync-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .sync-banner.synced .sync-dot { background: #27ae60; }
+  .sync-banner.stale .sync-dot { background: #f39c12; }
+  .sync-banner.empty .sync-dot { background: #555; }
+  .sync-info { flex: 1; }
+  .sync-title { font-size: 13px; font-weight: 700; }
+  .sync-banner.synced .sync-title { color: #27ae60; }
+  .sync-banner.stale .sync-title { color: #f39c12; }
+  .sync-banner.empty .sync-title { color: #888; }
+  .sync-detail { font-size: 11px; color: #666; margin-top: 2px; }
+  .device-name { font-size: 11px; color: #4f6ef7; background: #4f6ef722; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+
+  /* How it works */
+  .how-box { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+  .how-box h3 { font-size: 12px; color: #4f6ef7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .how-steps { display: flex; gap: 12px; }
+  .how-step { flex: 1; text-align: center; padding: 10px; }
+  .step-num { font-size: 20px; font-weight: 800; color: #4f6ef7; }
+  .step-text { font-size: 11px; color: #888; margin-top: 4px; line-height: 1.4; }
+
+  /* Action cards */
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .action-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.15s; }
+  .action-card:hover { border-color: #4f6ef7; transform: translateY(-1px); }
+  .action-card.export { border-top: 3px solid #27ae60; }
+  .action-card.import { border-top: 3px solid #4f6ef7; }
+  .action-icon { font-size: 28px; margin-bottom: 8px; }
+  .action-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .action-desc { font-size: 11px; color: #666; line-height: 1.4; }
+  .action-card input[type="file"] { display: none; }
+
+  /* Data table */
+  .section-label { font-size: 10px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1.2px; margin: 20px 0 10px; }
+  .data-table { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; overflow: hidden; }
+  .data-header { display: grid; grid-template-columns: 1fr 80px 80px; padding: 8px 16px; background: #0f1117; border-bottom: 1px solid #2a2d3a; }
+  .data-header span { font-size: 9px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.8px; }
+  .data-row { display: grid; grid-template-columns: 1fr 80px 80px; padding: 10px 16px; border-bottom: 1px solid #0f1117; align-items: center; }
+  .data-row:last-child { border-bottom: none; }
+  .data-key { font-size: 12px; font-weight: 600; color: #ccc; }
+  .data-key .sub { font-size: 10px; color: #444; font-weight: 400; }
+  .data-size { font-size: 11px; color: #666; text-align: right; }
+  .data-count { font-size: 11px; color: #4f6ef7; text-align: right; font-weight: 600; }
+  .data-empty { color: #333; }
+  .data-total { display: grid; grid-template-columns: 1fr 80px 80px; padding: 10px 16px; background: #0f1117; border-top: 1px solid #2a2d3a; }
+  .data-total span { font-size: 11px; font-weight: 700; }
+
+  /* Status messages */
+  .status { font-size: 13px; padding: 12px 16px; border-radius: 8px; margin-top: 12px; display: none; }
+  .status.ok { background: #0d2a1a; border: 1px solid #27ae60; color: #27ae60; display: block; }
+  .status.err { background: #2a0d0d; border: 1px solid #e74c3c; color: #e74c3c; display: block; }
+  .status.info { background: #0d1a2a; border: 1px solid #4f6ef7; color: #4f6ef7; display: block; }
+
+  /* Danger zone */
+  .danger { background: #1a1d27; border: 1px solid #e74c3c33; border-radius: 10px; padding: 16px 20px; margin-top: 20px; }
+  .danger h3 { font-size: 12px; color: #e74c3c; margin-bottom: 8px; }
+  .danger p { font-size: 11px; color: #666; margin-bottom: 12px; }
+  .btn-danger { background: #e74c3c22; border: 1px solid #e74c3c44; color: #e74c3c; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-danger:hover { background: #e74c3c33; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Data Sync</h1>
+    <div class="sub">Sync your tools across all laptops via OneDrive</div>
+  </div>
+  <div class="header-right">
+    <a class="back" href="home.html">Home</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Sync status -->
+  <div class="sync-banner empty" id="syncBanner">
+    <div class="sync-dot"></div>
+    <div class="sync-info">
+      <div class="sync-title" id="syncTitle">Checking...</div>
+      <div class="sync-detail" id="syncDetail"></div>
+    </div>
+    <span class="device-name" id="deviceName" onclick="renameDevice()" title="Click to rename this device"></span>
+  </div>
+
+  <!-- How it works -->
+  <div class="how-box">
+    <h3>How Cross-Laptop Sync Works</h3>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Export on this laptop<br>(saves to OneDrive)</div>
+      </div>
+      <div class="how-step">
+        <div class="step-num">2</div>
+        <div class="step-text">OneDrive syncs the file<br>to your other laptops</div>
+      </div>
+      <div class="how-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Import on the other laptop<br>(one click)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="actions">
+    <div class="action-card export" onclick="exportAll()">
+      <div class="action-icon">&#128229;</div>
+      <div class="action-title">Export All Data</div>
+      <div class="action-desc">Save to data/ folder in OneDrive. All other laptops will get it automatically.</div>
+    </div>
+    <div class="action-card import" onclick="document.getElementById('fileInput').click()">
+      <div class="action-icon">&#128228;</div>
+      <div class="action-title">Import Data</div>
+      <div class="action-desc">Load data from another device's export file. Overwrites current data.</div>
+      <input type="file" id="fileInput" accept=".json" onchange="handleFileImport(event)" />
+    </div>
+  </div>
+  <div class="status" id="actionStatus"></div>
+
+  <!-- Data inventory -->
+  <div class="section-label">Data Inventory — This Browser</div>
+  <div class="data-table" id="dataTable">
+    <div class="data-header">
+      <span>Data Store</span>
+      <span style="text-align:right">Items</span>
+      <span style="text-align:right">Size</span>
+    </div>
+    <div id="dataRows">Loading...</div>
+    <div class="data-total" id="dataTotal">
+      <span>Total</span>
+      <span style="text-align:right" id="totalCount">—</span>
+      <span style="text-align:right" id="totalSize">—</span>
+    </div>
+  </div>
+
+  <!-- Danger zone -->
+  <div class="danger">
+    <h3>Danger Zone</h3>
+    <p>Wipe all tool data from this browser. Make sure you export first.</p>
+    <button class="btn-danger" onclick="clearAll()">Clear All Local Data</button>
+    <div class="status" id="clearStatus"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// ALL LOCALSTORAGE KEYS USED ACROSS THE TOOL SUITE
+// ══════════════════════════════════════════════════════════════════════════════
+
+const ALL_KEYS = [
+  { key: 'edmundItems',         label: 'Reminders & Notes',         tool: 'reminders.html' },
+  { key: 'accountData',         label: 'Account CRM Data',          tool: 'accounts.html' },
+  { key: 'felixDeals',          label: 'Pipeline Deals',            tool: 'pipeline.html' },
+  { key: 'felixTargets',        label: 'Monthly Targets',           tool: 'pipeline.html' },
+  { key: 'felixExpenses',       label: 'Expenses',                  tool: 'pipeline.html' },
+  { key: 'liConnected',         label: 'LinkedIn Contacts',         tool: 'linkedin_contacts.html' },
+  { key: 'caraJobs',            label: 'Job Applications',          tool: 'job_tracker.html' },
+  { key: 'sfRuns',              label: 'Salesforce Run Statuses',   tool: 'salesforce_command.html' },
+  { key: 'sfObjectives',        label: 'SF Objectives & Targets',   tool: 'salesforce_command.html' },
+  { key: 'retailerData',        label: 'Retailer Records',          tool: 'retailer_tracker.html' },
+  { key: 'redemptionData',      label: 'Milwaukee Promotions',      tool: 'redemption_tracker.html' },
+  { key: 'accountEnrichment',   label: 'Account Intel / Research',  tool: 'account_intel.html' },
+  { key: 'routePlans',          label: 'Saved Route Plans',         tool: 'route_planner.html' },
+  { key: 'promptHistory',       label: 'Prompt History',            tool: 'prompt_writer.html' },
+  { key: 'promptFavorites',     label: 'Prompt Favourites',         tool: 'prompt_writer.html' },
+  { key: 'claudeGuideProgress', label: 'Claude Guide Progress',     tool: 'claude_guide.html' },
+  { key: 'territoryHubGeoCache',label: 'Geocoded Addresses',        tool: 'territory_hub.html' },
+  { key: 'territoryHubSfIds',   label: 'Salesforce Account IDs',    tool: 'territory_hub.html' },
+  { key: 'sfCalendarProgress',  label: 'SF Calendar Progress',      tool: 'salesforce_calendar.html' },
+  { key: 'sfRunStatuses',       label: 'SF Run Statuses (Calendar)',tool: 'salesforce_calendar.html' },
+  { key: 'jwLibrary',           label: 'JW Library Data',           tool: 'jw_library.html' },
+  { key: 'trainingState',       label: 'Training Program',          tool: 'training.html' },
+  { key: 'wodHistory',          label: 'WOD Timer History',         tool: 'wod_timer.html' },
+];
+
+const SYNC_META_KEY = 'edmundSyncMeta';
+const DEVICE_KEY = 'edmundDeviceName';
+
+// ── Device naming ──
+function getDeviceName() {
+  let name = localStorage.getItem(DEVICE_KEY);
+  if (!name) {
+    const ua = navigator.userAgent;
+    if (ua.includes('Windows')) name = 'Windows Laptop';
+    else if (ua.includes('Mac')) name = 'MacBook';
+    else if (ua.includes('iPhone')) name = 'iPhone';
+    else name = 'Device';
+    localStorage.setItem(DEVICE_KEY, name);
+  }
+  return name;
+}
+
+function renameDevice() {
+  const current = getDeviceName();
+  const newName = prompt('Name this device (e.g. "Main Laptop", "Editing Laptop", "Home PC"):', current);
+  if (newName && newName.trim()) {
+    localStorage.setItem(DEVICE_KEY, newName.trim());
+    document.getElementById('deviceName').textContent = newName.trim();
+  }
+}
+
+// ── Sync metadata ──
+function getSyncMeta() {
+  try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+function setSyncMeta(updates) {
+  const meta = { ...getSyncMeta(), ...updates };
+  localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+}
+
+// ── Render sync status banner ──
+function renderSyncBanner() {
+  const banner = document.getElementById('syncBanner');
+  const title = document.getElementById('syncTitle');
+  const detail = document.getElementById('syncDetail');
+  const device = document.getElementById('deviceName');
+  const meta = getSyncMeta();
+
+  device.textContent = getDeviceName();
+
+  if (meta.lastExport) {
+    const exportDate = new Date(meta.lastExport);
+    const hoursAgo = Math.floor((Date.now() - exportDate.getTime()) / 3600000);
+    const exportDevice = meta.exportDevice || 'Unknown';
+
+    if (hoursAgo < 24) {
+      banner.className = 'sync-banner synced';
+      title.textContent = 'Synced';
+      detail.textContent = `Last export: ${hoursAgo === 0 ? 'Just now' : hoursAgo + 'h ago'} from ${exportDevice}`;
+    } else {
+      banner.className = 'sync-banner stale';
+      title.textContent = 'Sync may be stale';
+      detail.textContent = `Last export: ${Math.floor(hoursAgo/24)}d ago from ${exportDevice}. Consider re-exporting.`;
+    }
+  } else if (meta.lastImport) {
+    banner.className = 'sync-banner synced';
+    title.textContent = 'Imported';
+    const importDate = new Date(meta.lastImport);
+    const hoursAgo = Math.floor((Date.now() - importDate.getTime()) / 3600000);
+    detail.textContent = `Imported ${hoursAgo === 0 ? 'just now' : hoursAgo + 'h ago'} from ${meta.importSource || 'file'}`;
+  } else {
+    banner.className = 'sync-banner empty';
+    title.textContent = 'Never synced';
+    detail.textContent = 'Export your data to start syncing across laptops.';
+  }
+}
+
+// ── Render data inventory ──
+function renderDataTable() {
+  const container = document.getElementById('dataRows');
+  let totalSize = 0;
+  let totalItems = 0;
+
+  const rows = ALL_KEYS.map(({ key, label, tool }) => {
+    const val = localStorage.getItem(key);
+    if (!val) {
+      return `<div class="data-row">
+        <div class="data-key">${label}<div class="sub">${key}</div></div>
+        <div class="data-count data-empty">—</div>
+        <div class="data-size data-empty">—</div>
+      </div>`;
+    }
+    const sizeKb = (new Blob([val]).size / 1024).toFixed(1);
+    totalSize += parseFloat(sizeKb);
+    let count = '';
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) { count = parsed.length; totalItems += parsed.length; }
+      else if (typeof parsed === 'object') { count = Object.keys(parsed).length; totalItems += Object.keys(parsed).length; }
+    } catch(e) {}
+
+    return `<div class="data-row">
+      <div class="data-key">${label}<div class="sub">${key}</div></div>
+      <div class="data-count">${count || '—'}</div>
+      <div class="data-size">${sizeKb} KB</div>
+    </div>`;
+  });
+
+  container.innerHTML = rows.join('');
+  document.getElementById('totalCount').textContent = totalItems + ' items';
+  document.getElementById('totalSize').textContent = totalSize.toFixed(1) + ' KB';
+}
+
+// ── Export ──
+function exportAll() {
+  const data = { _meta: { exportedAt: new Date().toISOString(), device: getDeviceName(), version: 2 } };
+  let count = 0;
+
+  ALL_KEYS.forEach(({ key }) => {
+    const val = localStorage.getItem(key);
+    if (val) {
+      try { data[key] = JSON.parse(val); } catch(e) { data[key] = val; }
+      count++;
+    }
+  });
+
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'edmund-sync.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+
+  setSyncMeta({ lastExport: new Date().toISOString(), exportDevice: getDeviceName() });
+
+  const status = document.getElementById('actionStatus');
+  status.className = 'status ok';
+  status.textContent = `Exported ${count} data stores. Save the file to your Team/data/ folder — OneDrive will sync it to your other laptops.`;
+
+  renderSyncBanner();
+}
+
+// ── Import ──
+function handleFileImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => doImport(ev.target.result, file.name);
+  reader.readAsText(file);
+}
+
+function doImport(text, source) {
+  const status = document.getElementById('actionStatus');
+  let data;
+  try { data = JSON.parse(text); } catch(e) {
+    status.className = 'status err';
+    status.textContent = 'Invalid JSON file. Check the file and try again.';
+    return;
+  }
+
+  const meta = data._meta || {};
+  let count = 0;
+  let skipped = 0;
+
+  ALL_KEYS.forEach(({ key }) => {
+    if (data[key] !== undefined) {
+      localStorage.setItem(key, JSON.stringify(data[key]));
+      count++;
+    }
+  });
+
+  setSyncMeta({
+    lastImport: new Date().toISOString(),
+    importSource: meta.device || source || 'file',
+    importExportedAt: meta.exportedAt || null,
+  });
+
+  status.className = 'status ok';
+  status.innerHTML = `Imported <strong>${count}</strong> data stores` +
+    (meta.device ? ` from <strong>${meta.device}</strong>` : '') +
+    (meta.exportedAt ? ` (exported ${new Date(meta.exportedAt).toLocaleDateString()})` : '') +
+    `. All tools on this laptop are now up to date.`;
+
+  renderDataTable();
+  renderSyncBanner();
+}
+
+// ── Clear ──
+function clearAll() {
+  if (!confirm('This will WIPE all tool data from this browser. Export first!\n\nAre you sure?')) return;
+  ALL_KEYS.forEach(({ key }) => localStorage.removeItem(key));
+  localStorage.removeItem(SYNC_META_KEY);
+
+  const status = document.getElementById('clearStatus');
+  status.className = 'status ok';
+  status.textContent = 'All data cleared from this browser.';
+
+  renderDataTable();
+  renderSyncBanner();
+}
+
+// ── Init ──
+renderSyncBanner();
+renderDataTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retailer Tracker — Max & Zara</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f1117;color:#e8e8e8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+a{color:#c8102e;text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+/* Header */
+.header{margin-bottom:24px}
+.header .back{font-size:14px;color:#666;margin-bottom:8px;display:inline-block}
+.header .back:hover{color:#e8e8e8}
+.badge{display:inline-block;background:#c8102e;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:1px;margin-bottom:8px}
+.header h1{font-size:28px;font-weight:700;margin-bottom:4px}
+.header .subtitle{color:#666;font-size:14px;margin-bottom:10px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:#1a1d27;border:1px solid #2a2d3a;padding:4px 12px;border-radius:20px;font-size:12px;color:#e8e8e8}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;padding:16px;text-align:center}
+.stat-card .val{font-size:28px;font-weight:700}
+.stat-card .lbl{font-size:12px;color:#666;margin-top:4px}
+.stat-card.red .val{color:#c8102e}
+.stat-card.orange .val{color:#f39c12}
+.stat-card.green .val{color:#27ae60}
+/* Filter Bar */
+.filter-bar{background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;padding:14px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filter-bar input[type=text]{background:#0f1117;border:1px solid #2a2d3a;color:#e8e8e8;padding:8px 14px;border-radius:8px;font-size:14px;flex:1;min-width:180px}
+.filter-bar input[type=text]:focus{outline:none;border-color:#c8102e}
+.filter-group{display:flex;gap:4px;flex-wrap:wrap}
+.fbtn{background:#0f1117;border:1px solid #2a2d3a;color:#666;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;transition:.2s}
+.fbtn:hover,.fbtn.active{background:#c8102e;color:#fff;border-color:#c8102e}
+/* Layout */
+.main{display:flex;gap:16px;height:calc(100vh - 340px);min-height:400px}
+.left-panel{width:40%;background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.left-header{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #2a2d3a}
+.left-header h3{font-size:15px}
+.add-btn{background:#c8102e;color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.add-btn:hover{background:#a00d24}
+.retailer-list{flex:1;overflow-y:auto;padding:4px}
+.retailer-item{padding:12px 14px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.15s;border:1px solid transparent;margin-bottom:2px}
+.retailer-item:hover{background:#252838}
+.retailer-item.selected{background:#252838;border-color:#c8102e}
+.ri-info h4{font-size:14px;margin-bottom:2px}
+.ri-info .ri-loc{font-size:12px;color:#666}
+.ri-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tier-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:#2a2d3a;color:#e8e8e8}
+.tier-badge.t1{background:#c8102e;color:#fff}
+.tier-badge.t2{background:#f39c12;color:#000}
+.tier-badge.t3{background:#2a2d3a;color:#999}
+.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.status-dot.healthy{background:#27ae60}
+.status-dot.due{background:#f39c12}
+.status-dot.overdue{background:#c8102e}
+.status-dot.never{background:#666}
+.ri-date{font-size:11px;color:#666;white-space:nowrap}
+/* Right Panel */
+.right-panel{width:60%;background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;overflow-y:auto;padding:24px}
+.right-panel h3{font-size:18px;margin-bottom:16px}
+.empty-state{display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-size:15px;text-align:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:12px;color:#666;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{background:#0f1117;border:1px solid #2a2d3a;color:#e8e8e8;padding:8px 12px;border-radius:8px;font-size:14px;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#c8102e}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-actions{display:flex;gap:10px;margin-top:16px}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary{background:#c8102e;color:#fff}
+.btn-primary:hover{background:#a00d24}
+.btn-danger{background:transparent;border:1px solid #e74c3c;color:#e74c3c}
+.btn-danger:hover{background:#e74c3c;color:#fff}
+.btn-secondary{background:#2a2d3a;color:#e8e8e8}
+.btn-secondary:hover{background:#3a3d4a}
+.btn-maps{background:#27ae60;color:#fff}
+.btn-maps:hover{background:#1e8c4c}
+/* Visit History */
+.visit-section{margin-top:24px;border-top:1px solid #2a2d3a;padding-top:16px}
+.visit-section h4{font-size:14px;margin-bottom:10px}
+.visit-add{display:flex;gap:8px;margin-bottom:12px}
+.visit-add input{flex:1;background:#0f1117;border:1px solid #2a2d3a;color:#e8e8e8;padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit}
+.visit-add input:focus{outline:none;border-color:#c8102e}
+.visit-add button{padding:8px 16px}
+.visit-log{max-height:200px;overflow-y:auto}
+.visit-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:6px;background:#0f1117;margin-bottom:4px;font-size:13px}
+.visit-entry .ve-date{color:#c8102e;font-weight:600;white-space:nowrap;margin-right:10px}
+.visit-entry .ve-note{flex:1;color:#e8e8e8}
+.visit-entry .ve-del{color:#666;cursor:pointer;margin-left:8px;font-size:16px}
+.visit-entry .ve-del:hover{color:#e74c3c}
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:#27ae60;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+/* Responsive */
+@media(max-width:800px){
+.main{flex-direction:column;height:auto}
+.left-panel,.right-panel{width:100%}
+.left-panel{max-height:300px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.form-grid{grid-template-columns:1fr}
+}
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0f1117}
+::-webkit-scrollbar-thumb{background:#2a2d3a;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <a href="home.html" class="back">&larr; Back to Home</a>
+    <div class="badge">MILWAUKEE TOOLS SQUAD</div>
+    <h1>Retailer Tracker &mdash; Max &amp; Zara</h1>
+    <p class="subtitle">Track every retailer in your territory</p>
+    <div class="pills"><span class="pill">Max</span><span class="pill">Zara</span><span class="pill">Marco</span></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="Search name or location...">
+    <div class="filter-group" id="clusterFilters">
+      <button class="fbtn active" data-cluster="all">All</button>
+      <button class="fbtn" data-cluster="SEQ">SEQ</button>
+      <button class="fbtn" data-cluster="Central QLD">Central QLD</button>
+      <button class="fbtn" data-cluster="North QLD">North QLD</button>
+      <button class="fbtn" data-cluster="West QLD">West QLD</button>
+    </div>
+    <div class="filter-group" id="tierFilters">
+      <button class="fbtn active" data-tier="all">All</button>
+      <button class="fbtn" data-tier="T1">Tier 1</button>
+      <button class="fbtn" data-tier="T2">Tier 2</button>
+      <button class="fbtn" data-tier="T3">Tier 3</button>
+    </div>
+    <div class="filter-group" id="statusFilters">
+      <button class="fbtn active" data-status="all">All</button>
+      <button class="fbtn" data-status="healthy">Healthy</button>
+      <button class="fbtn" data-status="due">Due</button>
+      <button class="fbtn" data-status="overdue">Overdue</button>
+      <button class="fbtn" data-status="never">Never Visited</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="left-panel">
+      <div class="left-header">
+        <h3>Retailers</h3>
+        <button class="add-btn" id="addBtn" title="Add new retailer">+</button>
+      </div>
+      <div class="retailer-list" id="retailerList"></div>
+    </div>
+    <div class="right-panel" id="rightPanel">
+      <div class="empty-state">Select a retailer or click + to add one</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'retailerData';
+const SEED = [
+  {id:d(),name:'Total Tools Brisbane',address:'123 Industrial Ave',city:'Brisbane',cluster:'SEQ',tier:'T1',contact:'James Wright',phone:'07 3200 1000',email:'james@totaltools.com.au',lastVisit:'2026-03-15',notes:'Flagship store, high volume',keyProducts:'M18 FUEL, PACKOUT',visits:[{date:'2026-03-15',note:'Quarterly review, strong sell-through'},{date:'2026-01-20',note:'New planogram installed'}]},
+  {id:d(),name:'Southside Trade Supplies',address:'45 Trade St',city:'Logan',cluster:'SEQ',tier:'T2',contact:'Karen Mills',phone:'07 3800 2200',email:'karen@southsidetrade.com.au',lastVisit:'2026-02-10',notes:'Growing account',keyProducts:'M12, Hand Tools',visits:[{date:'2026-02-10',note:'Restocked M12 range'}]},
+  {id:d(),name:'Gold Coast Tool Centre',address:'88 Pacific Hwy',city:'Nerang',cluster:'SEQ',tier:'T1',contact:'Dave Morton',phone:'07 5500 3300',email:'dave@gctoolcentre.com.au',lastVisit:'2026-03-22',notes:'Top performer GC region',keyProducts:'M18 FUEL, ONE-KEY, PACKOUT',visits:[{date:'2026-03-22',note:'Demo day booked for April'}]},
+  {id:d(),name:'Toowoomba Fasteners & Tools',address:'12 Ruthven St',city:'Toowoomba',cluster:'SEQ',tier:'T2',contact:'Steve Ling',phone:'07 4600 1100',email:'steve@tbafasteners.com.au',lastVisit:'2025-12-05',notes:'Seasonal spikes around harvest',keyProducts:'M18 FUEL, Lighting',visits:[{date:'2025-12-05',note:'Year-end review'}]},
+  {id:d(),name:'Rocky Trade Supplies',address:'200 Musgrave St',city:'Rockhampton',cluster:'Central QLD',tier:'T2',contact:'Paul Harris',phone:'07 4920 5500',email:'paul@rockytrade.com.au',lastVisit:'2026-01-18',notes:'Services mine contractors',keyProducts:'M18 FUEL, MX FUEL',visits:[{date:'2026-01-18',note:'MX FUEL demo completed'}]},
+  {id:d(),name:'Mackay Tool & Fastener',address:'55 Gordon St',city:'Mackay',cluster:'North QLD',tier:'T1',contact:'Brent O\'Shea',phone:'07 4951 2200',email:'brent@mackaytool.com.au',lastVisit:'2026-03-01',notes:'Key mining supply chain',keyProducts:'M18 FUEL, PACKOUT, MX FUEL',visits:[{date:'2026-03-01',note:'Pipeline review, 3 new fleet orders'}]},
+  {id:d(),name:'Emerald Hardware',address:'10 Clermont St',city:'Emerald',cluster:'Central QLD',tier:'T3',contact:'Linda Cho',phone:'07 4982 1000',email:'linda@emeraldhw.com.au',lastVisit:'',notes:'Small store, rural focus',keyProducts:'M12, Hand Tools',visits:[]},
+  {id:d(),name:'Gladstone Industrial',address:'78 Hanson Rd',city:'Gladstone',cluster:'Central QLD',tier:'T2',contact:'Tom Briggs',phone:'07 4972 3300',email:'tom@gladstoneindustrial.com.au',lastVisit:'2026-02-25',notes:'LNG contractor supply',keyProducts:'M18 FUEL, Lighting',visits:[{date:'2026-02-25',note:'Stock count completed'}]},
+  {id:d(),name:'Moranbah Mining Supplies',address:'3 Mills Ave',city:'Moranbah',cluster:'North QLD',tier:'T1',contact:'Shane Russell',phone:'07 4941 7700',email:'shane@moranbahmining.com.au',lastVisit:'2026-03-10',notes:'Top mining account',keyProducts:'MX FUEL, M18 FUEL, PACKOUT',visits:[{date:'2026-03-10',note:'Fleet refresh proposal submitted'}]},
+  {id:d(),name:'Bundaberg Trade Centre',address:'22 Bourbong St',city:'Bundaberg',cluster:'West QLD',tier:'T2',contact:'Amy Nolan',phone:'07 4152 8800',email:'amy@bundytools.com.au',lastVisit:'2026-01-05',notes:'Ag and construction mix',keyProducts:'M18 FUEL, Outdoor',visits:[{date:'2026-01-05',note:'New outdoor range placed'}]}
+];
+function d(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || null;
+if(!data){data=SEED;save();}
+let selectedId = null;
+let activeCluster = 'all', activeTier = 'all', activeStatus = 'all';
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function getStatus(r){
+  if(!r.lastVisit) return 'never';
+  const diff = (new Date('2026-03-29') - new Date(r.lastVisit))/(1000*60*60*24);
+  if(diff<=30) return 'healthy';
+  if(diff<=60) return 'due';
+  return 'overdue';
+}
+
+function statusLabel(s){return {healthy:'Healthy',due:'Due',overdue:'Overdue',never:'Never Visited'}[s];}
+
+function renderStats(){
+  const total=data.length;
+  const never=data.filter(r=>!r.lastVisit).length;
+  const overdue=data.filter(r=>getStatus(r)==='overdue').length;
+  const healthy=data.filter(r=>getStatus(r)==='healthy').length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-card"><div class="val">${total}</div><div class="lbl">Total Retailers</div></div>
+    <div class="stat-card red"><div class="val">${never}</div><div class="lbl">Never Visited</div></div>
+    <div class="stat-card orange"><div class="val">${overdue}</div><div class="lbl">Overdue (60+ days)</div></div>
+    <div class="stat-card green"><div class="val">${healthy}</div><div class="lbl">Healthy (&lt;30 days)</div></div>`;
+}
+
+function filtered(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return data.filter(r=>{
+    if(q && !r.name.toLowerCase().includes(q) && !r.city.toLowerCase().includes(q) && !r.address.toLowerCase().includes(q)) return false;
+    if(activeCluster!=='all' && r.cluster!==activeCluster) return false;
+    if(activeTier!=='all' && r.tier!==activeTier) return false;
+    if(activeStatus!=='all' && getStatus(r)!==activeStatus) return false;
+    return true;
+  });
+}
+
+function renderList(){
+  const list = document.getElementById('retailerList');
+  const items = filtered();
+  if(!items.length){list.innerHTML='<div style="padding:20px;color:#666;text-align:center">No retailers match filters</div>';return;}
+  list.innerHTML = items.map(r=>{
+    const s=getStatus(r);
+    return `<div class="retailer-item ${r.id===selectedId?'selected':''}" data-id="${r.id}">
+      <div class="ri-info"><h4>${esc(r.name)}</h4><div class="ri-loc">${esc(r.city)} &middot; ${esc(r.cluster)}</div></div>
+      <div class="ri-meta">
+        <span class="ri-date">${r.lastVisit||'Never'}</span>
+        <span class="tier-badge ${r.tier.toLowerCase()}">${r.tier}</span>
+        <span class="status-dot ${s}" title="${statusLabel(s)}"></span>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.retailer-item').forEach(el=>el.addEventListener('click',()=>{selectedId=el.dataset.id;renderList();renderDetail();}));
+}
+
+function esc(s){if(!s)return '';const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function renderDetail(){
+  const panel = document.getElementById('rightPanel');
+  if(!selectedId){panel.innerHTML='<div class="empty-state">Select a retailer or click + to add one</div>';return;}
+  const r = data.find(x=>x.id===selectedId);
+  if(!r){panel.innerHTML='<div class="empty-state">Retailer not found</div>';return;}
+  const addr = encodeURIComponent(`${r.address}, ${r.city}, QLD, Australia`);
+  panel.innerHTML=`
+    <h3>${esc(r.name)}</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input id="f_name" value="${esc(r.name)}"></div>
+      <div class="form-group"><label>Tier</label><select id="f_tier"><option ${r.tier==='T1'?'selected':''}>T1</option><option ${r.tier==='T2'?'selected':''}>T2</option><option ${r.tier==='T3'?'selected':''}>T3</option></select></div>
+      <div class="form-group"><label>Address</label><input id="f_address" value="${esc(r.address)}"></div>
+      <div class="form-group"><label>City</label><input id="f_city" value="${esc(r.city)}"></div>
+      <div class="form-group"><label>Cluster</label><select id="f_cluster"><option ${r.cluster==='SEQ'?'selected':''}>SEQ</option><option ${r.cluster==='Central QLD'?'selected':''}>Central QLD</option><option ${r.cluster==='North QLD'?'selected':''}>North QLD</option><option ${r.cluster==='West QLD'?'selected':''}>West QLD</option></select></div>
+      <div class="form-group"><label>Primary Contact</label><input id="f_contact" value="${esc(r.contact)}"></div>
+      <div class="form-group"><label>Phone</label><input id="f_phone" value="${esc(r.phone)}"></div>
+      <div class="form-group"><label>Email</label><input id="f_email" value="${esc(r.email)}"></div>
+      <div class="form-group"><label>Last Visit</label><input type="date" id="f_lastVisit" value="${r.lastVisit||''}"></div>
+      <div class="form-group"><label>Key Products</label><input id="f_keyProducts" value="${esc(r.keyProducts)}"></div>
+      <div class="form-group full"><label>Notes</label><textarea id="f_notes">${esc(r.notes)}</textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveRetailer()">Save</button>
+      <button class="btn btn-maps" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${addr}','_blank')">Google Maps</button>
+      <button class="btn btn-danger" onclick="deleteRetailer()">Delete</button>
+    </div>
+    <div class="visit-section">
+      <h4>Visit History</h4>
+      <div class="visit-add">
+        <input type="date" id="v_date" value="2026-03-29">
+        <input type="text" id="v_note" placeholder="Visit note...">
+        <button class="btn btn-secondary" onclick="addVisit()">Log Visit</button>
+      </div>
+      <div class="visit-log">${(r.visits||[]).slice().reverse().map((v,i)=>`<div class="visit-entry"><span class="ve-date">${v.date}</span><span class="ve-note">${esc(v.note)}</span><span class="ve-del" onclick="deleteVisit(${r.visits.length-1-i})">&times;</span></div>`).join('')}</div>
+    </div>`;
+}
+
+function saveRetailer(){
+  const r=data.find(x=>x.id===selectedId);if(!r)return;
+  r.name=document.getElementById('f_name').value;
+  r.address=document.getElementById('f_address').value;
+  r.city=document.getElementById('f_city').value;
+  r.cluster=document.getElementById('f_cluster').value;
+  r.tier=document.getElementById('f_tier').value;
+  r.contact=document.getElementById('f_contact').value;
+  r.phone=document.getElementById('f_phone').value;
+  r.email=document.getElementById('f_email').value;
+  r.lastVisit=document.getElementById('f_lastVisit').value;
+  r.notes=document.getElementById('f_notes').value;
+  r.keyProducts=document.getElementById('f_keyProducts').value;
+  save();renderStats();renderList();renderDetail();toast('Retailer saved');
+}
+
+function deleteRetailer(){
+  if(!confirm('Delete this retailer?'))return;
+  data=data.filter(x=>x.id!==selectedId);selectedId=null;save();renderStats();renderList();
+  document.getElementById('rightPanel').innerHTML='<div class="empty-state">Select a retailer or click + to add one</div>';
+  toast('Retailer deleted');
+}
+
+function addVisit(){
+  const r=data.find(x=>x.id===selectedId);if(!r)return;
+  const date=document.getElementById('v_date').value;
+  const note=document.getElementById('v_note').value;
+  if(!date)return;
+  if(!r.visits)r.visits=[];
+  r.visits.push({date,note});
+  if(!r.lastVisit||date>r.lastVisit)r.lastVisit=date;
+  save();renderStats();renderList();renderDetail();toast('Visit logged');
+}
+
+function deleteVisit(idx){
+  const r=data.find(x=>x.id===selectedId);if(!r)return;
+  r.visits.splice(idx,1);
+  // Recalculate last visit
+  if(r.visits.length){r.lastVisit=r.visits.reduce((a,b)=>a.date>b.date?a:b).date;}else{r.lastVisit='';}
+  save();renderStats();renderList();renderDetail();toast('Visit removed');
+}
+
+function showAddForm(){
+  selectedId='__new__';
+  renderList();
+  const panel=document.getElementById('rightPanel');
+  panel.innerHTML=`
+    <h3>Add New Retailer</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input id="f_name"></div>
+      <div class="form-group"><label>Tier</label><select id="f_tier"><option>T1</option><option selected>T2</option><option>T3</option></select></div>
+      <div class="form-group"><label>Address</label><input id="f_address"></div>
+      <div class="form-group"><label>City</label><input id="f_city"></div>
+      <div class="form-group"><label>Cluster</label><select id="f_cluster"><option>SEQ</option><option>Central QLD</option><option>North QLD</option><option>West QLD</option></select></div>
+      <div class="form-group"><label>Primary Contact</label><input id="f_contact"></div>
+      <div class="form-group"><label>Phone</label><input id="f_phone"></div>
+      <div class="form-group"><label>Email</label><input id="f_email"></div>
+      <div class="form-group"><label>Last Visit</label><input type="date" id="f_lastVisit"></div>
+      <div class="form-group"><label>Key Products</label><input id="f_keyProducts"></div>
+      <div class="form-group full"><label>Notes</label><textarea id="f_notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="createRetailer()">Create Retailer</button>
+      <button class="btn btn-secondary" onclick="cancelAdd()">Cancel</button>
+    </div>`;
+}
+
+function createRetailer(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){toast('Name is required');return;}
+  const r={
+    id:d(),name,
+    address:document.getElementById('f_address').value,
+    city:document.getElementById('f_city').value,
+    cluster:document.getElementById('f_cluster').value,
+    tier:document.getElementById('f_tier').value,
+    contact:document.getElementById('f_contact').value,
+    phone:document.getElementById('f_phone').value,
+    email:document.getElementById('f_email').value,
+    lastVisit:document.getElementById('f_lastVisit').value,
+    notes:document.getElementById('f_notes').value,
+    keyProducts:document.getElementById('f_keyProducts').value,
+    visits:[]
+  };
+  data.push(r);selectedId=r.id;save();renderStats();renderList();renderDetail();toast('Retailer created');
+}
+
+function cancelAdd(){selectedId=null;renderList();document.getElementById('rightPanel').innerHTML='<div class="empty-state">Select a retailer or click + to add one</div>';}
+
+// Filter wiring
+document.getElementById('searchInput').addEventListener('input',()=>{renderList();});
+document.getElementById('addBtn').addEventListener('click',showAddForm);
+
+function wireFilters(containerId, setter){
+  document.getElementById(containerId).querySelectorAll('.fbtn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.parentElement.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      setter(btn);
+      renderList();
+    });
+  });
+}
+wireFilters('clusterFilters',btn=>{activeCluster=btn.dataset.cluster;});
+wireFilters('tierFilters',btn=>{activeTier=btn.dataset.tier;});
+wireFilters('statusFilters',btn=>{activeStatus=btn.dataset.status;});
+
+renderStats();renderList();
+</script>
+</body>
+</html>

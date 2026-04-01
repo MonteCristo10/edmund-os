@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Importing Tasks...</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #0f1117; color: #e8e8e8; display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; gap: 16px; }
+  .msg { font-size: 18px; color: #4f6ef7; }
+  .sub { font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+<div class="msg">⏳ Importing tasks from Task_List_Brock_March2026...</div>
+<div class="sub" id="status">Loading...</div>
+<script>
+const now = Date.now();
+const newItems = [
+  {
+    id: now + 1,
+    type: 'reminder',
+    text: 'Follow up CH Tools (Mark Bogle) + Dean Eyles (Oaky Creek / Glencore) re MX FUEL quote — get product list, arrange showcase demo on site',
+    category: 'milwaukee',
+    date: '2026-03-24',
+    note: 'Mark Bogle: 07 4982 1322 / mark@chtools.com.au | Dean Eyles: dean.eyles@glencore.com.au | 0428 578 740',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 2,
+    type: 'reminder',
+    text: 'Call Angel Orpella (EPSA Pacific) re $2k quote — not yet actioned. Contact provided by Lucas Sutton (Sydney Tools Toowoomba)',
+    category: 'milwaukee',
+    date: '2026-03-27',
+    note: 'Angel Orpella Giroana | +61 448 571 246 | Angel.orpella@epsagroup.com',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 3,
+    type: 'reminder',
+    text: 'Follow up Jayden Crawley (Atom, Mackay) re Oaky Creek quote from Ben Liddell (Glencore OCN Supply Supt). Log Jayden as new contact.',
+    category: 'milwaukee',
+    date: '2026-03-27',
+    note: 'Jayden Crawley: 0467 747 292 | Ben Liddell: benjamin.liddell@glencore.com.au | Forwarded by Dylan Davis',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 4,
+    type: 'reminder',
+    text: 'Arrange loan of M18 FUEL Pipe Threader (M18FPT2-0C) to Drue Pellow at ICE Engineering — promised in 10 Mar email',
+    category: 'milwaukee',
+    date: '2026-03-24',
+    note: 'Drue Pellow | dpellow@iceengineering.net.au | Promised — not yet arranged',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 5,
+    type: 'reminder',
+    text: 'Organise demo loan: M18 FUEL Pipe Threader + Super Hawg for Ben Moloney at 4T Consultants (Emerald) — waiting since Jan',
+    category: 'milwaukee',
+    date: '2026-03-27',
+    note: 'Ben Moloney | 0417 257 918 | b.moloney@4t.com.au',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 6,
+    type: 'reminder',
+    text: 'Send premiums list to Stuart Dukes — promised 10 Mar. Check if still needed (he replied "no worries"). Visiting in next couple of weeks.',
+    category: 'milwaukee',
+    date: '2026-03-31',
+    note: 'Stuart Dukes | stuartdukes192@hotmail.com',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 7,
+    type: 'reminder',
+    text: 'Follow up Jason Dowsey (Glencore) re multi-tool blade order for silicone cutting on man transporters — Brock replied 22 Feb',
+    category: 'milwaukee',
+    date: '2026-03-27',
+    note: 'Jason Dowsey | Glencore Coal Assets | 0408 004 716 | Jason.Dowsey@glencore.com.au',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 8,
+    type: 'note',
+    text: 'Salesforce demo logging update rolling out in 1-2 weeks (from Shane Keelan 19 Mar) — cleaner product selection, calendar workflow, contact search, removal of new Opp from demo form',
+    category: 'milwaukee',
+    date: '',
+    note: 'Shane Keelan | JSS | +61 421 951 553 | Shane.Keelan@milwaukeetools.com.au',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 9,
+    type: 'note',
+    text: 'RS23 Recognised Standard — M18 & M12 Grease Guns. Use approved Statement as first response. Escalate any engineered solutions found in field to Rey VandenBerg.',
+    category: 'milwaukee',
+    date: '',
+    note: 'Rey VandenBerg | rey.vandenberg@milwaukeetools.com.au | Milwaukee working on 4:1 compliance solution with US team',
+    done: false,
+    created: new Date().toISOString()
+  },
+  {
+    id: now + 10,
+    type: 'note',
+    text: 'NEW CONTACTS — Log in Salesforce: Angel Orpella (EPSA Pacific, +61 448 571 246), Jayden Crawley (Atom Mackay, 0467 747 292), Drue Pellow (ICE Engineering), Ben Liddell (Glencore Oaky Creek, 07 4984 7153), Dean Eyles (Glencore Oaky Creek, 0428 578 740)',
+    category: 'milwaukee',
+    date: '',
+    note: 'All from Task_List_Brock_March2026 — import date 24 Mar 2026',
+    done: false,
+    created: new Date().toISOString()
+  }
+];
+
+// Load existing, add new ones at the front
+const existing = JSON.parse(localStorage.getItem('edmundItems') || '[]');
+const merged = [...newItems, ...existing];
+localStorage.setItem('edmundItems', JSON.stringify(merged));
+
+document.getElementById('status').textContent = `Imported ${newItems.length} items. Redirecting to your briefing...`;
+
+setTimeout(() => {
+  window.location.href = 'daily_briefing.html';
+}, 1500);
+</script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Route Planner — Atlas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f1117; color: #e8e8e8; display: flex; flex-direction: column; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+header {
+  background: #1a1d27; border-bottom: 1px solid #2a2d3a;
+  padding: 14px 24px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.header-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.badge-squad {
+  background: #10b981; color: #fff; font-size: 9px; font-weight: 700;
+  padding: 3px 10px; border-radius: 10px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap;
+}
+.team-pill {
+  background: rgba(16,185,129,0.12); color: #10b981; font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 10px; letter-spacing: 0.5px; white-space: nowrap;
+}
+.header-left h1 { font-size: 17px; font-weight: 700; color: #fff; white-space: nowrap; }
+.header-left .sub { font-size: 12px; color: #666; white-space: nowrap; }
+.header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.back-link {
+  font-size: 12px; color: #10b981; text-decoration: none; font-weight: 600;
+  padding: 6px 14px; border: 1px solid #10b981; border-radius: 8px; transition: all 0.15s;
+}
+.back-link:hover { background: #10b981; color: #fff; }
+
+/* ── Layout ── */
+.main-layout { display: flex; flex: 1; overflow: hidden; }
+.left-panel {
+  width: 40%; min-width: 340px; background: #1a1d27; border-right: 1px solid #2a2d3a;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.right-panel { flex: 1; display: flex; flex-direction: column; position: relative; }
+#map { flex: 1; background: #0f1117; z-index: 1; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid #2a2d3a; background: #0f1117;
+  color: #aaa; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-family: inherit;
+}
+.btn:hover { background: #2a2d3a; color: #e8e8e8; }
+.btn-green { background: #10b981; border-color: #10b981; color: #fff; }
+.btn-green:hover { background: #0d9668; border-color: #0d9668; }
+.btn-danger { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.btn-danger:hover { background: #c0392b; border-color: #c0392b; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+/* ── Sections ── */
+.panel-section {
+  padding: 14px 16px; border-bottom: 1px solid #2a2d3a; flex-shrink: 0;
+}
+.panel-section h3 {
+  font-size: 11px; font-weight: 700; color: #10b981; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+.input-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+input[type="text"], input[type="date"], select {
+  background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8;
+  padding: 8px 12px; font-size: 12px; font-family: inherit; flex: 1; min-width: 0;
+}
+input:focus, select:focus { outline: none; border-color: #10b981; }
+select { cursor: pointer; }
+
+/* ── Cluster Pills ── */
+.cluster-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.cluster-pill {
+  padding: 3px 10px; border-radius: 12px; border: 1px solid #2a2d3a; background: transparent;
+  color: #666; font-size: 10px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.cluster-pill.active { background: #10b981; border-color: #10b981; color: #fff; }
+
+/* ── Account List ── */
+.account-list-wrap { flex: 1; overflow-y: auto; min-height: 0; }
+.account-list { padding: 0 16px 10px; }
+.account-list::-webkit-scrollbar { width: 4px; }
+.account-list::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 4px; }
+.acct-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: pointer; transition: background 0.12s; margin-bottom: 2px;
+}
+.acct-item:hover { background: #0f1117; }
+.acct-item input[type="checkbox"] {
+  accent-color: #10b981; width: 15px; height: 15px; flex-shrink: 0; cursor: pointer;
+}
+.acct-item .acct-name { font-size: 12px; font-weight: 600; color: #e8e8e8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-item .acct-city { font-size: 10px; color: #666; white-space: nowrap; }
+.acct-cluster-badge {
+  font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 8px;
+  background: rgba(16,185,129,0.1); color: #10b981; white-space: nowrap;
+}
+.list-info { font-size: 10px; color: #444; padding: 6px 16px; }
+
+/* ── Run Order ── */
+.run-order-wrap { flex: 1; overflow-y: auto; min-height: 120px; }
+.run-order-list { padding: 0 16px 10px; }
+.run-stop {
+  background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 10px 12px;
+  margin-bottom: 6px; position: relative;
+}
+.run-stop-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.stop-num {
+  width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff;
+  font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stop-name { font-size: 12px; font-weight: 600; color: #fff; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stop-controls { display: flex; gap: 4px; flex-shrink: 0; }
+.stop-controls button {
+  width: 22px; height: 22px; border-radius: 5px; border: 1px solid #2a2d3a; background: #1a1d27;
+  color: #666; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s; padding: 0;
+}
+.stop-controls button:hover { background: #2a2d3a; color: #e8e8e8; }
+.stop-controls .remove-btn:hover { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+.stop-addr { font-size: 10px; color: #666; margin-bottom: 6px; padding-left: 32px; }
+.stop-fields { display: flex; gap: 6px; padding-left: 32px; }
+.stop-fields input {
+  padding: 5px 8px; font-size: 11px; border-radius: 6px; flex: 1;
+}
+.stop-fields input.time-input { max-width: 90px; flex: 0 0 90px; }
+.stop-count { font-size: 11px; color: #666; margin-top: 4px; }
+
+/* ── Action Buttons ── */
+.action-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── Saved Runs ── */
+.saved-runs-toggle {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+}
+.saved-runs-toggle .arrow { transition: transform 0.2s; font-size: 10px; color: #666; }
+.saved-runs-toggle .arrow.open { transform: rotate(90deg); }
+.saved-runs-list { margin-top: 8px; }
+.saved-run-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: pointer; transition: background 0.12s; margin-bottom: 2px; background: #0f1117;
+}
+.saved-run-item:hover { background: #2a2d3a; }
+.saved-run-item .sr-name { font-size: 12px; font-weight: 600; color: #e8e8e8; flex: 1; }
+.saved-run-item .sr-meta { font-size: 10px; color: #666; }
+.saved-run-item .sr-del {
+  width: 20px; height: 20px; border-radius: 5px; border: 1px solid #2a2d3a; background: transparent;
+  color: #666; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.saved-run-item .sr-del:hover { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+
+/* ── Map Controls ── */
+.map-controls {
+  position: absolute; top: 12px; right: 12px; z-index: 1000;
+  display: flex; gap: 6px;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #10b981; color: #fff; padding: 10px 24px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; z-index: 9999; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .main-layout { flex-direction: column; }
+  .left-panel { width: 100%; min-width: 0; max-height: 50vh; border-right: none; border-bottom: 1px solid #2a2d3a; }
+  .right-panel { min-height: 300px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-left">
+    <span class="badge-squad">ROUTE MAPPING SQUAD</span>
+    <h1>Route Planner</h1>
+    <span class="sub">Plan and execute your sales runs</span>
+    <span class="team-pill">Atlas</span>
+  </div>
+  <div class="header-right">
+    <a href="home.html" class="back-link">&larr; Home</a>
+  </div>
+</header>
+
+<!-- ═══ MAIN LAYOUT ═══ -->
+<div class="main-layout">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+
+    <!-- Run Selector -->
+    <div class="panel-section">
+      <h3>Run Setup</h3>
+      <div class="input-row">
+        <select id="runSelect" onchange="loadSelectedRun()">
+          <option value="">-- Select a saved run --</option>
+        </select>
+        <button class="btn btn-green btn-sm" onclick="newRun()">+ New Run</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="runName" placeholder="Run name (e.g. Roma Run)">
+        <input type="date" id="runDate">
+      </div>
+    </div>
+
+    <!-- Account Selector -->
+    <div class="panel-section" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+      <h3>Add Accounts</h3>
+      <input type="text" id="acctSearch" placeholder="Search accounts..." onkeyup="renderAccountList()" style="margin-bottom: 8px;">
+      <div class="cluster-pills" id="clusterPills"></div>
+      <div class="list-info" id="listInfo"></div>
+      <div class="account-list-wrap">
+        <div class="account-list" id="accountList"></div>
+      </div>
+    </div>
+
+    <!-- Run Order -->
+    <div class="panel-section" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; border-bottom: none;">
+      <h3>Run Order <span class="stop-count" id="stopCount"></span></h3>
+      <div class="run-order-wrap">
+        <div class="run-order-list" id="runOrderList"></div>
+      </div>
+      <div style="margin-top: 8px;">
+        <div class="action-bar">
+          <button class="btn btn-green btn-sm" onclick="openInGoogleMaps()">Open in Google Maps</button>
+          <button class="btn btn-sm" onclick="saveRun()">Save Run</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRun()">Delete Run</button>
+          <button class="btn btn-sm" onclick="copyRunSummary()">Copy Summary</button>
+        </div>
+      </div>
+
+      <!-- Saved Runs -->
+      <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #2a2d3a;">
+        <div class="saved-runs-toggle" onclick="toggleSavedRuns()">
+          <span class="arrow" id="savedArrow">&#9654;</span>
+          <h3 style="margin-bottom: 0;">Saved Runs</h3>
+        </div>
+        <div class="saved-runs-list" id="savedRunsList" style="display: none;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+    <div class="map-controls">
+      <button class="btn btn-sm" onclick="fitAllMarkers()">Fit All</button>
+      <button class="btn btn-sm" onclick="clearMap()">Clear Map</button>
+    </div>
+    <div id="map"></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA & STATE
+// ═══════════════════════════════════════════
+
+const CLUSTERS = [
+  { id: 'seq', label: 'SEQ / Brisbane', keywords: ['brisbane','fortitude valley','eagle farm','milton','darra','south brisbane','wacol','yatala','banyo','berrinba','coopers plains','virginia','lytton','pinkenba','seventeen mile rocks','bowen hills','hemmant','lawnton'] },
+  { id: 'gc', label: 'Gold Coast', keywords: ['gold coast','nerang','carrara'] },
+  { id: 'sc', label: 'Sunshine Coast', keywords: ['sunshine coast','coolum','nambour','kunda park','noosaville','caloundra','kawana waters'] },
+  { id: 'toow', label: 'Toowoomba', keywords: ['toowoomba','harlaxton','wilsonton','harristown','grandchester','ipswich','chinchilla','kogan','darling downs'] },
+  { id: 'roma', label: 'Roma / Surat', keywords: ['roma'] },
+  { id: 'bund', label: 'Bundaberg / Biloela', keywords: ['bundaberg','biloela','gympie','glanmire'] },
+  { id: 'glad', label: 'Gladstone', keywords: ['gladstone','callemondah','yarwun','south trees','toolooa','kianga'] },
+  { id: 'rocky', label: 'Rockhampton', keywords: ['rockhampton','yeppoon','kawana','parkhurst','nerimbera','north rockhampton','tungamull','mount morgan'] },
+  { id: 'emerald', label: 'Emerald / Capella', keywords: ['emerald','capella','clermont','belyando','winchester','cracow'] },
+  { id: 'mid', label: 'Middlemount / Moura', keywords: ['middlemount','moura','blackwater','lilyvale','albinia','tieri','coppabella','nanango'] },
+  { id: 'mackay', label: 'Mackay / Paget', keywords: ['mackay','paget','slade point','north mackay','bakers creek','mirani','eton'] },
+  { id: 'moran', label: 'Moranbah / Isaac', keywords: ['moranbah','dysart','goonyella','isaac'] }
+];
+
+const CLUSTER_CENTERS = {
+  seq: [-27.47, 153.02],
+  gc: [-28.0, 153.4],
+  sc: [-26.65, 153.07],
+  toow: [-27.56, 151.95],
+  roma: [-26.57, 148.79],
+  bund: [-24.87, 152.35],
+  glad: [-23.85, 151.27],
+  rocky: [-23.38, 150.51],
+  emerald: [-23.44, 148.16],
+  mid: [-22.81, 148.70],
+  mackay: [-21.14, 149.19],
+  moran: [-22.0, 148.05]
+};
+
+let accountData = {};
+let runStops = []; // array of { accountName, address, time, notes, lat, lng, cluster }
+let currentRunId = null;
+let activeCluster = null;
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+
+function loadAccountData() {
+  try { accountData = JSON.parse(localStorage.getItem('accountData') || '{}'); } catch(e) { accountData = {}; }
+}
+
+function getRoutePlans() {
+  try { return JSON.parse(localStorage.getItem('routePlans') || '[]'); } catch(e) { return []; }
+}
+
+function saveRoutePlans(plans) {
+  localStorage.setItem('routePlans', JSON.stringify(plans));
+}
+
+function detectCluster(address) {
+  if (!address) return null;
+  const lower = address.toLowerCase();
+  for (const c of CLUSTERS) {
+    for (const kw of c.keywords) {
+      if (lower.includes(kw)) return c.id;
+    }
+  }
+  return null;
+}
+
+function getClusterLabel(clusterId) {
+  const c = CLUSTERS.find(x => x.id === clusterId);
+  return c ? c.label : '';
+}
+
+function getCityFromAddress(address) {
+  if (!address) return '';
+  // Try to extract city — usually after last comma or second-to-last part
+  const parts = address.replace(/\r?\n/g, ', ').split(',').map(s => s.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    // Take second-to-last, strip QLD/Queensland/postcode
+    let city = parts[parts.length - 1].replace(/\b(QLD|Queensland|Australia)\b/gi, '').replace(/\d{4}/g, '').trim();
+    if (!city && parts.length >= 3) city = parts[parts.length - 2].replace(/\b(QLD|Queensland)\b/gi, '').replace(/\d{4}/g, '').trim();
+    return city || parts[parts.length - 1];
+  }
+  return address.substring(0, 30);
+}
+
+// ═══════════════════════════════════════════
+//  MAP SETUP
+// ═══════════════════════════════════════════
+
+const map = L.map('map', { zoomControl: true }).setView([-22.5, 149.0], 6);
+
+const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+});
+const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: '&copy; Esri', maxZoom: 19
+});
+
+streetLayer.addTo(map);
+L.control.layers({ 'Street': streetLayer, 'Satellite': satelliteLayer }, null, { position: 'bottomleft' }).addTo(map);
+
+let markers = [];
+let routeLine = null;
+
+function createNumberedIcon(num) {
+  return L.divIcon({
+    className: 'custom-marker',
+    html: '<div style="width:28px;height:28px;border-radius:50%;background:#10b981;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);">' + num + '</div>',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -16]
+  });
+}
+
+function updateMap() {
+  // Clear existing
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+  if (runStops.length === 0) return;
+
+  const latlngs = [];
+
+  runStops.forEach((stop, i) => {
+    const lat = stop.lat || null;
+    const lng = stop.lng || null;
+    if (lat && lng) {
+      const marker = L.marker([lat, lng], { icon: createNumberedIcon(i + 1) })
+        .bindPopup('<strong>' + escHtml(stop.accountName) + '</strong><br>' +
+                   '<span style="font-size:12px;color:#666;">' + escHtml(stop.address || '') + '</span>' +
+                   (stop.time ? '<br><span style="font-size:12px;color:#10b981;">' + escHtml(stop.time) + '</span>' : ''))
+        .addTo(map);
+      markers.push(marker);
+      latlngs.push([lat, lng]);
+    }
+  });
+
+  if (latlngs.length > 1) {
+    routeLine = L.polyline(latlngs, { color: '#10b981', weight: 3, dashArray: '8, 8', opacity: 0.7 }).addTo(map);
+  }
+
+  if (latlngs.length > 0) {
+    map.fitBounds(L.latLngBounds(latlngs).pad(0.15));
+  }
+}
+
+function fitAllMarkers() {
+  if (markers.length === 0) { showToast('No markers to fit'); return; }
+  const group = L.featureGroup(markers);
+  map.fitBounds(group.getBounds().pad(0.15));
+}
+
+function clearMap() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  map.setView([-22.5, 149.0], 6);
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ═══════════════════════════════════════════
+//  CLUSTER PILLS
+// ═══════════════════════════════════════════
+
+function renderClusterPills() {
+  const el = document.getElementById('clusterPills');
+  let html = '<span class="cluster-pill' + (activeCluster === null ? ' active' : '') + '" onclick="setCluster(null)">All</span>';
+  CLUSTERS.forEach(c => {
+    html += '<span class="cluster-pill' + (activeCluster === c.id ? ' active' : '') + '" onclick="setCluster(\'' + c.id + '\')">' + c.label + '</span>';
+  });
+  el.innerHTML = html;
+}
+
+function setCluster(id) {
+  activeCluster = id;
+  renderClusterPills();
+  renderAccountList();
+}
+
+// ═══════════════════════════════════════════
+//  ACCOUNT LIST
+// ═══════════════════════════════════════════
+
+function renderAccountList() {
+  const search = document.getElementById('acctSearch').value.toLowerCase();
+  const listEl = document.getElementById('accountList');
+  const names = Object.keys(accountData).sort((a, b) => a.localeCompare(b));
+
+  const selectedNames = new Set(runStops.map(s => s.accountName));
+
+  let filtered = names.filter(name => {
+    if (search && !name.toLowerCase().includes(search)) return false;
+    if (activeCluster) {
+      const cluster = detectCluster(accountData[name].address || '');
+      if (cluster !== activeCluster) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('listInfo').textContent = filtered.length + ' accounts' + (activeCluster ? ' in ' + getClusterLabel(activeCluster) : '');
+
+  let html = '';
+  filtered.forEach(name => {
+    const data = accountData[name];
+    const cluster = detectCluster(data.address || '');
+    const checked = selectedNames.has(name) ? ' checked' : '';
+    const city = getCityFromAddress(data.address || '');
+    html += '<label class="acct-item">' +
+      '<input type="checkbox"' + checked + ' onchange="toggleAccount(\'' + escAttr(name) + '\', this.checked)">' +
+      '<span class="acct-name" title="' + escAttr(name) + '">' + escHtml(name) + '</span>' +
+      (city ? '<span class="acct-city">' + escHtml(city) + '</span>' : '') +
+      (cluster ? '<span class="acct-cluster-badge">' + getClusterLabel(cluster) + '</span>' : '') +
+      '</label>';
+  });
+
+  listEl.innerHTML = html || '<div style="padding:20px;text-align:center;color:#444;font-size:12px;">No accounts found</div>';
+}
+
+function escAttr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function toggleAccount(name, checked) {
+  if (checked) {
+    if (runStops.find(s => s.accountName === name)) return;
+    const data = accountData[name] || {};
+    const cluster = detectCluster(data.address || '');
+    const center = cluster ? CLUSTER_CENTERS[cluster] : null;
+    runStops.push({
+      accountName: name,
+      address: (data.address || '').replace(/\r?\n/g, ', '),
+      time: '',
+      notes: '',
+      lat: data.lat || (center ? center[0] : null),
+      lng: data.lng || (center ? center[1] : null),
+      cluster: cluster
+    });
+  } else {
+    runStops = runStops.filter(s => s.accountName !== name);
+  }
+  renderRunOrder();
+  updateMap();
+}
+
+// ═══════════════════════════════════════════
+//  RUN ORDER
+// ═══════════════════════════════════════════
+
+function renderRunOrder() {
+  const el = document.getElementById('runOrderList');
+  document.getElementById('stopCount').textContent = runStops.length > 0 ? '(' + runStops.length + ' stops)' : '';
+
+  if (runStops.length === 0) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:#444;font-size:12px;">Select accounts above to build your run</div>';
+    return;
+  }
+
+  let html = '';
+  runStops.forEach((stop, i) => {
+    html += '<div class="run-stop" data-index="' + i + '">' +
+      '<div class="run-stop-header">' +
+        '<span class="stop-num">' + (i + 1) + '</span>' +
+        '<span class="stop-name" title="' + escHtml(stop.accountName) + '">' + escHtml(stop.accountName) + '</span>' +
+        '<div class="stop-controls">' +
+          '<button onclick="moveStop(' + i + ', -1)" title="Move up">&uarr;</button>' +
+          '<button onclick="moveStop(' + i + ', 1)" title="Move down">&darr;</button>' +
+          '<button class="remove-btn" onclick="removeStop(' + i + ')" title="Remove">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stop-addr">' + escHtml(stop.address || 'No address') + '</div>' +
+      '<div class="stop-fields">' +
+        '<input type="text" class="time-input" placeholder="9:00 AM" value="' + escHtml(stop.time || '') + '" onchange="updateStopField(' + i + ', \'time\', this.value)">' +
+        '<input type="text" placeholder="Notes..." value="' + escHtml(stop.notes || '') + '" onchange="updateStopField(' + i + ', \'notes\', this.value)">' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function moveStop(index, direction) {
+  const newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= runStops.length) return;
+  const temp = runStops[index];
+  runStops[index] = runStops[newIndex];
+  runStops[newIndex] = temp;
+  renderRunOrder();
+  updateMap();
+}
+
+function removeStop(index) {
+  runStops.splice(index, 1);
+  renderRunOrder();
+  renderAccountList();
+  updateMap();
+}
+
+function updateStopField(index, field, value) {
+  if (runStops[index]) runStops[index][field] = value;
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+
+function openInGoogleMaps() {
+  if (runStops.length === 0) { showToast('No stops in run'); return; }
+  const addresses = runStops.slice(0, 10).map(s => encodeURIComponent(s.address || s.accountName));
+  const url = 'https://www.google.com/maps/dir/' + addresses.join('/');
+  window.open(url, '_blank');
+}
+
+function saveRun() {
+  const name = document.getElementById('runName').value.trim();
+  const date = document.getElementById('runDate').value;
+  if (!name) { showToast('Enter a run name'); return; }
+
+  let plans = getRoutePlans();
+  if (currentRunId) {
+    const idx = plans.findIndex(p => p.id === currentRunId);
+    if (idx >= 0) {
+      plans[idx] = { id: currentRunId, name, date, stops: runStops };
+    } else {
+      plans.push({ id: currentRunId, name, date, stops: runStops });
+    }
+  } else {
+    currentRunId = 'run_' + Date.now();
+    plans.push({ id: currentRunId, name, date, stops: runStops });
+  }
+  saveRoutePlans(plans);
+  populateRunSelect();
+  renderSavedRuns();
+  showToast('Run saved: ' + name);
+}
+
+function deleteRun() {
+  if (!currentRunId) { showToast('No run selected'); return; }
+  if (!confirm('Delete this run?')) return;
+  let plans = getRoutePlans();
+  plans = plans.filter(p => p.id !== currentRunId);
+  saveRoutePlans(plans);
+  newRun();
+  showToast('Run deleted');
+}
+
+function newRun() {
+  currentRunId = null;
+  runStops = [];
+  document.getElementById('runName').value = '';
+  document.getElementById('runDate').value = '';
+  document.getElementById('runSelect').value = '';
+  renderRunOrder();
+  renderAccountList();
+  updateMap();
+}
+
+function copyRunSummary() {
+  const name = document.getElementById('runName').value.trim() || 'Untitled Run';
+  const date = document.getElementById('runDate').value || 'No date';
+
+  let text = 'RUN: ' + name + '\nDATE: ' + date + '\nSTOPS: ' + runStops.length + '\n\n';
+
+  runStops.forEach((stop, i) => {
+    text += (i + 1) + '. ' + (stop.time || 'TBD') + ' \u2014 ' + stop.accountName + '\n';
+    text += '   ' + (stop.address || 'No address') + '\n';
+    if (stop.notes) text += '   Notes: ' + stop.notes + '\n';
+    text += '\n';
+  });
+
+  if (runStops.length > 0) {
+    const addresses = runStops.slice(0, 10).map(s => encodeURIComponent(s.address || s.accountName));
+    text += 'Google Maps: https://www.google.com/maps/dir/' + addresses.join('/') + '\n';
+  }
+
+  navigator.clipboard.writeText(text).then(() => showToast('Run summary copied')).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Run summary copied');
+  });
+}
+
+// ═══════════════════════════════════════════
+//  SAVED RUNS
+// ═══════════════════════════════════════════
+
+function populateRunSelect() {
+  const sel = document.getElementById('runSelect');
+  const plans = getRoutePlans();
+  let html = '<option value="">-- Select a saved run --</option>';
+  plans.forEach(p => {
+    const selected = p.id === currentRunId ? ' selected' : '';
+    html += '<option value="' + p.id + '"' + selected + '>' + escHtml(p.name) + (p.date ? ' (' + p.date + ')' : '') + '</option>';
+  });
+  sel.innerHTML = html;
+}
+
+function loadSelectedRun() {
+  const sel = document.getElementById('runSelect');
+  const id = sel.value;
+  if (!id) { newRun(); return; }
+  const plans = getRoutePlans();
+  const plan = plans.find(p => p.id === id);
+  if (!plan) return;
+  currentRunId = plan.id;
+  document.getElementById('runName').value = plan.name || '';
+  document.getElementById('runDate').value = plan.date || '';
+  runStops = JSON.parse(JSON.stringify(plan.stops || []));
+  renderRunOrder();
+  renderAccountList();
+  updateMap();
+}
+
+function toggleSavedRuns() {
+  const list = document.getElementById('savedRunsList');
+  const arrow = document.getElementById('savedArrow');
+  if (list.style.display === 'none') {
+    list.style.display = 'block';
+    arrow.classList.add('open');
+    renderSavedRuns();
+  } else {
+    list.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+function renderSavedRuns() {
+  const el = document.getElementById('savedRunsList');
+  const plans = getRoutePlans();
+  if (plans.length === 0) {
+    el.innerHTML = '<div style="padding:10px;text-align:center;color:#444;font-size:11px;">No saved runs</div>';
+    return;
+  }
+  let html = '';
+  plans.forEach(p => {
+    html += '<div class="saved-run-item" onclick="loadRunById(\'' + p.id + '\')">' +
+      '<span class="sr-name">' + escHtml(p.name) + '</span>' +
+      '<span class="sr-meta">' + (p.date || 'No date') + ' &middot; ' + (p.stops ? p.stops.length : 0) + ' stops</span>' +
+      '<button class="sr-del" onclick="event.stopPropagation(); deleteSavedRun(\'' + p.id + '\')" title="Delete">&times;</button>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function loadRunById(id) {
+  document.getElementById('runSelect').value = id;
+  loadSelectedRun();
+}
+
+function deleteSavedRun(id) {
+  if (!confirm('Delete this run?')) return;
+  let plans = getRoutePlans();
+  plans = plans.filter(p => p.id !== id);
+  saveRoutePlans(plans);
+  if (currentRunId === id) newRun();
+  populateRunSelect();
+  renderSavedRuns();
+  showToast('Run deleted');
+}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════
+
+loadAccountData();
+renderClusterPills();
+renderAccountList();
+renderRunOrder();
+populateRunSelect();
+
+// Set default date to today
+document.getElementById('runDate').value = new Date().toISOString().split('T')[0];
+
+// Fix Leaflet tile rendering on initial load
+setTimeout(() => map.invalidateSize(), 200);
+</script>
+</body>
+</html>

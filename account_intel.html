@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Intel — Rex, Daz & Marco</title>
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f1117;
+  color: #e8e8e8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+header {
+  background: #1a1d27;
+  border-bottom: 1px solid #2a2d3a;
+  padding: 18px 24px 14px;
+}
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.header-left { display: flex; flex-direction: column; gap: 6px; }
+.squad-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f59e0b18;
+  border: 1px solid #f59e0b44;
+  color: #f59e0b;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  width: fit-content;
+}
+header h1 { font-size: 22px; font-weight: 700; color: #fff; }
+.header-sub { font-size: 13px; color: #666; }
+.back-link {
+  color: #f59e0b;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+.back-link:hover { color: #fbbf24; }
+.team-pills { display: flex; gap: 6px; margin-top: 8px; }
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #0f1117;
+  border: 1px solid #2a2d3a;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #aaa;
+}
+.team-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-rex { background: #8b5cf6; }
+.dot-daz { background: #06b6d4; }
+.dot-marco { background: #f59e0b; }
+
+/* ═══════════════════════════════════════════
+   STATS BAR
+═══════════════════════════════════════════ */
+.stats-bar {
+  background: #1a1d27;
+  border-bottom: 1px solid #2a2d3a;
+  padding: 10px 24px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #0f1117;
+  border: 1px solid #2a2d3a;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px;
+}
+.stat-pill .stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.stat-pill .stat-label { color: #888; }
+.stat-pill .stat-value { font-weight: 700; }
+.sv-amber { color: #f59e0b; }
+.sd-amber { background: #f59e0b; }
+.sv-green { color: #27ae60; }
+.sd-green { background: #27ae60; }
+.sv-purple { color: #8b5cf6; }
+.sd-purple { background: #8b5cf6; }
+.sv-blue { color: #3b82f6; }
+.sd-blue { background: #3b82f6; }
+
+/* ═══════════════════════════════════════════
+   THREE-PANEL LAYOUT
+═══════════════════════════════════════════ */
+.main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* LEFT PANEL */
+.left-panel {
+  width: 250px;
+  min-width: 200px;
+  flex-shrink: 0;
+  background: #0f1117;
+  border-right: 1px solid #2a2d3a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.left-panel .panel-header {
+  padding: 12px;
+  border-bottom: 1px solid #2a2d3a;
+}
+.left-panel .search-input {
+  width: 100%;
+  background: #1a1d27;
+  border: 1px solid #2a2d3a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #e8e8e8;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.left-panel .search-input:focus { border-color: #f59e0b; }
+.left-panel .search-input::placeholder { color: #444; }
+.filter-row {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #2a2d3a;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  background: transparent;
+  border: 1px solid #2a2d3a;
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: #888;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: #f59e0b; color: #ccc; }
+.filter-btn.active { background: #f59e0b; border-color: #f59e0b; color: #000; }
+.account-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+.account-list::-webkit-scrollbar { width: 5px; }
+.account-list::-webkit-scrollbar-track { background: transparent; }
+.account-list::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+.acct-item {
+  background: #1a1d27;
+  border: 1px solid #2a2d3a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.acct-item:hover { background: #1e2135; border-color: #3a3d4a; }
+.acct-item.selected { background: #1e2135; border-color: #f59e0b; box-shadow: inset 0 0 0 1px #f59e0b30; }
+.acct-item-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.3; }
+.acct-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.acct-industry-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.tag-mining { background: #f59e0b22; color: #f59e0b; border: 1px solid #f59e0b44; }
+.tag-industrial { background: #3b82f622; color: #3b82f6; border: 1px solid #3b82f644; }
+.tag-trade { background: #27ae6022; color: #27ae60; border: 1px solid #27ae6044; }
+.tag-construction { background: #e67e2222; color: #e67e22; border: 1px solid #e67e2244; }
+.tag-government { background: #8b5cf622; color: #8b5cf6; border: 1px solid #8b5cf644; }
+.tag-other { background: #6b728022; color: #6b7280; border: 1px solid #6b728044; }
+.enrich-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-enriched { background: #27ae60; }
+.dot-not-enriched { background: #555; }
+.empty-msg {
+  text-align: center;
+  padding: 40px 16px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.empty-msg a { color: #f59e0b; text-decoration: none; }
+.empty-msg a:hover { text-decoration: underline; }
+.list-count {
+  font-size: 10px;
+  color: #555;
+  padding: 4px 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* CENTER PANEL */
+.center-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  min-width: 0;
+}
+.center-panel::-webkit-scrollbar { width: 5px; }
+.center-panel::-webkit-scrollbar-track { background: transparent; }
+.center-panel::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+.no-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #444;
+  gap: 12px;
+}
+.no-selection .icon { font-size: 48px; opacity: 0.3; }
+.no-selection .msg { font-size: 14px; }
+
+/* COLLAPSIBLE CARD */
+.enrich-card {
+  background: #1a1d27;
+  border: 1px solid #2a2d3a;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.enrich-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.enrich-card-header:hover { background: #1e2135; }
+.enrich-card-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.enrich-card-header .chevron {
+  color: #555;
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.enrich-card.open .chevron { transform: rotate(180deg); }
+.enrich-card-body {
+  display: none;
+  padding: 0 18px 18px;
+}
+.enrich-card.open .enrich-card-body { display: block; }
+
+/* FORM ELEMENTS */
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+.form-group.full { flex-basis: 100%; }
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-input, .form-select, .form-textarea {
+  background: #0f1117;
+  border: 1px solid #2a2d3a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #e8e8e8;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #f59e0b; }
+.form-select { cursor: pointer; }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-select option { background: #1a1d27; color: #e8e8e8; }
+
+/* CHECKBOXES */
+.checkbox-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cb-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #ccc;
+  cursor: pointer;
+}
+.cb-item input[type="checkbox"] {
+  accent-color: #f59e0b;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* CONTACTS LIST */
+.contact-row {
+  background: #0f1117;
+  border: 1px solid #2a2d3a;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.contact-row .form-row { margin-bottom: 8px; }
+.contact-row .form-row:last-child { margin-bottom: 0; }
+.remove-contact-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #e74c3c22;
+  border: 1px solid #e74c3c44;
+  color: #e74c3c;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.remove-contact-btn:hover { background: #e74c3c44; }
+.li-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #8b5cf622;
+  border: 1px solid #8b5cf644;
+  color: #8b5cf6;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+.add-contact-btn {
+  background: #f59e0b18;
+  border: 1px solid #f59e0b44;
+  color: #f59e0b;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  width: 100%;
+  margin-top: 4px;
+}
+.add-contact-btn:hover { background: #f59e0b33; }
+
+/* RESEARCH CHECKLIST */
+.checklist-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #ccc;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.checklist-item:hover { background: #0f1117; }
+.checklist-item input[type="checkbox"] {
+  accent-color: #f59e0b;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.checklist-item.checked { color: #27ae60; }
+.checklist-item.checked span { text-decoration: line-through; opacity: 0.6; }
+
+/* OPEN LINK BTN */
+.open-btn {
+  background: #2a2d3a;
+  border: none;
+  color: #ccc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.open-btn:hover { background: #3a3d4a; color: #fff; }
+
+/* RIGHT PANEL */
+.right-panel {
+  width: 300px;
+  min-width: 220px;
+  flex-shrink: 0;
+  background: #0f1117;
+  border-left: 1px solid #2a2d3a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.right-panel .panel-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid #2a2d3a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.right-panel .panel-header h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.brief-actions {
+  display: flex;
+  gap: 6px;
+}
+.brief-btn {
+  background: #f59e0b22;
+  border: 1px solid #f59e0b44;
+  color: #f59e0b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.brief-btn:hover { background: #f59e0b44; }
+.brief-btn.copied { background: #27ae6033; border-color: #27ae6066; color: #27ae60; }
+.brief-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #aaa;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.brief-content::-webkit-scrollbar { width: 5px; }
+.brief-content::-webkit-scrollbar-track { background: transparent; }
+.brief-content::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+.brief-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #444;
+  font-size: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .right-panel { display: none; }
+}
+@media (max-width: 768px) {
+  .main { flex-direction: column; }
+  .left-panel { width: 100%; height: 200px; min-width: unset; border-right: none; border-bottom: 1px solid #2a2d3a; }
+  .center-panel { padding: 16px; }
+  .right-panel { display: none; }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #27ae60;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="header-left">
+      <div class="squad-badge">&#9670; Account Intelligence Squad</div>
+      <h1>Account Intel &mdash; Rex, Daz &amp; Marco</h1>
+      <div class="header-sub">Deep account research &amp; enrichment</div>
+      <div class="team-pills">
+        <span class="team-pill"><span class="dot dot-rex"></span>Rex</span>
+        <span class="team-pill"><span class="dot dot-daz"></span>Daz</span>
+        <span class="team-pill"><span class="dot dot-marco"></span>Marco</span>
+      </div>
+    </div>
+    <a href="home.html" class="back-link">&larr; Back to Home</a>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-pill">
+    <span class="stat-dot sd-amber"></span>
+    <span class="stat-label">Accounts Enriched:</span>
+    <span class="stat-value sv-amber" id="statEnriched">0 / 0</span>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-dot sd-purple"></span>
+    <span class="stat-label">Mining Accounts:</span>
+    <span class="stat-value sv-purple" id="statMining">0</span>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-dot sd-green"></span>
+    <span class="stat-label">Fully Researched:</span>
+    <span class="stat-value sv-green" id="statResearched">0</span>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-dot sd-blue"></span>
+    <span class="stat-label">Contacts Mapped:</span>
+    <span class="stat-value sv-blue" id="statContacts">0</span>
+  </div>
+</div>
+
+<!-- MAIN THREE-PANEL LAYOUT -->
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search accounts...">
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Mining">Mining</button>
+      <button class="filter-btn" data-filter="Industrial">Industrial</button>
+      <button class="filter-btn" data-filter="Trade">Trade</button>
+      <button class="filter-btn" data-filter="Other">Other</button>
+    </div>
+    <div class="list-count" id="listCount">0 accounts</div>
+    <div class="account-list" id="accountList"></div>
+  </div>
+
+  <!-- CENTER PANEL -->
+  <div class="center-panel" id="centerPanel">
+    <div class="no-selection" id="noSelection">
+      <div class="icon">&#128269;</div>
+      <div class="msg">Select an account to begin enrichment</div>
+    </div>
+    <div id="enrichForm" style="display:none;"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="panel-header">
+      <h3>Brief Preview</h3>
+      <div class="brief-actions">
+        <button class="brief-btn" id="copyBrief" title="Copy to clipboard">Copy</button>
+        <button class="brief-btn" id="exportBrief" title="Download as .txt">Export</button>
+      </div>
+    </div>
+    <div class="brief-content" id="briefContent">
+      <div class="brief-empty">Select an account to see brief</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let accounts = [];
+let enrichment = {};
+let liConnected = [];
+let selectedId = null;
+let activeFilter = 'all';
+let searchTerm = '';
+let saveTimer = null;
+
+const CHECKLIST_ITEMS = [
+  'ABN lookup completed',
+  'LinkedIn company page reviewed',
+  'Key contacts identified',
+  'Competitor presence mapped',
+  'Site visit completed',
+  'Maintenance schedule confirmed',
+  'Fleet size verified',
+  'Annual spend estimated'
+];
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+function init() {
+  loadData();
+  renderAccountList();
+  updateStats();
+  bindEvents();
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('accountData');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        accounts = parsed;
+      } else if (typeof parsed === 'object') {
+        accounts = Object.values(parsed);
+      }
+    }
+  } catch(e) { accounts = []; }
+
+  try {
+    const raw = localStorage.getItem('accountEnrichment');
+    if (raw) enrichment = JSON.parse(raw);
+  } catch(e) { enrichment = {}; }
+
+  try {
+    const raw = localStorage.getItem('liConnected');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      liConnected = Array.isArray(parsed) ? parsed : Object.values(parsed);
+    }
+  } catch(e) { liConnected = []; }
+}
+
+function getAccountId(acct) {
+  return acct.id || acct.name || acct.Name || '';
+}
+
+function getAccountName(acct) {
+  return acct.name || acct.Name || acct.accountName || 'Unknown';
+}
+
+function getAccountIndustry(acct) {
+  let ind = acct.industry || acct.Industry || acct.segment || acct.Segment || '';
+  if (!ind && enrichment[getAccountId(acct)]?.overview?.industry) {
+    ind = enrichment[getAccountId(acct)].overview.industry;
+  }
+  return ind;
+}
+
+function getAccountAddress(acct) {
+  return acct.address || acct.Address || acct.city || acct.City || '';
+}
+
+function getEnrichment(id) {
+  if (!enrichment[id]) {
+    enrichment[id] = {
+      overview: { abn:'', industry:'', companySize:'', website:'', description:'' },
+      mining: { mineType:'', commodities:[], fleetSize:'', maintenanceSchedule:'', keyEquipment:'' },
+      contacts: [],
+      intel: { recentNews:'', competitorsPresent:'', contractStatus:'', annualSpend:'' },
+      web: { websiteUrl:'', linkedinUrl:'', googleMapsUrl:'', notes:'' },
+      checklist: [false,false,false,false,false,false,false,false]
+    };
+  }
+  return enrichment[id];
+}
+
+function isEnriched(id) {
+  const e = enrichment[id];
+  if (!e) return false;
+  const o = e.overview || {};
+  return !!(o.abn || o.industry || o.companySize || o.website || o.description ||
+    (e.contacts && e.contacts.length > 0) ||
+    (e.intel && (e.intel.recentNews || e.intel.competitorsPresent || e.intel.annualSpend)) ||
+    (e.checklist && e.checklist.some(v => v)));
+}
+
+function isFullyResearched(id) {
+  const e = enrichment[id];
+  if (!e || !e.checklist) return false;
+  return e.checklist.every(v => v);
+}
+
+function matchesFilter(acct) {
+  if (activeFilter === 'all') return true;
+  const ind = getAccountIndustry(acct).toLowerCase();
+  if (activeFilter === 'Other') {
+    return !['mining','industrial','trade'].includes(ind);
+  }
+  return ind === activeFilter.toLowerCase();
+}
+
+function matchesSearch(acct) {
+  if (!searchTerm) return true;
+  const name = getAccountName(acct).toLowerCase();
+  const ind = getAccountIndustry(acct).toLowerCase();
+  const addr = getAccountAddress(acct).toLowerCase();
+  const q = searchTerm.toLowerCase();
+  return name.includes(q) || ind.includes(q) || addr.includes(q);
+}
+
+/* ═══════════════════════════════════════════
+   RENDER ACCOUNT LIST
+═══════════════════════════════════════════ */
+function renderAccountList() {
+  const list = document.getElementById('accountList');
+  const countEl = document.getElementById('listCount');
+
+  if (accounts.length === 0) {
+    list.innerHTML = '<div class="empty-msg">No accounts loaded.<br>Use <a href="seed_accounts.html">Seed Accounts</a> tool first.</div>';
+    countEl.textContent = '0 accounts';
+    return;
+  }
+
+  const filtered = accounts.filter(a => matchesFilter(a) && matchesSearch(a));
+  countEl.textContent = filtered.length + ' account' + (filtered.length !== 1 ? 's' : '');
+
+  list.innerHTML = filtered.map(acct => {
+    const id = getAccountId(acct);
+    const name = getAccountName(acct);
+    const ind = getAccountIndustry(acct);
+    const enriched = isEnriched(id);
+    const sel = selectedId === id ? ' selected' : '';
+    const tagClass = getTagClass(ind);
+    return `<div class="acct-item${sel}" data-id="${esc(id)}" onclick="selectAccount('${esc(id)}')">
+      <div class="acct-item-name">${esc(name)}</div>
+      <div class="acct-item-meta">
+        <span class="acct-industry-tag ${tagClass}">${esc(ind || 'Unset')}</span>
+        <span class="enrich-dot ${enriched ? 'dot-enriched' : 'dot-not-enriched'}" title="${enriched ? 'Enriched' : 'Not enriched'}"></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getTagClass(ind) {
+  const l = (ind || '').toLowerCase();
+  if (l.includes('mining')) return 'tag-mining';
+  if (l.includes('industrial')) return 'tag-industrial';
+  if (l.includes('trade')) return 'tag-trade';
+  if (l.includes('construction')) return 'tag-construction';
+  if (l.includes('government') || l.includes('gov')) return 'tag-government';
+  return 'tag-other';
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ═══════════════════════════════════════════
+   SELECT ACCOUNT
+═══════════════════════════════════════════ */
+function selectAccount(id) {
+  selectedId = id;
+  renderAccountList();
+  renderEnrichForm();
+  updateBrief();
+}
+
+function renderEnrichForm() {
+  const formEl = document.getElementById('enrichForm');
+  const noSel = document.getElementById('noSelection');
+
+  if (!selectedId) {
+    formEl.style.display = 'none';
+    noSel.style.display = 'flex';
+    return;
+  }
+
+  noSel.style.display = 'none';
+  formEl.style.display = 'block';
+
+  const acct = accounts.find(a => getAccountId(a) === selectedId);
+  const name = acct ? getAccountName(acct) : selectedId;
+  const e = getEnrichment(selectedId);
+  const ind = e.overview.industry || getAccountIndustry(acct || {});
+  const showMining = ind.toLowerCase().includes('mining');
+
+  let html = `<h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">${esc(name)}</h2>`;
+
+  // 1. Company Overview
+  html += buildCard('overview', 'Company Overview', '&#127970;', true, `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">ABN</label>
+        <input class="form-input" data-path="overview.abn" value="${esc(e.overview.abn)}" placeholder="e.g. 12 345 678 901">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <select class="form-select" data-path="overview.industry">
+          <option value="">Select...</option>
+          ${['Mining','Industrial','Trade','Construction','Government','Other'].map(o => `<option value="${o}" ${e.overview.industry===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Company Size</label>
+        <select class="form-select" data-path="overview.companySize">
+          <option value="">Select...</option>
+          ${['1-10','11-50','51-200','201-500','500+'].map(o => `<option value="${o}" ${e.overview.companySize===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Website</label>
+        <input class="form-input" data-path="overview.website" value="${esc(e.overview.website)}" placeholder="https://...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" data-path="overview.description" placeholder="Brief company description...">${esc(e.overview.description)}</textarea>
+      </div>
+    </div>
+  `);
+
+  // 2. Mining Operations
+  const commodities = ['Coal','Gold','Copper','Iron Ore','Bauxite','Nickel','Lithium','Other'];
+  html += buildCard('mining', 'Mining Operations', '&#9874;', showMining, `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Mine Type</label>
+        <select class="form-select" data-path="mining.mineType">
+          <option value="">Select...</option>
+          ${['Open Cut','Underground','Both'].map(o => `<option value="${o}" ${e.mining.mineType===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fleet Size</label>
+        <input class="form-input" type="number" data-path="mining.fleetSize" value="${esc(e.mining.fleetSize)}" placeholder="Number of vehicles/machines">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Commodity</label>
+        <div class="checkbox-grid">
+          ${commodities.map(c => `<label class="cb-item"><input type="checkbox" data-commodity="${c}" ${(e.mining.commodities||[]).includes(c)?'checked':''}> ${c}</label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Maintenance Schedule</label>
+        <select class="form-select" data-path="mining.maintenanceSchedule">
+          <option value="">Select...</option>
+          ${['Weekly','Fortnightly','Monthly','Shutdown-based'].map(o => `<option value="${o}" ${e.mining.maintenanceSchedule===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Key Equipment</label>
+        <textarea class="form-textarea" data-path="mining.keyEquipment" placeholder="Heavy equipment they run...">${esc(e.mining.keyEquipment)}</textarea>
+      </div>
+    </div>
+  `, !showMining);
+
+  // 3. Key Contacts
+  const contactsHtml = (e.contacts || []).map((c, i) => {
+    const liMatch = isLinkedInConnected(c.name);
+    return `<div class="contact-row" data-contact-idx="${i}">
+      <button class="remove-contact-btn" onclick="removeContact(${i})">&#x2715;</button>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Name ${liMatch ? '<span class="li-badge">&#x1F517; LinkedIn Connected</span>' : ''}</label>
+          <input class="form-input" data-contact="${i}" data-field="name" value="${esc(c.name)}" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input class="form-input" data-contact="${i}" data-field="title" value="${esc(c.title)}" placeholder="Job title">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" data-contact="${i}" data-field="phone" value="${esc(c.phone)}" placeholder="Phone">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" data-contact="${i}" data-field="email" value="${esc(c.email)}" placeholder="Email">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">LinkedIn URL</label>
+          <input class="form-input" data-contact="${i}" data-field="linkedin" value="${esc(c.linkedin)}" placeholder="https://linkedin.com/in/...">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  html += buildCard('contacts', 'Key Contacts', '&#128101;', true, `
+    <div id="contactsList">${contactsHtml}</div>
+    <button class="add-contact-btn" onclick="addContact()">+ Add Contact</button>
+  `);
+
+  // 4. Industry Intel
+  html += buildCard('intel', 'Industry Intel', '&#128200;', true, `
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Recent News</label>
+        <textarea class="form-textarea" data-path="intel.recentNews" placeholder="Paste relevant news articles or insights...">${esc(e.intel.recentNews)}</textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Competitors Present</label>
+        <textarea class="form-textarea" data-path="intel.competitorsPresent" placeholder="Which tool brands are they using? (Hilti, Makita, DeWalt, etc.)">${esc(e.intel.competitorsPresent)}</textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Contract Status</label>
+        <select class="form-select" data-path="intel.contractStatus">
+          <option value="">Select...</option>
+          ${['Open','Preferred Supplier','Locked Out','Under Review'].map(o => `<option value="${o}" ${e.intel.contractStatus===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Est. Annual Tool Spend ($)</label>
+        <input class="form-input" type="number" data-path="intel.annualSpend" value="${esc(e.intel.annualSpend)}" placeholder="e.g. 50000">
+      </div>
+    </div>
+  `);
+
+  // 5. Web Presence
+  const addr = acct ? getAccountAddress(acct) : '';
+  const gmapsUrl = e.web.googleMapsUrl || (addr ? 'https://www.google.com/maps/search/' + encodeURIComponent(addr) : '');
+  html += buildCard('web', 'Web Presence', '&#127760;', true, `
+    <div class="form-row">
+      <div class="form-group" style="flex:3">
+        <label class="form-label">Website URL</label>
+        <input class="form-input" data-path="web.websiteUrl" value="${esc(e.web.websiteUrl)}" placeholder="https://...">
+      </div>
+      <div class="form-group" style="flex:0;align-self:flex-end;">
+        <button class="open-btn" onclick="openUrl('web.websiteUrl')">Open</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:3">
+        <label class="form-label">LinkedIn Company Page</label>
+        <input class="form-input" data-path="web.linkedinUrl" value="${esc(e.web.linkedinUrl)}" placeholder="https://linkedin.com/company/...">
+      </div>
+      <div class="form-group" style="flex:0;align-self:flex-end;">
+        <button class="open-btn" onclick="openUrl('web.linkedinUrl')">Open</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:3">
+        <label class="form-label">Google Maps</label>
+        <input class="form-input" data-path="web.googleMapsUrl" value="${esc(gmapsUrl)}" placeholder="Auto-generated from address">
+      </div>
+      <div class="form-group" style="flex:0;align-self:flex-end;">
+        <button class="open-btn" onclick="openUrl('web.googleMapsUrl')">Open</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" data-path="web.notes" placeholder="Additional web presence notes...">${esc(e.web.notes)}</textarea>
+      </div>
+    </div>
+  `);
+
+  // 6. Research Checklist
+  html += buildCard('checklist', 'Research Checklist', '&#9745;', true, `
+    <div class="checklist-grid">
+      ${CHECKLIST_ITEMS.map((item, i) => {
+        const checked = e.checklist[i];
+        return `<label class="checklist-item ${checked?'checked':''}">
+          <input type="checkbox" data-checklist="${i}" ${checked?'checked':''}>
+          <span>${item}</span>
+        </label>`;
+      }).join('')}
+    </div>
+  `);
+
+  formEl.innerHTML = html;
+  bindFormEvents();
+}
+
+function buildCard(id, title, icon, open, body, hidden) {
+  if (hidden) {
+    return `<div class="enrich-card" id="card-${id}" style="display:none;" data-card-id="${id}">
+      <div class="enrich-card-header" onclick="toggleCard('${id}')">
+        <h3>${icon} ${title}</h3>
+        <span class="chevron">&#9660;</span>
+      </div>
+      <div class="enrich-card-body">${body}</div>
+    </div>`;
+  }
+  return `<div class="enrich-card ${open?'open':''}" id="card-${id}" data-card-id="${id}">
+    <div class="enrich-card-header" onclick="toggleCard('${id}')">
+      <h3>${icon} ${title}</h3>
+      <span class="chevron">&#9660;</span>
+    </div>
+    <div class="enrich-card-body">${body}</div>
+  </div>`;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  if (card) card.classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════════
+   FORM EVENTS & AUTO-SAVE
+═══════════════════════════════════════════ */
+function bindFormEvents() {
+  const form = document.getElementById('enrichForm');
+  if (!form) return;
+
+  // Simple inputs/selects/textareas with data-path
+  form.querySelectorAll('[data-path]').forEach(el => {
+    el.addEventListener('input', () => { setNestedValue(el.dataset.path, el.value); scheduleSave(); });
+    el.addEventListener('change', () => {
+      setNestedValue(el.dataset.path, el.value);
+      // If industry changed, show/hide mining card
+      if (el.dataset.path === 'overview.industry') {
+        const miningCard = document.getElementById('card-mining');
+        if (miningCard) {
+          const show = el.value.toLowerCase().includes('mining');
+          miningCard.style.display = show ? '' : 'none';
+          if (show) miningCard.classList.add('open');
+        }
+      }
+      scheduleSave();
+    });
+  });
+
+  // Commodity checkboxes
+  form.querySelectorAll('[data-commodity]').forEach(el => {
+    el.addEventListener('change', () => {
+      const e = getEnrichment(selectedId);
+      const comms = [];
+      form.querySelectorAll('[data-commodity]').forEach(cb => { if (cb.checked) comms.push(cb.dataset.commodity); });
+      e.mining.commodities = comms;
+      scheduleSave();
+    });
+  });
+
+  // Contact inputs
+  form.querySelectorAll('[data-contact]').forEach(el => {
+    el.addEventListener('input', () => {
+      const e = getEnrichment(selectedId);
+      const idx = parseInt(el.dataset.contact);
+      const field = el.dataset.field;
+      if (e.contacts[idx]) {
+        e.contacts[idx][field] = el.value;
+      }
+      scheduleSave();
+    });
+  });
+
+  // Checklist
+  form.querySelectorAll('[data-checklist]').forEach(el => {
+    el.addEventListener('change', () => {
+      const e = getEnrichment(selectedId);
+      const idx = parseInt(el.dataset.checklist);
+      e.checklist[idx] = el.checked;
+      const label = el.closest('.checklist-item');
+      if (label) { el.checked ? label.classList.add('checked') : label.classList.remove('checked'); }
+      scheduleSave();
+    });
+  });
+}
+
+function setNestedValue(path, value) {
+  const e = getEnrichment(selectedId);
+  const parts = path.split('.');
+  let obj = e;
+  for (let i = 0; i < parts.length - 1; i++) {
+    obj = obj[parts[i]];
+  }
+  obj[parts[parts.length - 1]] = value;
+}
+
+function getNestedValue(path) {
+  const e = enrichment[selectedId];
+  if (!e) return '';
+  const parts = path.split('.');
+  let obj = e;
+  for (const p of parts) {
+    if (!obj) return '';
+    obj = obj[p];
+  }
+  return obj || '';
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    localStorage.setItem('accountEnrichment', JSON.stringify(enrichment));
+    updateStats();
+    updateBrief();
+    renderAccountList();
+  }, 500);
+}
+
+/* ═══════════════════════════════════════════
+   CONTACTS
+═══════════════════════════════════════════ */
+function addContact() {
+  const e = getEnrichment(selectedId);
+  e.contacts.push({ name:'', title:'', phone:'', email:'', linkedin:'' });
+  scheduleSave();
+  renderEnrichForm();
+}
+
+function removeContact(idx) {
+  const e = getEnrichment(selectedId);
+  e.contacts.splice(idx, 1);
+  scheduleSave();
+  renderEnrichForm();
+}
+
+function isLinkedInConnected(name) {
+  if (!name || !liConnected.length) return false;
+  const n = name.toLowerCase().trim();
+  return liConnected.some(c => {
+    const cName = (c.name || c.Name || c.fullName || '').toLowerCase().trim();
+    return cName && n && (cName.includes(n) || n.includes(cName));
+  });
+}
+
+/* ═══════════════════════════════════════════
+   OPEN URL
+═══════════════════════════════════════════ */
+function openUrl(path) {
+  const url = getNestedValue(path);
+  if (url) {
+    let href = url;
+    if (!href.startsWith('http')) href = 'https://' + href;
+    window.open(href, '_blank');
+  } else {
+    showToast('No URL set');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   BRIEF PREVIEW
+═══════════════════════════════════════════ */
+function updateBrief() {
+  const el = document.getElementById('briefContent');
+  if (!selectedId) {
+    el.innerHTML = '<div class="brief-empty">Select an account to see brief</div>';
+    return;
+  }
+
+  const acct = accounts.find(a => getAccountId(a) === selectedId);
+  const name = acct ? getAccountName(acct) : selectedId;
+  const e = getEnrichment(selectedId);
+  const o = e.overview;
+  const m = e.mining;
+  const n = e.intel;
+  const checkCount = (e.checklist || []).filter(v => v).length;
+
+  let brief = '';
+  brief += `ACCOUNT BRIEF: ${name}\n`;
+  brief += `Industry: ${o.industry || '—'} | Size: ${o.companySize || '—'}\n`;
+  brief += `ABN: ${o.abn || '—'}\n`;
+  if (o.website) brief += `Web: ${o.website}\n`;
+  if (o.description) brief += `\n${o.description}\n`;
+
+  if (o.industry && o.industry.toLowerCase().includes('mining')) {
+    brief += `\nMINING OPS\n`;
+    brief += `Type: ${m.mineType || '—'} | Commodity: ${(m.commodities||[]).join(', ') || '—'}\n`;
+    brief += `Fleet: ${m.fleetSize || '—'} | Maintenance: ${m.maintenanceSchedule || '—'}\n`;
+    if (m.keyEquipment) brief += `Equipment: ${m.keyEquipment}\n`;
+  }
+
+  if (e.contacts && e.contacts.length > 0) {
+    brief += `\nKEY CONTACTS\n`;
+    e.contacts.forEach(c => {
+      if (c.name) {
+        brief += `- ${c.name}`;
+        if (c.title) brief += ` (${c.title})`;
+        if (c.phone) brief += ` — ${c.phone}`;
+        if (c.email) brief += ` — ${c.email}`;
+        brief += '\n';
+      }
+    });
+  }
+
+  brief += `\nINTEL\n`;
+  if (n.competitorsPresent) brief += `Competitors: ${n.competitorsPresent}\n`;
+  brief += `Contract: ${n.contractStatus || '—'}\n`;
+  if (n.annualSpend) brief += `Est. Spend: $${Number(n.annualSpend).toLocaleString()}\n`;
+  if (n.recentNews) brief += `\nNews: ${n.recentNews}\n`;
+
+  brief += `\nRESEARCH STATUS: ${checkCount}/8 items complete`;
+
+  el.textContent = brief;
+}
+
+function getBriefText() {
+  return document.getElementById('briefContent').textContent || '';
+}
+
+/* ═══════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════ */
+function updateStats() {
+  const total = accounts.length;
+  let enrichedCount = 0;
+  let miningCount = 0;
+  let researchedCount = 0;
+  let contactCount = 0;
+
+  accounts.forEach(acct => {
+    const id = getAccountId(acct);
+    if (isEnriched(id)) enrichedCount++;
+    const ind = getAccountIndustry(acct).toLowerCase();
+    if (ind.includes('mining')) miningCount++;
+    if (isFullyResearched(id)) researchedCount++;
+    const e = enrichment[id];
+    if (e && e.contacts) contactCount += e.contacts.filter(c => c.name).length;
+  });
+
+  document.getElementById('statEnriched').textContent = `${enrichedCount} / ${total}`;
+  document.getElementById('statMining').textContent = miningCount;
+  document.getElementById('statResearched').textContent = researchedCount;
+  document.getElementById('statContacts').textContent = contactCount;
+}
+
+/* ═══════════════════════════════════════════
+   EVENTS
+═══════════════════════════════════════════ */
+function bindEvents() {
+  // Search
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    renderAccountList();
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderAccountList();
+    });
+  });
+
+  // Copy brief
+  document.getElementById('copyBrief').addEventListener('click', () => {
+    const text = getBriefText();
+    if (!text || text === 'Select an account to see brief') {
+      showToast('No brief to copy');
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBrief');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Brief copied');
+    });
+  });
+
+  // Export brief
+  document.getElementById('exportBrief').addEventListener('click', () => {
+    const text = getBriefText();
+    if (!text || text === 'Select an account to see brief') {
+      showToast('No brief to export');
+      return;
+    }
+    const acct = accounts.find(a => getAccountId(a) === selectedId);
+    const name = acct ? getAccountName(acct).replace(/[^a-zA-Z0-9]/g, '_') : 'account';
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `brief_${name}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Brief exported');
+  });
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

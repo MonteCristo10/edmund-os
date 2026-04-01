@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevated Imagery — Command Centre</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f1117;
+  color: #e2e4ef;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --cyan: #06b6d4;
+  --cyan-dim: #06b6d420;
+  --cyan-mid: #06b6d450;
+  --bg: #0f1117;
+  --card: #1a1d27;
+  --border: #2a2d3a;
+  --green: #27ae60;
+  --orange: #f39c12;
+  --red: #e74c3c;
+  --purple: #8b5cf6;
+  --text: #e2e4ef;
+  --text-dim: #8a8fa8;
+  --text-muted: #555a6e;
+}
+
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* === HEADER === */
+.header {
+  background: linear-gradient(160deg, #0d1520 0%, #0f1117 60%);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 28px 20px;
+}
+.header-top {
+  display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;
+}
+.header-left h1 {
+  font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.5px;
+}
+.header-left h1 span { color: var(--cyan); }
+.header-left .abn {
+  font-size: 11px; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.3px;
+}
+.header-left .contact-line {
+  font-size: 11px; color: var(--text-muted); margin-top: 2px;
+}
+.header-right {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.hdr-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 12px;
+  font-size: 11px; font-weight: 600; color: var(--text-dim);
+  text-decoration: none; transition: all 0.15s; white-space: nowrap;
+}
+.hdr-link:hover { border-color: var(--cyan-mid); color: var(--cyan); background: #0d1520; text-decoration: none; }
+
+/* === NAV TABS === */
+.nav-tabs {
+  display: flex; gap: 4px; padding: 12px 28px; background: #0d0f15;
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.nav-tab {
+  padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+  border: 1px solid transparent; background: transparent;
+}
+.nav-tab:hover { color: var(--text-dim); background: #1a1d27; }
+.nav-tab.active { color: var(--cyan); background: var(--cyan-dim); border-color: var(--cyan-mid); }
+
+/* === MAIN === */
+.main { padding: 20px 28px 40px; max-width: 1400px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+.section-title {
+  font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title .icon { color: var(--cyan); font-size: 20px; }
+
+/* === STATS GRID === */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px; text-align: center;
+}
+.stat-value { font-size: 28px; font-weight: 800; color: var(--cyan); }
+.stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* === TABLE === */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+th {
+  text-align: left; padding: 10px 12px; font-size: 10px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;
+  border-bottom: 1px solid var(--border); background: #14161e;
+}
+td {
+  padding: 10px 12px; border-bottom: 1px solid #1e2130; color: var(--text);
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+tr:hover td { background: #1a1d2780; }
+
+/* === BADGES === */
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-planned { background: var(--purple); color: #fff; opacity: 0.85; }
+.badge-in-progress { background: var(--orange); color: #000; }
+.badge-completed { background: var(--green); color: #fff; }
+.badge-invoiced { background: var(--cyan); color: #000; }
+.badge-draft { background: var(--text-muted); color: #fff; }
+.badge-sent { background: var(--orange); color: #000; }
+.badge-accepted { background: var(--green); color: #fff; }
+.badge-declined { background: var(--red); color: #fff; }
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.15s;
+}
+.btn-primary { background: var(--cyan); color: #000; }
+.btn-primary:hover { background: #22d3ee; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #c0392b; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+.btn-ghost:hover { border-color: var(--cyan-mid); color: var(--cyan); }
+.action-btns { display: flex; gap: 4px; }
+
+/* === MODAL === */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: #000000aa;
+  z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+}
+.modal h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 11px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 8px 12px; background: #14161e; border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--cyan);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* === CHECKLIST === */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s;
+}
+.checklist li:hover { border-color: var(--cyan-mid); }
+.checklist li.checked { opacity: 0.6; }
+.checklist li.checked .chk-label { text-decoration: line-through; }
+.chk-box {
+  width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.checklist li.checked .chk-box { background: var(--cyan); border-color: var(--cyan); }
+.chk-box::after { content: ''; display: none; }
+.checklist li.checked .chk-box::after {
+  display: block; content: '\2713'; color: #000; font-size: 13px; font-weight: 800;
+}
+.chk-label { font-size: 13px; color: var(--text); }
+.chk-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* === QUICK LINKS === */
+.links-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+}
+.link-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; text-decoration: none; transition: all 0.15s;
+}
+.link-card:hover { border-color: var(--cyan-mid); background: #1e2130; text-decoration: none; }
+.link-icon { font-size: 22px; flex-shrink: 0; }
+.link-info .link-name { font-size: 13px; font-weight: 600; color: #fff; }
+.link-info .link-url { font-size: 10px; color: var(--text-muted); }
+
+/* === EMPTY STATE === */
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 700px) {
+  .header { padding: 16px; }
+  .header-top { flex-direction: column; }
+  .nav-tabs { padding: 10px 16px; }
+  .main { padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  td, th { padding: 8px 8px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <h1><span>Elevated</span> Imagery</h1>
+      <div class="abn">ABN 24 424 788 611 &nbsp;|&nbsp; RePL + ReOC Licensed</div>
+      <div class="contact-line">brock@elevatedimagery.net &nbsp;|&nbsp; +61 482 726 916</div>
+    </div>
+    <div class="header-right">
+      <a href="home.html" class="hdr-link">&#8592; Home</a>
+      <a href="https://www.casa.gov.au/drones" target="_blank" class="hdr-link">CASA</a>
+      <a href="https://my.casa.gov.au" target="_blank" class="hdr-link">MyCASA</a>
+      <a href="milwaukee.html" class="hdr-link">Milwaukee</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" data-tab="dashboard">Dashboard</div>
+  <div class="nav-tab" data-tab="missions">Missions</div>
+  <div class="nav-tab" data-tab="clients">Clients</div>
+  <div class="nav-tab" data-tab="proposals">Proposals</div>
+  <div class="nav-tab" data-tab="compliance">CASA Compliance</div>
+  <div class="nav-tab" data-tab="crosssell">Cross-Sell</div>
+  <div class="nav-tab" data-tab="links">Quick Links</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- ========== DASHBOARD ========== -->
+  <div class="section active" id="sec-dashboard">
+    <div class="section-title"><span class="icon">&#9649;</span> Dashboard</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="stat-active">0</div><div class="stat-label">Active Missions</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-proposals">0</div><div class="stat-label">Pending Proposals</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-clients">0</div><div class="stat-label">Total Clients</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-revenue">$0</div><div class="stat-label">Revenue (Invoiced)</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-completed">0</div><div class="stat-label">Completed Missions</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-crosssell">0</div><div class="stat-label">Cross-Sell Leads</div></div>
+    </div>
+
+    <div class="section-title" style="font-size:14px; margin-top:20px;"><span class="icon">&#9654;</span> Recent Missions</div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Client</th><th>Site</th><th>Type</th><th>Date</th><th>Status</th><th>Fee</th></tr></thead>
+      <tbody id="dash-missions-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ========== MISSIONS ========== -->
+  <div class="section" id="sec-missions">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+      <div class="section-title" style="margin-bottom:0;"><span class="icon">&#9992;</span> Missions Board</div>
+      <button class="btn btn-primary" onclick="openMissionModal()">+ Add Mission</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Client</th><th>Site</th><th>Type</th><th>Date</th><th>Status</th><th>Fee</th><th>Notes</th><th>Actions</th></tr></thead>
+      <tbody id="missions-body"></tbody></table>
+    </div>
+    <div class="empty-state" id="missions-empty">No missions yet. Add your first mission above.</div>
+  </div>
+
+  <!-- ========== CLIENTS ========== -->
+  <div class="section" id="sec-clients">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+      <div class="section-title" style="margin-bottom:0;"><span class="icon">&#9734;</span> Client CRM</div>
+      <button class="btn btn-primary" onclick="openClientModal()">+ Add Client</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>Industry</th><th>Milwaukee Link</th><th>Notes</th><th>Actions</th></tr></thead>
+      <tbody id="clients-body"></tbody></table>
+    </div>
+    <div class="empty-state" id="clients-empty">No clients yet. Add your first client above.</div>
+  </div>
+
+  <!-- ========== PROPOSALS ========== -->
+  <div class="section" id="sec-proposals">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+      <div class="section-title" style="margin-bottom:0;"><span class="icon">&#9997;</span> Proposals</div>
+      <button class="btn btn-primary" onclick="openProposalModal()">+ Add Proposal</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Client</th><th>Scope</th><th>Fee</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="proposals-body"></tbody></table>
+    </div>
+    <div class="empty-state" id="proposals-empty">No proposals yet. Add your first proposal above.</div>
+  </div>
+
+  <!-- ========== CASA COMPLIANCE ========== -->
+  <div class="section" id="sec-compliance">
+    <div class="section-title"><span class="icon">&#9745;</span> CASA Pre-Flight Compliance Checklist</div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Tap each item to toggle. State is saved automatically.</p>
+    <ul class="checklist" id="checklist"></ul>
+  </div>
+
+  <!-- ========== CROSS-SELL ========== -->
+  <div class="section" id="sec-crosssell">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+      <div class="section-title" style="margin-bottom:0;"><span class="icon">&#8644;</span> Cross-Sell Tracker</div>
+      <button class="btn btn-primary" onclick="openCrossSellModal()">+ Add Lead</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Milwaukee accounts that could also use Elevated Imagery drone services. The growth play — leverage 250+ existing mining relationships.</p>
+    <div class="table-wrap">
+      <table><thead><tr><th>Milwaukee Account</th><th>Contact</th><th>Opportunity</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+      <tbody id="crosssell-body"></tbody></table>
+    </div>
+    <div class="empty-state" id="crosssell-empty">No cross-sell leads yet. Start identifying Milwaukee accounts with drone potential.</div>
+  </div>
+
+  <!-- ========== QUICK LINKS ========== -->
+  <div class="section" id="sec-links">
+    <div class="section-title"><span class="icon">&#128279;</span> Quick Links</div>
+    <div class="links-grid">
+      <a href="https://www.casa.gov.au/drones" target="_blank" class="link-card">
+        <div class="link-icon">&#9992;</div>
+        <div class="link-info"><div class="link-name">CASA Drones</div><div class="link-url">casa.gov.au/drones</div></div>
+      </a>
+      <a href="https://my.casa.gov.au" target="_blank" class="link-card">
+        <div class="link-icon">&#128100;</div>
+        <div class="link-info"><div class="link-name">MyCASA Portal</div><div class="link-url">my.casa.gov.au</div></div>
+      </a>
+      <a href="https://www.airservicesaustralia.com/" target="_blank" class="link-card">
+        <div class="link-icon">&#127758;</div>
+        <div class="link-info"><div class="link-name">Airservices Australia</div><div class="link-url">airservicesaustralia.com</div></div>
+      </a>
+      <a href="https://canfly.casa.gov.au/" target="_blank" class="link-card">
+        <div class="link-icon">&#128506;</div>
+        <div class="link-info"><div class="link-name">CanFly App</div><div class="link-url">canfly.casa.gov.au</div></div>
+      </a>
+      <a href="https://www.casa.gov.au/drones/register" target="_blank" class="link-card">
+        <div class="link-icon">&#128196;</div>
+        <div class="link-info"><div class="link-name">RPAS Registration</div><div class="link-url">casa.gov.au/drones/register</div></div>
+      </a>
+      <a href="mailto:brock@elevatedimagery.net" class="link-card">
+        <div class="link-icon">&#9993;</div>
+        <div class="link-info"><div class="link-name">Elevated Imagery Email</div><div class="link-url">brock@elevatedimagery.net</div></div>
+      </a>
+      <a href="https://www.bom.gov.au" target="_blank" class="link-card">
+        <div class="link-icon">&#9729;</div>
+        <div class="link-info"><div class="link-name">BOM Weather</div><div class="link-url">bom.gov.au</div></div>
+      </a>
+      <a href="home.html" class="link-card">
+        <div class="link-icon">&#127968;</div>
+        <div class="link-info"><div class="link-name">AI Life OS Home</div><div class="link-url">home.html</div></div>
+      </a>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ========== MODALS ========== -->
+
+<!-- Mission Modal -->
+<div class="modal-overlay" id="modal-mission">
+  <div class="modal">
+    <h3 id="mission-modal-title">Add Mission</h3>
+    <input type="hidden" id="mission-edit-id">
+    <div class="form-group"><label>Client Name</label><input type="text" id="m-client"></div>
+    <div class="form-group"><label>Site Location</label><input type="text" id="m-site"></div>
+    <div class="form-group"><label>Mission Type</label>
+      <select id="m-type"><option value="Inspection">Inspection</option><option value="Survey">Survey</option><option value="Mapping">Mapping</option><option value="Photography">Photography</option></select>
+    </div>
+    <div class="form-group"><label>Date</label><input type="date" id="m-date"></div>
+    <div class="form-group"><label>Status</label>
+      <select id="m-status"><option value="Planned">Planned</option><option value="In-Progress">In-Progress</option><option value="Completed">Completed</option><option value="Invoiced">Invoiced</option></select>
+    </div>
+    <div class="form-group"><label>Fee ($)</label><input type="number" id="m-fee" step="0.01"></div>
+    <div class="form-group"><label>Notes</label><textarea id="m-notes"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-mission')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMission()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <h3 id="client-modal-title">Add Client</h3>
+    <input type="hidden" id="c-edit-id">
+    <div class="form-group"><label>Company Name</label><input type="text" id="c-company"></div>
+    <div class="form-group"><label>Contact Person</label><input type="text" id="c-contact"></div>
+    <div class="form-group"><label>Phone</label><input type="text" id="c-phone"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="c-email"></div>
+    <div class="form-group"><label>Industry</label><input type="text" id="c-industry" placeholder="e.g. Mining, Construction, Energy"></div>
+    <div class="form-group"><label>Linked Milwaukee Account</label><input type="text" id="c-milwaukee" placeholder="Milwaukee account name (cross-sell)"></div>
+    <div class="form-group"><label>Notes</label><textarea id="c-notes"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-client')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClient()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Proposal Modal -->
+<div class="modal-overlay" id="modal-proposal">
+  <div class="modal">
+    <h3 id="proposal-modal-title">Add Proposal</h3>
+    <input type="hidden" id="p-edit-id">
+    <div class="form-group"><label>Client</label><input type="text" id="p-client"></div>
+    <div class="form-group"><label>Scope</label><textarea id="p-scope" placeholder="Describe the work scope"></textarea></div>
+    <div class="form-group"><label>Fee ($)</label><input type="number" id="p-fee" step="0.01"></div>
+    <div class="form-group"><label>Status</label>
+      <select id="p-status"><option value="Draft">Draft</option><option value="Sent">Sent</option><option value="Accepted">Accepted</option><option value="Declined">Declined</option></select>
+    </div>
+    <div class="form-group"><label>Date</label><input type="date" id="p-date"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-proposal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProposal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cross-Sell Modal -->
+<div class="modal-overlay" id="modal-crosssell">
+  <div class="modal">
+    <h3 id="crosssell-modal-title">Add Cross-Sell Lead</h3>
+    <input type="hidden" id="x-edit-id">
+    <div class="form-group"><label>Milwaukee Account</label><input type="text" id="x-account"></div>
+    <div class="form-group"><label>Contact Person</label><input type="text" id="x-contact"></div>
+    <div class="form-group"><label>Drone Opportunity</label><textarea id="x-opportunity" placeholder="What drone service could they use?"></textarea></div>
+    <div class="form-group"><label>Status</label>
+      <select id="x-status"><option value="Identified">Identified</option><option value="Pitched">Pitched</option><option value="Interested">Interested</option><option value="Won">Won</option><option value="Not Now">Not Now</option></select>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="x-notes"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-crosssell')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCrossSell()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA LAYER =====
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } }
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+let missions = load('elevatedMissions', []);
+let clients = load('elevatedClients', []);
+let proposals = load('elevatedProposals', []);
+let crosssells = load('elevatedCrossSells', []);
+let complianceState = load('elevatedCompliance', {});
+
+// ===== TAB NAVIGATION =====
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const active = missions.filter(m => m.status === 'Planned' || m.status === 'In-Progress').length;
+  const pending = proposals.filter(p => p.status === 'Draft' || p.status === 'Sent').length;
+  const completed = missions.filter(m => m.status === 'Completed' || m.status === 'Invoiced').length;
+  const revenue = missions.filter(m => m.status === 'Invoiced').reduce((s, m) => s + (parseFloat(m.fee) || 0), 0);
+
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-proposals').textContent = pending;
+  document.getElementById('stat-clients').textContent = clients.length;
+  document.getElementById('stat-revenue').textContent = '$' + revenue.toLocaleString('en-AU', { minimumFractionDigits: 0 });
+  document.getElementById('stat-completed').textContent = completed;
+  document.getElementById('stat-crosssell').textContent = crosssells.length;
+
+  const recent = [...missions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8);
+  const tbody = document.getElementById('dash-missions-body');
+  tbody.innerHTML = recent.length === 0 ? '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No missions yet</td></tr>' :
+    recent.map(m => `<tr><td>${esc(m.client)}</td><td>${esc(m.site)}</td><td>${esc(m.type)}</td><td>${esc(m.date)}</td><td>${statusBadge(m.status)}</td><td>$${(parseFloat(m.fee)||0).toLocaleString()}</td></tr>`).join('');
+}
+
+function statusBadge(s) {
+  const cls = { 'Planned':'planned','In-Progress':'in-progress','Completed':'completed','Invoiced':'invoiced','Draft':'draft','Sent':'sent','Accepted':'accepted','Declined':'declined','Identified':'draft','Pitched':'sent','Interested':'in-progress','Won':'completed','Not Now':'declined' };
+  return `<span class="badge badge-${cls[s]||'draft'}">${esc(s)}</span>`;
+}
+
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ===== MISSIONS =====
+function renderMissions() {
+  const tbody = document.getElementById('missions-body');
+  document.getElementById('missions-empty').style.display = missions.length ? 'none' : 'block';
+  tbody.innerHTML = missions.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(m => `<tr>
+    <td>${esc(m.client)}</td><td>${esc(m.site)}</td><td>${esc(m.type)}</td><td>${esc(m.date)}</td>
+    <td>${statusBadge(m.status)}</td><td>$${(parseFloat(m.fee)||0).toLocaleString()}</td>
+    <td title="${esc(m.notes)}">${esc(m.notes)}</td>
+    <td><div class="action-btns"><button class="btn btn-ghost btn-sm" onclick="editMission('${m.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteMission('${m.id}')">Del</button></div></td>
+  </tr>`).join('');
+}
+
+function openMissionModal(data) {
+  document.getElementById('mission-modal-title').textContent = data ? 'Edit Mission' : 'Add Mission';
+  document.getElementById('mission-edit-id').value = data ? data.id : '';
+  document.getElementById('m-client').value = data ? data.client : '';
+  document.getElementById('m-site').value = data ? data.site : '';
+  document.getElementById('m-type').value = data ? data.type : 'Inspection';
+  document.getElementById('m-date').value = data ? data.date : new Date().toISOString().slice(0, 10);
+  document.getElementById('m-status').value = data ? data.status : 'Planned';
+  document.getElementById('m-fee').value = data ? data.fee : '';
+  document.getElementById('m-notes').value = data ? data.notes : '';
+  openModal('modal-mission');
+}
+
+function saveMission() {
+  const id = document.getElementById('mission-edit-id').value;
+  const obj = {
+    id: id || uid(),
+    client: document.getElementById('m-client').value.trim(),
+    site: document.getElementById('m-site').value.trim(),
+    type: document.getElementById('m-type').value,
+    date: document.getElementById('m-date').value,
+    status: document.getElementById('m-status').value,
+    fee: document.getElementById('m-fee').value,
+    notes: document.getElementById('m-notes').value.trim()
+  };
+  if (!obj.client) return alert('Client name is required');
+  if (id) { const i = missions.findIndex(m => m.id === id); if (i >= 0) missions[i] = obj; }
+  else missions.push(obj);
+  save('elevatedMissions', missions);
+  closeModal('modal-mission');
+  renderAll();
+}
+
+function editMission(id) { const m = missions.find(x => x.id === id); if (m) openMissionModal(m); }
+function deleteMission(id) { if (confirm('Delete this mission?')) { missions = missions.filter(m => m.id !== id); save('elevatedMissions', missions); renderAll(); } }
+
+// ===== CLIENTS =====
+function renderClients() {
+  const tbody = document.getElementById('clients-body');
+  document.getElementById('clients-empty').style.display = clients.length ? 'none' : 'block';
+  tbody.innerHTML = clients.sort((a, b) => (a.company || '').localeCompare(b.company || '')).map(c => `<tr>
+    <td>${esc(c.company)}</td><td>${esc(c.contact)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td>
+    <td>${esc(c.industry)}</td><td>${esc(c.milwaukee)}</td>
+    <td title="${esc(c.notes)}">${esc(c.notes)}</td>
+    <td><div class="action-btns"><button class="btn btn-ghost btn-sm" onclick="editClient('${c.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Del</button></div></td>
+  </tr>`).join('');
+}
+
+function openClientModal(data) {
+  document.getElementById('client-modal-title').textContent = data ? 'Edit Client' : 'Add Client';
+  document.getElementById('c-edit-id').value = data ? data.id : '';
+  document.getElementById('c-company').value = data ? data.company : '';
+  document.getElementById('c-contact').value = data ? data.contact : '';
+  document.getElementById('c-phone').value = data ? data.phone : '';
+  document.getElementById('c-email').value = data ? data.email : '';
+  document.getElementById('c-industry').value = data ? data.industry : '';
+  document.getElementById('c-milwaukee').value = data ? data.milwaukee : '';
+  document.getElementById('c-notes').value = data ? data.notes : '';
+  openModal('modal-client');
+}
+
+function saveClient() {
+  const id = document.getElementById('c-edit-id').value;
+  const obj = {
+    id: id || uid(),
+    company: document.getElementById('c-company').value.trim(),
+    contact: document.getElementById('c-contact').value.trim(),
+    phone: document.getElementById('c-phone').value.trim(),
+    email: document.getElementById('c-email').value.trim(),
+    industry: document.getElementById('c-industry').value.trim(),
+    milwaukee: document.getElementById('c-milwaukee').value.trim(),
+    notes: document.getElementById('c-notes').value.trim()
+  };
+  if (!obj.company) return alert('Company name is required');
+  if (id) { const i = clients.findIndex(c => c.id === id); if (i >= 0) clients[i] = obj; }
+  else clients.push(obj);
+  save('elevatedClients', clients);
+  closeModal('modal-client');
+  renderAll();
+}
+
+function editClient(id) { const c = clients.find(x => x.id === id); if (c) openClientModal(c); }
+function deleteClient(id) { if (confirm('Delete this client?')) { clients = clients.filter(c => c.id !== id); save('elevatedClients', clients); renderAll(); } }
+
+// ===== PROPOSALS =====
+function renderProposals() {
+  const tbody = document.getElementById('proposals-body');
+  document.getElementById('proposals-empty').style.display = proposals.length ? 'none' : 'block';
+  tbody.innerHTML = proposals.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(p => `<tr>
+    <td>${esc(p.client)}</td><td title="${esc(p.scope)}">${esc(p.scope)}</td>
+    <td>$${(parseFloat(p.fee)||0).toLocaleString()}</td>
+    <td>${statusBadge(p.status)}</td><td>${esc(p.date)}</td>
+    <td><div class="action-btns"><button class="btn btn-ghost btn-sm" onclick="editProposal('${p.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteProposal('${p.id}')">Del</button></div></td>
+  </tr>`).join('');
+}
+
+function openProposalModal(data) {
+  document.getElementById('proposal-modal-title').textContent = data ? 'Edit Proposal' : 'Add Proposal';
+  document.getElementById('p-edit-id').value = data ? data.id : '';
+  document.getElementById('p-client').value = data ? data.client : '';
+  document.getElementById('p-scope').value = data ? data.scope : '';
+  document.getElementById('p-fee').value = data ? data.fee : '';
+  document.getElementById('p-status').value = data ? data.status : 'Draft';
+  document.getElementById('p-date').value = data ? data.date : new Date().toISOString().slice(0, 10);
+  openModal('modal-proposal');
+}
+
+function saveProposal() {
+  const id = document.getElementById('p-edit-id').value;
+  const obj = {
+    id: id || uid(),
+    client: document.getElementById('p-client').value.trim(),
+    scope: document.getElementById('p-scope').value.trim(),
+    fee: document.getElementById('p-fee').value,
+    status: document.getElementById('p-status').value,
+    date: document.getElementById('p-date').value
+  };
+  if (!obj.client) return alert('Client is required');
+  if (id) { const i = proposals.findIndex(p => p.id === id); if (i >= 0) proposals[i] = obj; }
+  else proposals.push(obj);
+  save('elevatedProposals', proposals);
+  closeModal('modal-proposal');
+  renderAll();
+}
+
+function editProposal(id) { const p = proposals.find(x => x.id === id); if (p) openProposalModal(p); }
+function deleteProposal(id) { if (confirm('Delete this proposal?')) { proposals = proposals.filter(p => p.id !== id); save('elevatedProposals', proposals); renderAll(); } }
+
+// ===== COMPLIANCE CHECKLIST =====
+const complianceItems = [
+  { key: 'rpas_reg', label: 'RPAS Registration Current', desc: 'Verify drone registration is valid and not expired' },
+  { key: 'maintenance', label: 'Maintenance Log Up To Date', desc: 'All maintenance recorded, no outstanding items' },
+  { key: 'flight_area', label: 'Flight Area Assessment', desc: 'Assess airspace class, controlled/restricted zones, obstacles' },
+  { key: 'notam', label: 'NOTAM Check', desc: 'Check Notices to Airmen for the flight area via Airservices' },
+  { key: 'weather', label: 'Weather Check', desc: 'Wind speed, visibility, rain, cloud base — within RPAS limits' },
+  { key: 'risk_assessment', label: 'Risk Assessment Complete', desc: 'Site-specific risk assessment documented and signed' },
+  { key: 'client_briefing', label: 'Client Briefing Done', desc: 'Client informed of flight plan, safety zones, emergency procedures' },
+  { key: 'insurance', label: 'Insurance Current', desc: 'Aviation liability insurance valid and covering planned operations' }
+];
+
+function renderCompliance() {
+  const ul = document.getElementById('checklist');
+  ul.innerHTML = complianceItems.map(item => {
+    const checked = complianceState[item.key] ? 'checked' : '';
+    return `<li class="${checked}" data-key="${item.key}">
+      <div class="chk-box"></div>
+      <div><div class="chk-label">${item.label}</div><div class="chk-desc">${item.desc}</div></div>
+    </li>`;
+  }).join('');
+  ul.querySelectorAll('li').forEach(li => {
+    li.addEventListener('click', () => {
+      const key = li.dataset.key;
+      complianceState[key] = !complianceState[key];
+      save('elevatedCompliance', complianceState);
+      li.classList.toggle('checked');
+    });
+  });
+}
+
+// ===== CROSS-SELL =====
+function renderCrossSells() {
+  const tbody = document.getElementById('crosssell-body');
+  document.getElementById('crosssell-empty').style.display = crosssells.length ? 'none' : 'block';
+  tbody.innerHTML = crosssells.sort((a, b) => (a.account || '').localeCompare(b.account || '')).map(x => `<tr>
+    <td>${esc(x.account)}</td><td>${esc(x.contact)}</td>
+    <td title="${esc(x.opportunity)}">${esc(x.opportunity)}</td>
+    <td>${statusBadge(x.status)}</td>
+    <td title="${esc(x.notes)}">${esc(x.notes)}</td>
+    <td><div class="action-btns"><button class="btn btn-ghost btn-sm" onclick="editCrossSell('${x.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteCrossSell('${x.id}')">Del</button></div></td>
+  </tr>`).join('');
+}
+
+function openCrossSellModal(data) {
+  document.getElementById('crosssell-modal-title').textContent = data ? 'Edit Cross-Sell Lead' : 'Add Cross-Sell Lead';
+  document.getElementById('x-edit-id').value = data ? data.id : '';
+  document.getElementById('x-account').value = data ? data.account : '';
+  document.getElementById('x-contact').value = data ? data.contact : '';
+  document.getElementById('x-opportunity').value = data ? data.opportunity : '';
+  document.getElementById('x-status').value = data ? data.status : 'Identified';
+  document.getElementById('x-notes').value = data ? data.notes : '';
+  openModal('modal-crosssell');
+}
+
+function saveCrossSell() {
+  const id = document.getElementById('x-edit-id').value;
+  const obj = {
+    id: id || uid(),
+    account: document.getElementById('x-account').value.trim(),
+    contact: document.getElementById('x-contact').value.trim(),
+    opportunity: document.getElementById('x-opportunity').value.trim(),
+    status: document.getElementById('x-status').value,
+    notes: document.getElementById('x-notes').value.trim()
+  };
+  if (!obj.account) return alert('Milwaukee account name is required');
+  if (id) { const i = crosssells.findIndex(x => x.id === id); if (i >= 0) crosssells[i] = obj; }
+  else crosssells.push(obj);
+  save('elevatedCrossSells', crosssells);
+  closeModal('modal-crosssell');
+  renderAll();
+}
+
+function editCrossSell(id) { const x = crosssells.find(v => v.id === id); if (x) openCrossSellModal(x); }
+function deleteCrossSell(id) { if (confirm('Delete this lead?')) { crosssells = crosssells.filter(x => x.id !== id); save('elevatedCrossSells', crosssells); renderAll(); } }
+
+// ===== RENDER ALL =====
+function renderAll() {
+  renderDashboard();
+  renderMissions();
+  renderClients();
+  renderProposals();
+  renderCompliance();
+  renderCrossSells();
+}
+
+// Also store summary in elevatedData for external access
+function updateElevatedData() {
+  save('elevatedData', {
+    activeMissions: missions.filter(m => m.status === 'Planned' || m.status === 'In-Progress').length,
+    pendingProposals: proposals.filter(p => p.status === 'Draft' || p.status === 'Sent').length,
+    totalClients: clients.length,
+    revenue: missions.filter(m => m.status === 'Invoiced').reduce((s, m) => s + (parseFloat(m.fee) || 0), 0),
+    lastUpdated: new Date().toISOString()
+  });
+}
+
+const _origRenderAll = renderAll;
+renderAll = function() { _origRenderAll(); updateElevatedData(); };
+
+renderAll();
+</script>
+</body>
+</html>

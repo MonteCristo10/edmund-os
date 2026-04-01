@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JW Resource Manager — Brock Giumelli</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Header */
+header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.header-badge { background: #8b5cf6; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; }
+header h1 { font-size: 19px; font-weight: 700; color: #fff; margin-left: 10px; }
+header .sub { font-size: 12px; color: #555; margin-top: 1px; }
+.header-date { font-size: 12px; color: #555; }
+
+/* Layout */
+.layout { display: flex; flex: 1; min-height: 0; }
+.sidebar { width: 220px; flex-shrink: 0; background: #13151f; border-right: 1px solid #2a2d3a; padding: 16px 0; }
+.main-area { flex: 1; overflow-y: auto; padding: 28px 28px; }
+@media (max-width: 700px) { .layout { flex-direction: column; } .sidebar { width: 100%; display: flex; flex-wrap: wrap; padding: 8px; border-right: none; border-bottom: 1px solid #2a2d3a; } }
+
+/* Sidebar nav */
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 18px; font-size: 13px; color: #666; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+.nav-item:hover { color: #ccc; background: #1a1d27; }
+.nav-item.active { color: #fff; background: #1a1d27; border-left-color: #8b5cf6; font-weight: 600; }
+.nav-item .icon { font-size: 16px; flex-shrink: 0; }
+.nav-section-label { font-size: 10px; color: #333; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 18px 6px; font-weight: 700; }
+@media (max-width: 700px) { .nav-item { padding: 8px 12px; border-left: none; border-bottom: 2px solid transparent; } .nav-item.active { border-left-color: transparent; border-bottom-color: #8b5cf6; } .nav-section-label { display: none; } }
+
+/* Section panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Section labels */
+.section-label { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1.2px; margin: 0 0 14px; }
+.section-gap { margin-top: 32px; }
+
+/* Cards / tiles */
+.card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 20px; margin-bottom: 14px; }
+.card.purple { border-left: 3px solid #8b5cf6; }
+.card.green { border-left: 3px solid #27ae60; }
+.card.orange { border-left: 3px solid #f39c12; }
+.card.blue { border-left: 3px solid #4f6ef7; }
+.card.red { border-left: 3px solid #e74c3c; }
+.card-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.card-sub { font-size: 12px; color: #555; margin-bottom: 10px; }
+.card-body { font-size: 13px; color: #888; line-height: 1.6; }
+
+/* Stat strip */
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.stat { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 18px; flex: 1; min-width: 90px; text-align: center; }
+.stat-num { font-size: 26px; font-weight: 800; }
+.stat-label { font-size: 11px; color: #666; margin-top: 2px; }
+.n-p { color: #8b5cf6; } .n-g { color: #27ae60; } .n-o { color: #f39c12; } .n-b { color: #4f6ef7; } .n-w { color: #fff; }
+
+/* Grid */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+/* Talk cards */
+.talk-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; transition: all 0.2s; }
+.talk-card:hover { border-color: #8b5cf6; }
+.talk-num { font-size: 11px; color: #8b5cf6; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+.talk-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; line-height: 1.3; }
+.talk-meta { font-size: 11px; color: #555; margin-bottom: 10px; }
+.talk-notes { font-size: 12px; color: #888; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; }
+.status-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-right: 4px; }
+.s-ready { background: #1a3a1a; color: #27ae60; }
+.s-delivered { background: #1a2a3a; color: #4f6ef7; }
+.s-progress { background: #2a1a10; color: #f39c12; }
+.s-outline { background: #1a1a2a; color: #8b5cf6; }
+
+/* Buttons */
+.btn { display: inline-block; padding: 7px 14px; border-radius: 7px; border: 1px solid #2a2d3a; background: transparent; color: #888; font-size: 12px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+.btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+.btn.primary { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+.btn.primary:hover { background: #7c3aed; }
+.btn.green { background: #27ae60; border-color: #27ae60; color: #fff; }
+.btn.sm { padding: 4px 10px; font-size: 11px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* PDF library */
+.pdf-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #1e2130; }
+.pdf-row:last-child { border-bottom: none; }
+.pdf-icon { font-size: 22px; flex-shrink: 0; }
+.pdf-body { flex: 1; }
+.pdf-name { font-size: 13px; font-weight: 700; color: #fff; }
+.pdf-desc { font-size: 12px; color: #666; margin-top: 2px; }
+.pdf-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-top: 4px; }
+.tag-ref { background: #1a2a3a; color: #4f6ef7; }
+.tag-study { background: #1a3a1a; color: #27ae60; }
+.tag-ministry { background: #2a1a3a; color: #8b5cf6; }
+.tag-org { background: #2a1a10; color: #f39c12; }
+
+/* Talk builder */
+.builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 800px) { .builder-grid { grid-template-columns: 1fr; } }
+textarea { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8; font-size: 13px; padding: 10px 12px; line-height: 1.6; resize: vertical; font-family: inherit; }
+textarea:focus { outline: none; border-color: #8b5cf6; }
+input[type=text], input[type=date], select { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8; font-size: 13px; padding: 9px 12px; font-family: inherit; }
+input:focus, select:focus { outline: none; border-color: #8b5cf6; }
+label { font-size: 11px; color: #555; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 5px; }
+.form-group { margin-bottom: 14px; }
+
+/* Scripture search */
+.search-box { display: flex; gap: 10px; margin-bottom: 16px; }
+.search-box input { flex: 1; }
+.search-result { background: #13151f; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; margin-bottom: 12px; }
+.search-result .verse-ref { font-size: 14px; font-weight: 700; color: #8b5cf6; margin-bottom: 6px; }
+.search-result .verse-text { font-size: 14px; color: #ccc; line-height: 1.7; }
+.search-result .verse-link { font-size: 11px; color: #4f6ef7; margin-top: 8px; display: inline-block; text-decoration: none; }
+.search-result .verse-link:hover { text-decoration: underline; }
+.search-history-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #13151f; border-radius: 6px; margin-bottom: 4px; cursor: pointer; transition: all 0.15s; }
+.search-history-item:hover { background: #1a1d27; border-color: #8b5cf6; }
+.search-history-item .hist-ref { font-size: 13px; color: #8b5cf6; font-weight: 600; flex: 1; }
+.search-history-item .hist-time { font-size: 10px; color: #444; }
+
+/* Scripture notes */
+.scripture-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: #13151f; border-radius: 8px; margin-bottom: 8px; }
+.scripture-ref { font-size: 13px; font-weight: 700; color: #8b5cf6; width: 120px; flex-shrink: 0; }
+.scripture-note { font-size: 13px; color: #888; line-height: 1.5; flex: 1; }
+.scripture-topic { font-size: 10px; color: #4f6ef7; font-weight: 700; margin-top: 4px; }
+
+/* Congregation */
+.action-row { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-bottom: 1px solid #1e2130; }
+.action-row:last-child { border-bottom: none; }
+.action-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.action-body { flex: 1; }
+.action-name { font-size: 13px; font-weight: 700; color: #fff; }
+.action-desc { font-size: 12px; color: #666; margin-top: 2px; line-height: 1.4; }
+.action-link { margin-left: auto; flex-shrink: 0; }
+
+/* Delivery history */
+.delivery-row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #1e2130; font-size: 12px; }
+.delivery-row:last-child { border-bottom: none; }
+.delivery-date { color: #8b5cf6; width: 100px; flex-shrink: 0; font-weight: 600; }
+.delivery-cong { color: #ccc; flex: 1; }
+.delivery-note { color: #555; font-size: 11px; }
+
+/* Talk detail modal overlay */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 14px; padding: 28px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #555; font-size: 20px; cursor: pointer; }
+.modal-close:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="header-badge">JW</div>
+    <div>
+      <h1 style="display:inline">Ministry Resource Manager</h1>
+      <div class="sub">Brock Giumelli · Elder · Public Speaker</div>
+    </div>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" onclick="showPanel('dashboard')"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-section-label">Ministry</div>
+    <div class="nav-item" onclick="showPanel('talks')"><span class="icon">🎤</span> Public Talks</div>
+    <div class="nav-item" onclick="showPanel('builder')"><span class="icon">🔨</span> Talk Builder</div>
+    <div class="nav-item" onclick="showPanel('search')"><span class="icon">🔍</span> Scripture Search</div>
+    <div class="nav-item" onclick="showPanel('scriptures')"><span class="icon">📖</span> Scripture Notes</div>
+    <div class="nav-section-label">Resources</div>
+    <div class="nav-item" onclick="showPanel('library')"><span class="icon">📚</span> Study Library</div>
+    <div class="nav-item" onclick="showPanel('congregation')"><span class="icon">🏛️</span> Congregation</div>
+    <div class="nav-item" onclick="showPanel('archive')"><span class="icon">🗂️</span> Archive</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-area">
+
+    <!-- ── DASHBOARD ───────────────────────────────────────── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="section-label">Ministry Overview</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-num n-p">4</div><div class="stat-label">Talks Ready</div></div>
+        <div class="stat"><div class="stat-num n-g" id="statLibrary">0</div><div class="stat-label">Publications</div></div>
+        <div class="stat"><div class="stat-num n-o">3</div><div class="stat-label">S-147 Letters</div></div>
+        <div class="stat"><div class="stat-num n-b" id="statScriptures">0</div><div class="stat-label">Scripture Notes</div></div>
+      </div>
+
+      <!-- JW Online Platforms -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+        <a href="https://hub.jw.org/home/en" target="_blank" class="btn primary" style="flex:1;text-align:center;padding:12px 16px;font-size:13px;font-weight:700;min-width:150px">🌐 JW Hub</a>
+        <a href="https://docs.jw.org/en" target="_blank" class="btn" style="flex:1;text-align:center;padding:12px 16px;font-size:13px;font-weight:700;border-color:#8b5cf6;color:#8b5cf6;min-width:150px">📄 JW Docs</a>
+        <a href="https://stream.jw.org/home" target="_blank" class="btn" style="flex:1;text-align:center;padding:12px 16px;font-size:13px;font-weight:700;border-color:#27ae60;color:#27ae60;min-width:150px">📺 JW Stream</a>
+        <a href="https://wol.jw.org/en/wol/h/r1/lp-e" target="_blank" class="btn" style="flex:1;text-align:center;padding:12px 16px;font-size:13px;font-weight:700;border-color:#4f6ef7;color:#4f6ef7;min-width:150px">📖 WOL</a>
+      </div>
+
+      <div class="grid2">
+        <div class="card purple">
+          <div class="card-title">📅 Next Assignments</div>
+          <div class="card-body">
+            <div style="padding:8px 0;border-bottom:1px solid #1e2130">
+              <div style="font-size:13px;color:#fff;font-weight:600">Public Talk — Add next date</div>
+              <div style="font-size:12px;color:#555;margin-top:3px">Use Talk Builder to schedule next delivery</div>
+            </div>
+            <div style="padding:8px 0;border-bottom:1px solid #1e2130">
+              <div style="font-size:13px;color:#fff;font-weight:600">CLM Schedule</div>
+              <div style="font-size:12px;color:#555;margin-top:3px"><a href="../Team Inbox/JW/4. Archive/CLM Schedule - February 2026.pdf" style="color:#4f6ef7">February 2026 PDF →</a></div>
+            </div>
+            <div style="padding:8px 0">
+              <div style="font-size:13px;color:#fff;font-weight:600">Memorial Invitation</div>
+              <div style="font-size:12px;color:#555;margin-top:3px"><a href="../Team Inbox/JW/2. Actions/SC/Memorial and Special Meeting Invitation 1 - Template 1.xlsx" style="color:#4f6ef7">Template XLSX →</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card green">
+          <div class="card-title">🎤 Talk Status</div>
+          <div class="card-body">
+            <div style="padding:8px 0;border-bottom:1px solid #1e2130"><span class="status-badge s-ready">READY</span> <span style="color:#ccc">Talk 12 — The River and Its Banks</span></div>
+            <div style="padding:8px 0;border-bottom:1px solid #1e2130"><span class="status-badge s-ready">READY</span> <span style="color:#ccc">Talk 75 — Support Jehovah's Rulership</span></div>
+            <div style="padding:8px 0;border-bottom:1px solid #1e2130"><span class="status-badge s-ready">READY</span> <span style="color:#ccc">Talk 17 — Make Jehovah Your Stronghold</span></div>
+            <div style="padding:8px 0"><span class="status-badge s-outline">OUTLINE</span> <span style="color:#ccc">Talk 105 — outline only</span></div>
+          </div>
+          <div class="btn-row"><button class="btn primary sm" onclick="showPanel('talks')">View All Talks →</button></div>
+        </div>
+
+        <div class="card blue">
+          <div class="card-title">📚 Quick Reference</div>
+          <div class="card-body" style="line-height:2">
+            <a href="../Team Inbox/JW/3. Learning/nwt_E.pdf" style="color:#4f6ef7;display:block">📖 New World Translation</a>
+            <a href="../Team Inbox/JW/3. Learning/nwtsty1_E.pdf" style="color:#4f6ef7;display:block">📖 NWT Study Bible</a>
+            <a href="../Team Inbox/JW/3. Learning/it-1_E.pdf" style="color:#4f6ef7;display:block">📖 Insight Vol. 1</a>
+            <a href="../Team Inbox/JW/3. Learning/it-2_E.pdf" style="color:#4f6ef7;display:block">📖 Insight Vol. 2</a>
+            <a href="../Team Inbox/JW/3. Learning/od_E.pdf" style="color:#4f6ef7;display:block">📖 Organised to Do Jehovah's Will</a>
+          </div>
+        </div>
+
+        <div class="card orange">
+          <div class="card-title">🏛️ Congregation Actions</div>
+          <div class="card-body" style="line-height:2">
+            <a href="../Team Inbox/JW/2. Actions/Letter S 147/S-147_March 2026.pdf" style="color:#f39c12;display:block">📄 S-147 March 2026</a>
+            <a href="../Team Inbox/JW/2. Actions/Letter S 147/S-147 Feb 2026.pdf" style="color:#f39c12;display:block">📄 S-147 February 2026</a>
+            <a href="../Team Inbox/JW/2. Actions/Letter S 147/S-147 Jan 2026.pdf" style="color:#f39c12;display:block">📄 S-147 January 2026</a>
+            <a href="../Team Inbox/JW/2. Actions/SC/ACNC/2025 AIS Review.pdf" style="color:#f39c12;display:block">📄 ACNC 2025 AIS Review</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PUBLIC TALKS ────────────────────────────────────── -->
+    <div class="panel" id="panel-talks">
+      <div class="section-label">Public Talks Library</div>
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="btn primary sm" onclick="openModal('new-talk')">+ Add Talk</button>
+        <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Outlines/" target="_blank">📁 All Outlines Folder</a>
+        <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/" target="_blank">📁 Final Talks Folder</a>
+      </div>
+
+      <div class="grid2" id="talksGrid">
+        <!-- Talk 12 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 12</div>
+          <div class="talk-title">Benefiting From the Greatest Outpouring of Love</div>
+          <div class="talk-meta">Key: John 3:16, 1 John 4:9-10, Romans 5:12, Romans 8:38-39</div>
+          <div><span class="status-badge s-ready">READY</span><span class="status-badge s-delivered">DELIVERED</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/Talk_12_The_River_and_Its_Banks.docx">📄 Final Talk</a>
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Outlines/12-Chairmen.docx">📋 Chairman Outline</a>
+            <button class="btn sm" onclick="openTalkDetail(12)">Notes</button>
+            <button class="btn sm primary" onclick="showOutline(12)">View Full Outline</button>
+          </div>
+        </div>
+
+        <!-- Talk 18 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 18</div>
+          <div class="talk-title">Prayers That Are Heard by God</div>
+          <div class="talk-meta">Key: Psalm 65:2, Hebrews 11:6, 1 John 5:14, Philippians 4:6-7, 1 Peter 5:7</div>
+          <div><span class="status-badge s-outline">OUTLINE</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Outlines/!8- Chairmen.docx">📋 Chairman Outline</a>
+            <button class="btn sm" onclick="openTalkDetail(18)">Notes</button>
+            <button class="btn sm primary" onclick="showOutline(18)">View Full Outline</button>
+            <button class="btn sm green" onclick="loadOutlineToBuilder(18)">Build This Talk</button>
+          </div>
+        </div>
+
+        <!-- Talk 75 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 75</div>
+          <div class="talk-title">Is There Hope for the Dead?</div>
+          <div class="talk-meta">Key: Eccl 9:5, John 5:28-29, Acts 24:15, 1 Cor 15:20-22, Rev 21:3-4</div>
+          <div><span class="status-badge s-ready">READY</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/75-Support_Jehovahs_Rulership.docx">📄 Final Talk</a>
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Outlines/75-Chairmen.docx">📋 Chairman Outline</a>
+            <button class="btn sm" onclick="openTalkDetail(75)">Notes</button>
+            <button class="btn sm primary" onclick="showOutline(75)">View Full Outline</button>
+          </div>
+        </div>
+
+        <!-- Talk 105 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 105</div>
+          <div class="talk-title">How to Identify the True Religion</div>
+          <div class="talk-meta">Key: Matt 7:16, 2 Tim 3:16-17, Psalm 83:18, John 13:35, Matt 24:14</div>
+          <div><span class="status-badge s-outline">OUTLINE</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Outlines/105- Chairmen.docx">📋 Chairman Outline</a>
+            <button class="btn sm" onclick="openTalkDetail(105)">Notes</button>
+            <button class="btn sm primary" onclick="showOutline(105)">View Full Outline</button>
+            <button class="btn sm green" onclick="loadOutlineToBuilder(105)">Build This Talk</button>
+          </div>
+        </div>
+
+        <!-- Talk 17 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 17</div>
+          <div class="talk-title">Make Jehovah Your Stronghold</div>
+          <div class="talk-meta">Pinnacle 2026 · Theme: Trusting in Jehovah as our ultimate protection</div>
+          <div><span class="status-badge s-ready">READY</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/17-Make_Jehovah_Your_Stronghold_Pinnacle_2026.docx">📄 Final Talk</a>
+            <button class="btn sm" onclick="openTalkDetail(17)">Notes</button>
+          </div>
+        </div>
+
+        <!-- Talk 3 -->
+        <div class="talk-card">
+          <div class="talk-num">Talk No. 3</div>
+          <div class="talk-title">Why Should You Trust the Bible?</div>
+          <div class="talk-meta">Delivered Central Congregation · January 2026</div>
+          <div><span class="status-badge s-delivered">DELIVERED</span></div>
+          <div class="btn-row">
+            <a class="btn sm" href="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/No 3 Complete Central Jan 2026.docx">📄 Final Talk</a>
+            <button class="btn sm" onclick="openTalkDetail(3)">Notes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery History -->
+      <div class="section-gap">
+        <div class="section-label">Delivery History</div>
+        <div class="card">
+          <div class="delivery-row"><div class="delivery-date">Jan 2026</div><div class="delivery-cong">Central Congregation</div><div class="delivery-note">Talk 3 — Why Should You Trust the Bible?</div></div>
+          <div id="deliveryHistory"></div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid #1e2130">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="date" id="newDelDate" style="width:150px">
+              <input type="text" id="newDelCong" placeholder="Congregation name" style="flex:1;min-width:150px">
+              <input type="text" id="newDelTalk" placeholder="Talk number and title" style="flex:1;min-width:150px">
+              <button class="btn sm green" onclick="addDelivery()">+ Log Delivery</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TALK BUILDER ────────────────────────────────────── -->
+    <div class="panel" id="panel-builder">
+      <div class="section-label">Talk Builder</div>
+      <div class="card purple" style="margin-bottom:20px">
+        <div class="card-title">Grace's Talk Build Framework — Trent Voiceprint</div>
+        <div class="card-body">
+          Use this workspace to build a new talk from an outline.<br><br>
+          <strong style="color:#ccc">Structure:</strong> Hook → Scripture → Explain → Apply → Reassure → Transition<br><br>
+          <strong style="color:#ccc">Trent Voiceprint Rules:</strong><br>
+          <span style="color:#8b5cf6">1.</span> Slow start (first 20 sec) — calm, deliberate, short sentences<br>
+          <span style="color:#8b5cf6">2.</span> Pause after reading scriptures (1-2 sec) and before application<br>
+          <span style="color:#8b5cf6">3.</span> "Warm authority" — confident without heavy ("Notice what Jehovah is doing here...")<br>
+          <span style="color:#8b5cf6">4.</span> Before each scripture: who is speaking, what's happening, why it matters now<br>
+          <span style="color:#8b5cf6">5.</span> After reading: plain meaning → one simple application → Jehovah-focus<br>
+          <span style="color:#8b5cf6">6.</span> "Jesus-like line" at least once per section — inviting, personal, steady comfort<br>
+          <span style="color:#8b5cf6">7.</span> Natural transitions ("That leads to a question...", "Now here's the encouraging part...")<br>
+          <span style="color:#8b5cf6">8.</span> End sections with a short landing line + one practical next step<br><br>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn sm" href="../Team Inbox/JW/2. Actions/Framework/JW Public Talk Build.txt" style="color:#8b5cf6" target="_blank">📄 Full Build Framework</a>
+            <a class="btn sm" href="../Team%20Inbox/JW/2.%20Actions/Framework/Brock%27s%20Master%20Prompt%20%E2%80%94%20JW%20Elder%20Sp.txt" style="color:#8b5cf6" target="_blank">📄 Master Elder Speaker Prompt</a>
+            <button class="btn sm primary" onclick="copyTalkPrompt()">Copy Build Prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Talk Number & Title</label>
+        <input type="text" id="builderTitle" placeholder="e.g. Talk 105 — How to Live Now and Live Forever">
+      </div>
+
+      <div class="builder-grid">
+        <div>
+          <div class="form-group">
+            <label>Introduction — Hook & Theme Statement</label>
+            <textarea id="builderIntro" rows="5" placeholder="Open with something that grabs attention — a question, illustration, or real-life scenario. Then state the theme of the talk clearly."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Main Point 1 — Scripture & Development</label>
+            <textarea id="builderP1" rows="6" placeholder="Scripture reference + what it teaches + illustration or example that makes it real..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Main Point 2 — Scripture & Development</label>
+            <textarea id="builderP2" rows="6" placeholder="Scripture reference + development + transition to next point..."></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label>Main Point 3 — Scripture & Development</label>
+            <textarea id="builderP3" rows="6" placeholder="Scripture reference + development..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Conclusion — Application & Invitation</label>
+            <textarea id="builderConc" rows="5" placeholder="Bring it back to the audience. What should they do differently? End with an invitation or call to action that connects to the Kingdom message."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Key Scriptures (list all)</label>
+            <textarea id="builderScriptures" rows="4" placeholder="e.g. Psalm 46:1, Isaiah 33:2, Romans 8:38-39..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Illustrations / Stories</label>
+            <textarea id="builderIllustrations" rows="4" placeholder="List any illustrations, examples, or experiences you plan to use..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Research Notes / Additional Material</label>
+        <textarea id="builderNotes" rows="4" placeholder="Anything else — Insight references, cross-scriptures, background material..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveTalkBuild()">Save Talk Build</button>
+        <button class="btn" onclick="clearBuild()">Clear</button>
+        <span id="builderSaveStatus" style="font-size:12px;color:#27ae60;margin-left:10px"></span>
+      </div>
+      <div id="savedBuilds" style="margin-top:24px"></div>
+    </div>
+
+    <!-- ── SCRIPTURE SEARCH ────────────────────────────────── -->
+    <div class="panel" id="panel-search">
+      <div class="section-label">Scripture Search — NWT Online</div>
+      <div class="card purple">
+        <div class="card-title">Look up any scripture from the New World Translation</div>
+        <div class="card-sub">Type a reference (e.g. "Psalm 83:18", "John 3:16") or a keyword to search wol.jw.org</div>
+        <div class="search-box" style="margin-top:14px">
+          <input type="text" id="scrSearchInput" placeholder="e.g. Psalm 83:18, Romans 8:28, or search a keyword..." onkeydown="if(event.key==='Enter')searchScripture()">
+          <button class="btn primary" onclick="searchScripture()">Look Up</button>
+          <button class="btn" onclick="searchKeyword()">Search WOL</button>
+        </div>
+      </div>
+
+      <div id="searchResults"></div>
+
+      <div class="section-gap">
+        <div class="section-label">Recent Lookups</div>
+        <div id="searchHistory"></div>
+      </div>
+    </div>
+
+    <!-- ── SCRIPTURE NOTES ────────────────────────────────── -->
+    <div class="panel" id="panel-scriptures">
+      <div class="section-label">Scripture Notes & Research</div>
+      <div class="card purple" style="margin-bottom:20px">
+        <div class="card-title">Save key scriptures with your notes for use in talks and ministry</div>
+        <div class="grid2" style="margin-top:14px;gap:10px">
+          <div>
+            <div class="form-group"><label>Scripture Reference</label><input type="text" id="scrRef" placeholder="e.g. Psalm 83:18"></div>
+            <div class="form-group"><label>Topic / Tag</label><input type="text" id="scrTopic" placeholder="e.g. Sovereignty, Faith, Kingdom"></div>
+          </div>
+          <div>
+            <div class="form-group"><label>Your Note</label><textarea id="scrNote" rows="4" placeholder="Key point from this scripture — how you'd use it in a talk or conversation..."></textarea></div>
+          </div>
+        </div>
+        <button class="btn primary sm" onclick="addScripture()">+ Save Scripture Note</button>
+      </div>
+
+      <div class="form-group" style="max-width:300px">
+        <input type="text" id="scrSearch" placeholder="Search scriptures..." oninput="renderScriptures()">
+      </div>
+      <div id="scriptureList"></div>
+    </div>
+
+    <!-- ── STUDY LIBRARY ──────────────────────────────────── -->
+    <div class="panel" id="panel-library">
+      <div class="section-label">Study Library — Complete WOL + Local PDFs</div>
+
+      <!-- Search bar -->
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <input type="text" id="libSearch" placeholder="Search all publications..." oninput="filterLibrary()" style="flex:1;min-width:200px">
+        <select id="libFilter" onchange="filterLibrary()" style="width:180px">
+          <option value="all">All Categories</option>
+          <option value="bible">Bible & Reference</option>
+          <option value="books">Books</option>
+          <option value="brochures">Brochures & Tracts</option>
+          <option value="magazines">Magazines</option>
+          <option value="meeting">Meeting Workbooks</option>
+          <option value="ministry">Ministry & Study</option>
+          <option value="organisation">Organisation & Elders</option>
+          <option value="speaking">Teaching & Speaking</option>
+          <option value="videos">Videos & Media</option>
+        </select>
+        <a class="btn primary" href="https://wol.jw.org/en/wol/library/r1/lp-e/all-publications" target="_blank">Browse Full WOL Library</a>
+      </div>
+      <div style="font-size:11px;color:#444;margin-bottom:16px" id="libCount"></div>
+
+      <div id="libraryGrid"></div>
+
+      <!-- JW Library Backup -->
+      <div class="card blue" style="margin-top:20px">
+        <div class="card-title">💾 JW Library Backup</div>
+        <div class="card-body" style="margin-bottom:12px">Personal JW Library data backup — highlights, notes, bookmarks, study marks.</div>
+        <a class="btn sm" href="../Team Inbox/JW/2. Actions/JW Backup/UserdataBackup_2026-02-14_BROCK.jwlibrary">📂 Backup File (14 Feb 2026)</a>
+      </div>
+    </div>
+
+    <!-- ── CONGREGATION ────────────────────────────────────── -->
+    <div class="panel" id="panel-congregation">
+      <div class="section-label">Congregation — Actions & Administration</div>
+
+      <!-- Online Tools -->
+      <div class="card blue" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:14px">🌐 JW Online Platforms</div>
+        <div class="action-row">
+          <div class="action-icon">🌐</div>
+          <div class="action-body"><div class="action-name">JW Hub</div><div class="action-desc">Central hub — announcements, tools, congregation management</div></div>
+          <div class="action-link"><a class="btn sm primary" href="https://hub.jw.org/home/en" target="_blank">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📄</div>
+          <div class="action-body"><div class="action-name">JW Docs</div><div class="action-desc">Document workspace — letters, forms, congregation files</div></div>
+          <div class="action-link"><a class="btn sm" href="https://docs.jw.org/en" target="_blank" style="border-color:#8b5cf6;color:#8b5cf6">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📺</div>
+          <div class="action-body"><div class="action-name">JW Stream</div><div class="action-desc">Streaming — meetings, talks, conventions, music</div></div>
+          <div class="action-link"><a class="btn sm" href="https://stream.jw.org/home" target="_blank" style="border-color:#27ae60;color:#27ae60">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📖</div>
+          <div class="action-body"><div class="action-name">Watchtower Online Library</div><div class="action-desc">Full scripture search, publications, research</div></div>
+          <div class="action-link"><a class="btn sm" href="https://wol.jw.org/en/wol/h/r1/lp-e" target="_blank" style="border-color:#4f6ef7;color:#4f6ef7">Open →</a></div>
+        </div>
+      </div>
+
+      <div class="card orange" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:14px">📄 S-147 Monthly Letters</div>
+        <div class="action-row">
+          <div class="action-icon">📄</div>
+          <div class="action-body"><div class="action-name">S-147 March 2026</div><div class="action-desc">Monthly branch letter — March</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/2. Actions/Letter S 147/S-147_March 2026.pdf">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📄</div>
+          <div class="action-body"><div class="action-name">S-147 February 2026</div><div class="action-desc">Monthly branch letter — February</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/2. Actions/Letter S 147/S-147 Feb 2026.pdf">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📄</div>
+          <div class="action-body"><div class="action-name">S-147 January 2026</div><div class="action-desc">Monthly branch letter — January</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/2. Actions/Letter S 147/S-147 Jan 2026.pdf">Open →</a></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:14px">🏛️ Service Committee (SC)</div>
+        <div class="action-row">
+          <div class="action-icon">📋</div>
+          <div class="action-body"><div class="action-name">Memorial & Special Meeting Invitation — Template</div><div class="action-desc">XLSX template for Memorial invitation printing</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/2. Actions/SC/Memorial and Special Meeting Invitation 1 - Template 1.xlsx">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📊</div>
+          <div class="action-body"><div class="action-name">ACNC 2025 AIS Review</div><div class="action-desc">Annual Information Statement review for charity registration</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/2. Actions/SC/ACNC/2025 AIS Review.pdf">Open →</a></div>
+        </div>
+      </div>
+
+      <div class="card green" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:14px">📅 Meeting Schedule</div>
+        <div class="action-row">
+          <div class="action-icon">📅</div>
+          <div class="action-body"><div class="action-name">CLM Schedule — February 2026</div><div class="action-desc">Christian Life and Ministry meeting schedule</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/4. Archive/CLM Schedule - February 2026.pdf">Open →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">📅</div>
+          <div class="action-body"><div class="action-name">Congregation Calendar (ICS)</div><div class="action-desc">Import into Google Calendar / Apple Calendar</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/1. Projects/calendar.ics">Download ICS →</a></div>
+        </div>
+      </div>
+
+      <!-- Congregation Notes -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">📝 Congregation Notes</div>
+        <textarea id="congNotes" rows="6" placeholder="Meeting notes, follow-up actions, shepherding calls, elder meeting minutes..." oninput="saveCongNotes()"></textarea>
+        <div style="font-size:11px;color:#444;margin-top:6px">Auto-saves as you type</div>
+      </div>
+    </div>
+
+    <!-- ── ARCHIVE ─────────────────────────────────────────── -->
+    <div class="panel" id="panel-archive">
+      <div class="section-label">Archive</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:14px">📦 Convention & Assembly Materials</div>
+        <div class="action-row">
+          <div class="action-icon">🎪</div>
+          <div class="action-body"><div class="action-name">2025–2026 Circuit Assembly — "Hear What the Spirit Says"</div><div class="action-desc">Full CA programme archive (ZIP)</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/4. Archive/2025-2026 CA BR Hear What the Spirit Says to the Congregations.zip">Download →</a></div>
+        </div>
+        <div class="action-row">
+          <div class="action-icon">🎬</div>
+          <div class="action-body"><div class="action-name">JW Broadcasting — Video (jwb-098 Aug)</div><div class="action-desc">Monthly broadcast video — August episode</div></div>
+          <div class="action-link"><a class="btn sm" href="../Team Inbox/JW/4. Archive/jwb-098_E_08_r720P.mp4">Play →</a></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">🖼️ Talk Images</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="text-align:center">
+            <img src="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/1-12.png" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2d3a" onerror="this.style.display='none'">
+            <div style="font-size:11px;color:#555;margin-top:4px">Talk 12 — Image 1</div>
+          </div>
+          <div style="text-align:center">
+            <img src="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/2-12.jpg" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2d3a" onerror="this.style.display='none'">
+            <div style="font-size:11px;color:#555;margin-top:4px">Talk 12 — Image 2</div>
+          </div>
+          <div style="text-align:center">
+            <img src="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/PT 75 Image 1.jpg" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2d3a" onerror="this.style.display='none'">
+            <div style="font-size:11px;color:#555;margin-top:4px">Talk 75 — Image 1</div>
+          </div>
+          <div style="text-align:center">
+            <img src="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/PT 75 Image 2.jpg" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2d3a" onerror="this.style.display='none'">
+            <div style="font-size:11px;color:#555;margin-top:4px">Talk 75 — Image 2</div>
+          </div>
+          <div style="text-align:center">
+            <img src="../Team Inbox/JW/1. Projects/Public Talk/Final Talk/PT 75 Image 3.jpg" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2d3a" onerror="this.style.display='none'">
+            <div style="font-size:11px;color:#555;margin-top:4px">Talk 75 — Image 3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-area -->
+</div><!-- end layout -->
+
+<!-- Talk detail modal -->
+<div class="modal-overlay" id="talkModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE = 'jwLibrary';
+let data = JSON.parse(localStorage.getItem(STORAGE) || '{}');
+if (!data.scriptures) data.scriptures = [];
+if (!data.builds) data.builds = [];
+if (!data.deliveries) data.deliveries = [];
+if (!data.talkNotes) data.talkNotes = {};
+if (!data.congNotes) data.congNotes = '';
+function save() { localStorage.setItem(STORAGE, JSON.stringify(data)); }
+
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(item => { if (item.getAttribute('onclick').includes("'" + id + "'")) item.classList.add('active'); });
+  if (id === 'search') renderSearchHistory();
+  if (id === 'library') filterLibrary();
+  if (id === 'scriptures') renderScriptures();
+  if (id === 'builder') renderSavedBuilds();
+  if (id === 'congregation') document.getElementById('congNotes').value = data.congNotes || '';
+}
+
+// ── SCRIPTURES ────────────────────────────────────────────────────────────────
+function addScripture() {
+  const ref = document.getElementById('scrRef').value.trim();
+  const topic = document.getElementById('scrTopic').value.trim();
+  const note = document.getElementById('scrNote').value.trim();
+  if (!ref) return;
+  data.scriptures.unshift({ ref, topic, note, id: Date.now() });
+  save();
+  document.getElementById('scrRef').value = '';
+  document.getElementById('scrTopic').value = '';
+  document.getElementById('scrNote').value = '';
+  renderScriptures();
+  document.getElementById('statScriptures').textContent = data.scriptures.length;
+}
+
+function deleteScripture(id) {
+  data.scriptures = data.scriptures.filter(s => s.id !== id);
+  save();
+  renderScriptures();
+  document.getElementById('statScriptures').textContent = data.scriptures.length;
+}
+
+function renderScriptures() {
+  document.getElementById('statScriptures').textContent = data.scriptures.length;
+  const search = (document.getElementById('scrSearch')?.value || '').toLowerCase();
+  const filtered = data.scriptures.filter(s =>
+    s.ref.toLowerCase().includes(search) ||
+    s.topic.toLowerCase().includes(search) ||
+    s.note.toLowerCase().includes(search)
+  );
+  const el = document.getElementById('scriptureList');
+  if (!filtered.length) { el.innerHTML = '<div style="color:#444;font-size:13px;padding:12px 0">No scripture notes yet. Add one above.</div>'; return; }
+  el.innerHTML = filtered.map(s => `<div class="scripture-row">
+    <div>
+      <div class="scripture-ref">${s.ref}</div>
+      <div class="scripture-topic">${s.topic || ''}</div>
+    </div>
+    <div class="scripture-note">${s.note}</div>
+    <button onclick="deleteScripture(${s.id})" style="background:none;border:none;color:#444;cursor:pointer;font-size:14px;flex-shrink:0" title="Delete">✕</button>
+  </div>`).join('');
+}
+
+// ── TALK BUILDER ──────────────────────────────────────────────────────────────
+function saveTalkBuild() {
+  const title = document.getElementById('builderTitle').value.trim();
+  if (!title) { alert('Add a talk title first'); return; }
+  const build = {
+    id: Date.now(),
+    title,
+    intro: document.getElementById('builderIntro').value,
+    p1: document.getElementById('builderP1').value,
+    p2: document.getElementById('builderP2').value,
+    p3: document.getElementById('builderP3').value,
+    conc: document.getElementById('builderConc').value,
+    scriptures: document.getElementById('builderScriptures').value,
+    illustrations: document.getElementById('builderIllustrations').value,
+    notes: document.getElementById('builderNotes').value,
+    savedAt: new Date().toLocaleDateString('en-AU')
+  };
+  const existing = data.builds.findIndex(b => b.title === title);
+  if (existing >= 0) data.builds[existing] = build;
+  else data.builds.unshift(build);
+  save();
+  document.getElementById('builderSaveStatus').textContent = '✓ Saved ' + build.savedAt;
+  renderSavedBuilds();
+}
+
+function clearBuild() {
+  ['builderTitle','builderIntro','builderP1','builderP2','builderP3','builderConc','builderScriptures','builderIllustrations','builderNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('builderSaveStatus').textContent = '';
+}
+
+function loadBuild(id) {
+  const b = data.builds.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('builderTitle').value = b.title;
+  document.getElementById('builderIntro').value = b.intro || '';
+  document.getElementById('builderP1').value = b.p1 || '';
+  document.getElementById('builderP2').value = b.p2 || '';
+  document.getElementById('builderP3').value = b.p3 || '';
+  document.getElementById('builderConc').value = b.conc || '';
+  document.getElementById('builderScriptures').value = b.scriptures || '';
+  document.getElementById('builderIllustrations').value = b.illustrations || '';
+  document.getElementById('builderNotes').value = b.notes || '';
+}
+
+function deleteBuild(id) {
+  data.builds = data.builds.filter(b => b.id !== id);
+  save();
+  renderSavedBuilds();
+}
+
+function renderSavedBuilds() {
+  const el = document.getElementById('savedBuilds');
+  if (!data.builds.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="section-label" style="margin-top:0">Saved Talk Builds</div>` +
+    data.builds.map(b => `<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#fff">${b.title}</div><div style="font-size:11px;color:#555">Saved ${b.savedAt}</div></div>
+      <button class="btn sm" onclick="loadBuild(${b.id})">Load</button>
+      <button class="btn sm" onclick="deleteBuild(${b.id})" style="color:#e74c3c;border-color:#3a1a1a">Delete</button>
+    </div>`).join('');
+}
+
+// ── DELIVERY HISTORY ──────────────────────────────────────────────────────────
+function addDelivery() {
+  const date = document.getElementById('newDelDate').value;
+  const cong = document.getElementById('newDelCong').value.trim();
+  const talk = document.getElementById('newDelTalk').value.trim();
+  if (!cong || !talk) return;
+  data.deliveries.unshift({ date, cong, talk, id: Date.now() });
+  save();
+  document.getElementById('newDelDate').value = '';
+  document.getElementById('newDelCong').value = '';
+  document.getElementById('newDelTalk').value = '';
+  renderDeliveries();
+}
+
+function renderDeliveries() {
+  const el = document.getElementById('deliveryHistory');
+  if (!data.deliveries.length) { el.innerHTML = ''; return; }
+  el.innerHTML = data.deliveries.map(d => `<div class="delivery-row">
+    <div class="delivery-date">${d.date || '—'}</div>
+    <div class="delivery-cong">${d.cong}</div>
+    <div class="delivery-note">${d.talk}</div>
+    <button onclick="deleteDelivery(${d.id})" style="background:none;border:none;color:#444;cursor:pointer;margin-left:8px">✕</button>
+  </div>`).join('');
+}
+
+function deleteDelivery(id) {
+  data.deliveries = data.deliveries.filter(d => d.id !== id);
+  save();
+  renderDeliveries();
+}
+
+// ── TALK NOTES MODAL ──────────────────────────────────────────────────────────
+function openTalkDetail(num) {
+  const titles = { 12:"Benefiting From the Greatest Outpouring of Love", 18:"Prayers That Are Heard by God", 75:"Is There Hope for the Dead?", 105:"How to Identify the True Religion", 17:'Make Jehovah Your Stronghold', 3:'Why Should You Trust the Bible?' };
+  const notes = data.talkNotes[num] || '';
+  document.getElementById('modalContent').innerHTML = `
+    <div style="font-size:11px;color:#8b5cf6;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Talk No. ${num}</div>
+    <div style="font-size:18px;font-weight:800;color:#fff;margin-bottom:16px">${titles[num] || 'Talk ' + num}</div>
+    <div style="margin-bottom:8px"><label>Notes & Preparation</label></div>
+    <textarea id="talkNoteArea" rows="10" style="width:100%" placeholder="Key scriptures, illustrations, personal experiences to include, timing notes, congregation reactions...">${notes}</textarea>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn primary" onclick="saveTalkNote(${num})">Save Notes</button>
+      <button class="btn" onclick="closeModal()">Close</button>
+      <span id="talkNoteSaved" style="font-size:12px;color:#27ae60;margin-left:10px"></span>
+    </div>`;
+  document.getElementById('talkModal').classList.add('open');
+}
+
+function saveTalkNote(num) {
+  data.talkNotes[num] = document.getElementById('talkNoteArea').value;
+  save();
+  document.getElementById('talkNoteSaved').textContent = '✓ Saved';
+}
+
+function openModal(type) {
+  if (type === 'new-talk') {
+    document.getElementById('modalContent').innerHTML = `
+      <div style="font-size:18px;font-weight:800;color:#fff;margin-bottom:20px">Add Talk to Library</div>
+      <div class="form-group"><label>Talk Number</label><input type="text" id="newTalkNum" placeholder="e.g. 44"></div>
+      <div class="form-group"><label>Talk Title</label><input type="text" id="newTalkTitle" placeholder="e.g. Jesus Christ — Proof of God's Love"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="newTalkStatus">
+          <option value="s-outline">Outline Only</option>
+          <option value="s-progress">In Progress</option>
+          <option value="s-ready">Ready</option>
+          <option value="s-delivered">Delivered</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="newTalkNotes" rows="4" placeholder="Key scriptures, theme, any notes..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveNewTalk()">Add Talk</button>
+        <button class="btn" onclick="closeModal()">Cancel</button>
+      </div>`;
+    document.getElementById('talkModal').classList.add('open');
+  }
+}
+
+function saveNewTalk() {
+  const num = document.getElementById('newTalkNum').value.trim();
+  const title = document.getElementById('newTalkTitle').value.trim();
+  const status = document.getElementById('newTalkStatus').value;
+  const notes = document.getElementById('newTalkNotes').value.trim();
+  if (!num || !title) return;
+  if (!data.customTalks) data.customTalks = [];
+  data.customTalks.unshift({ num, title, status, notes, id: Date.now() });
+  save();
+  renderCustomTalks();
+  closeModal();
+}
+
+function renderCustomTalks() {
+  if (!data.customTalks || !data.customTalks.length) return;
+  const grid = document.getElementById('talksGrid');
+  const existing = data.customTalks.map(t => `<div class="talk-card">
+    <div class="talk-num">Talk No. ${t.num}</div>
+    <div class="talk-title">${t.title}</div>
+    <div><span class="status-badge ${t.status}">${t.status.replace('s-','').toUpperCase()}</span></div>
+    <div class="talk-notes">${t.notes}</div>
+    <div class="btn-row">
+      <button class="btn sm primary" onclick="showPanel('builder')">Build →</button>
+      <button class="btn sm" style="color:#e74c3c" onclick="deleteCustomTalk(${t.id})">Remove</button>
+    </div>
+  </div>`).join('');
+  // Append to grid
+  const marker = document.getElementById('customTalksMarker');
+  if (marker) marker.innerHTML = existing;
+  else {
+    const div = document.createElement('div');
+    div.id = 'customTalksMarker';
+    div.innerHTML = existing;
+    grid.appendChild(div);
+  }
+}
+
+function deleteCustomTalk(id) {
+  data.customTalks = data.customTalks.filter(t => t.id !== id);
+  save();
+  renderCustomTalks();
+}
+
+function closeModal() {
+  document.getElementById('talkModal').classList.remove('open');
+}
+
+// ── CONGREGATION NOTES ────────────────────────────────────────────────────────
+function saveCongNotes() {
+  data.congNotes = document.getElementById('congNotes').value;
+  save();
+}
+
+// ── WOL LIBRARY DATABASE ──────────────────────────────────────────────────────
+const WOL = 'https://wol.jw.org/en/wol';
+const JW = 'https://www.jw.org/en/library';
+const LOCAL = '../Team Inbox/JW/3. Learning/';
+
+const LIBRARY = [
+  // ── BIBLE & REFERENCE ──
+  { name:'New World Translation (nwt)', cat:'bible', desc:'Complete Bible — primary text', wol:`${WOL}/binav/r1/lp-e/nwtsty`, local:`${LOCAL}nwt_E.pdf`, icon:'📖' },
+  { name:'NWT Study Bible (nwtsty)', cat:'bible', desc:'Study edition with footnotes, appendices, cross-references', wol:`${WOL}/binav/r1/lp-e/nwtsty`, local:`${LOCAL}nwtsty1_E.pdf`, icon:'📖' },
+  { name:'Insight on the Scriptures Vol 1 (it-1)', cat:'bible', desc:'Bible encyclopaedia — people, places, subjects A-J', wol:`${WOL}/publication/r1/lp-e/it-1`, local:`${LOCAL}it-1_E.pdf`, icon:'📚' },
+  { name:'Insight on the Scriptures Vol 2 (it-2)', cat:'bible', desc:'Bible encyclopaedia — K-Z', wol:`${WOL}/publication/r1/lp-e/it-2`, local:`${LOCAL}it-2_E.pdf`, icon:'📚' },
+  { name:'All Scripture Is Inspired (si)', cat:'bible', desc:'Book-by-book Bible overview — writer, date, content of each book', wol:`${WOL}/publication/r1/lp-e/si`, icon:'📖' },
+  { name:'"Bearing Thorough Witness" About God\'s Kingdom (bt)', cat:'bible', desc:'Commentary on the book of Acts', wol:`${WOL}/publication/r1/lp-e/bt`, icon:'📖' },
+  { name:'Come Be My Follower (cf)', cat:'bible', desc:'Detailed study of Jesus\' life and ministry', wol:`${WOL}/publication/r1/lp-e/cf`, icon:'📖' },
+  { name:'Draw Close to Jehovah (cl)', cat:'bible', desc:'Study of Jehovah\'s qualities — power, justice, wisdom, love', wol:`${WOL}/publication/r1/lp-e/cl`, icon:'📖' },
+  { name:'God\'s Word for Us Through Jeremiah (jr)', cat:'bible', desc:'Commentary on Jeremiah', wol:`${WOL}/publication/r1/lp-e/jr`, icon:'📖' },
+  { name:'Pure Worship of Jehovah — Restored At Last! (rr)', cat:'bible', desc:'Commentary on Ezekiel', wol:`${WOL}/publication/r1/lp-e/rr`, icon:'📖' },
+  { name:'Imitate Their Faith (ia)', cat:'bible', desc:'Stories of faithful men and women from the Bible', wol:`${WOL}/publication/r1/lp-e/ia`, icon:'📖' },
+
+  // ── BOOKS ──
+  { name:'Enjoy Life Forever! — Interactive Bible Course (scl)', cat:'books', desc:'Primary Bible study textbook — used for initial Bible studies', wol:`${WOL}/publication/r1/lp-e/scl`, local:`${LOCAL}scl_E.pdf`, icon:'🌱' },
+  { name:'What Can the Bible Teach Us? (bhs)', cat:'books', desc:'Bible study book for householders', wol:`${WOL}/publication/r1/lp-e/bhs`, local:`${LOCAL}wcg_E.pdf`, icon:'📗' },
+  { name:'What Does the Bible Really Teach? (bh)', cat:'books', desc:'Classic Bible study book — core doctrines explained', wol:`${WOL}/publication/r1/lp-e/bh`, icon:'📗' },
+  { name:'Keep Yourselves in God\'s Love (lv)', cat:'books', desc:'Christian living principles — conscience, entertainment, dress', wol:`${WOL}/publication/r1/lp-e/lv`, icon:'📗' },
+  { name:'God\'s Kingdom Rules! (kr)', cat:'books', desc:'History of Jehovah\'s organisation from 1914 to present', wol:`${WOL}/publication/r1/lp-e/kr`, icon:'📗' },
+  { name:'Jehovah\'s Witnesses — Proclaimers of God\'s Kingdom (jv)', cat:'books', desc:'Comprehensive history of Jehovah\'s Witnesses', wol:`${WOL}/publication/r1/lp-e/jv`, icon:'📗' },
+  { name:'The Bible — What Is Its Message? (scr)', cat:'books', desc:'Overview of the Bible\'s message from Genesis to Revelation', wol:`${WOL}/publication/r1/lp-e/scr`, icon:'📗' },
+  { name:'Is There a Creator Who Cares About You? (ce)', cat:'books', desc:'Evidence for God\'s existence and care', wol:`${WOL}/publication/r1/lp-e/ce`, icon:'📗' },
+  { name:'Learn From the Great Teacher (lr)', cat:'books', desc:'Jesus\' teachings explained for families', wol:`${WOL}/publication/r1/lp-e/lr`, icon:'📗' },
+  { name:'My Book of Bible Stories (my)', cat:'books', desc:'116 Bible stories for children', wol:`${WOL}/publication/r1/lp-e/my`, icon:'📗' },
+  { name:'Return to Jehovah (rj)', cat:'books', desc:'Encouragement for those who are spiritually inactive', wol:`${WOL}/publication/r1/lp-e/rj`, local:`${LOCAL}rj_E (1).pdf`, icon:'🤝' },
+  { name:'Remain in God\'s Love (lvs)', cat:'books', desc:'Updated Christian living principles — practical Bible application', wol:`${WOL}/publication/r1/lp-e/lvs`, icon:'📗' },
+  { name:'How to Remain in God\'s Love (rms)', cat:'books', desc:'Bible study textbook for progressing toward baptism', wol:`${WOL}/publication/r1/lp-e/rms`, icon:'📗' },
+
+  // ── BROCHURES & TRACTS ──
+  { name:'Good News From God! (fg)', cat:'brochures', desc:'14-lesson brochure — Bible basics for the public', wol:`${WOL}/publication/r1/lp-e/fg`, icon:'📄' },
+  { name:'Listen to God and Live Forever (ll)', cat:'brochures', desc:'Simple Bible lessons with pictures', wol:`${WOL}/publication/r1/lp-e/ll`, icon:'📄' },
+  { name:'Who Are Jehovah\'s Witnesses? (jl)', cat:'brochures', desc:'Introduction brochure for the public', wol:`${WOL}/publication/r1/lp-e/jl`, icon:'📄' },
+  { name:'A Good Land to Explore (iagp)', cat:'brochures', desc:'Map brochure — Bible lands geography', wol:`${WOL}/publication/r1/lp-e/iagp`, icon:'🗺️' },
+  { name:'Jehovah\'s Witnesses and Education (ed)', cat:'brochures', desc:'Education and schooling — guidance for parents', wol:`${WOL}/publication/r1/lp-e/ed`, icon:'📄' },
+  { name:'Was Life Created? (lc)', cat:'brochures', desc:'Evidence for creation vs evolution', wol:`${WOL}/publication/r1/lp-e/lc`, icon:'📄' },
+  { name:'The Origin of Life — Five Questions Worth Asking (lf)', cat:'brochures', desc:'Science-based creation argument', wol:`${WOL}/publication/r1/lp-e/lf`, icon:'📄' },
+  { name:'Will You Follow Jehovah\'s Loving Guidance? (lmd)', cat:'brochures', desc:'Steps to dedication and baptism', wol:`${WOL}/publication/r1/lp-e/lmd`, icon:'📄' },
+
+  // ── MAGAZINES ──
+  { name:'The Watchtower (Study Edition)', cat:'magazines', desc:'Weekly congregation study articles — current month', wol:`${WOL}/library/r1/lp-e/all-publications/watchtower`, icon:'📰' },
+  { name:'The Watchtower (Public Edition)', cat:'magazines', desc:'Public edition — apologetics, Bible-based articles', wol:`${WOL}/library/r1/lp-e/all-publications/watchtower`, icon:'📰' },
+  { name:'Awake!', cat:'magazines', desc:'General-interest magazine — science, health, lifestyle, interviews', wol:`${WOL}/library/r1/lp-e/all-publications/awake`, icon:'📰' },
+
+  // ── MEETING WORKBOOKS ──
+  { name:'Our Christian Life and Ministry — Meeting Workbook', cat:'meeting', desc:'Weekly CLM meeting schedule and assignments — current month', wol:`${WOL}/library/r1/lp-e/all-publications/meeting-workbook`, icon:'📅' },
+  { name:'Examining the Scriptures Daily 2026 (es26)', cat:'meeting', desc:'Daily text — scripture and comment for each day of 2026', wol:`${WOL}/publication/r1/lp-e/es26`, local:`${LOCAL}es26_E.pdf`, icon:'📅' },
+
+  // ── MINISTRY & FIELD SERVICE ──
+  { name:'Love People — Make Disciples (lmd)', cat:'ministry', desc:'Current ministry guidebook — conducting studies, making disciples', wol:`${WOL}/publication/r1/lp-e/lmd`, local:`${LOCAL}lmd_E.pdf`, icon:'👥' },
+  { name:'Reasoning From the Scriptures (rs)', cat:'ministry', desc:'Classic topical guide — answers for field ministry objections', wol:`${WOL}/publication/r1/lp-e/rs`, icon:'🔑' },
+  { name:'Bearing Witness About the Truth (Tracts)', cat:'ministry', desc:'Full collection of ministry tracts', wol:`${WOL}/library/r1/lp-e/all-publications/tracts`, icon:'📋' },
+
+  // ── ORGANISATION & ELDERS ──
+  { name:'Organised to Do Jehovah\'s Will (od)', cat:'organisation', desc:'Congregation organisation — appointments, meetings, judicial', wol:`${WOL}/publication/r1/lp-e/od`, local:`${LOCAL}od_E.pdf`, icon:'📋' },
+  { name:'"Shepherd the Flock of God" (sfl)', cat:'organisation', desc:'Elders\' handbook — judicial cases, shepherding, congregation admin', wol:null, local:'../Team Inbox/JW/sfg_E.pdf', icon:'🔒' },
+  { name:'"Shepherd the Flock" — Australia Appendix (sfga)', cat:'organisation', desc:'Australia-specific supplement to Shepherd the Flock', wol:null, local:`${LOCAL}sfga_s-Au_E.pdf`, icon:'🔒' },
+  { name:'Correspondence Guidelines (corr)', cat:'organisation', desc:'Guidelines for congregation correspondence with the branch', wol:null, local:'../Team Inbox/JW/corr_E_20260126.pdf', icon:'📋' },
+  { name:'Circuit Overseer Visit Outline (CO-1)', cat:'organisation', desc:'Circuit overseer visit programme — Australia branch', wol:null, local:`${LOCAL}CO-1_s-BrAUS-E.pdf`, icon:'📋' },
+  { name:'A-149 Congregation Meeting Attendance', cat:'organisation', desc:'Meeting attendance tracking form', wol:null, local:`${LOCAL}A-149_E.pdf`, icon:'📊' },
+  { name:'S-178 Accounts Report', cat:'organisation', desc:'Monthly congregation accounts report', wol:null, local:`${LOCAL}S-178_E.pdf`, icon:'📊' },
+  { name:'S-179 Congregation Accounts Audit', cat:'organisation', desc:'Annual congregation accounts audit form', wol:null, local:`${LOCAL}S-179_E.pdf`, icon:'📊' },
+  { name:'S-144 Pioneer Application', cat:'organisation', desc:'Application to serve as regular or auxiliary pioneer', local:`${LOCAL}S-144_E.pdf`, wol:null, icon:'📋' },
+  { name:'S-260 Congregation Analysis Report', cat:'organisation', desc:'Annual analysis of congregation activity and needs', local:`${LOCAL}S-260_E.pdf`, wol:null, icon:'📊' },
+  { name:'S-261 Congregation Field Service Report', cat:'organisation', desc:'Monthly field service data report', local:`${LOCAL}S-261_E.pdf`, wol:null, icon:'📊' },
+
+  // ── TEACHING & SPEAKING ──
+  { name:'Benefit From Theocratic Ministry School Education (be)', cat:'speaking', desc:'Public speaking, reading, and teaching skills', wol:`${WOL}/publication/r1/lp-e/be`, local:`${LOCAL}be_E.pdf`, icon:'🎤' },
+  { name:'Apply Yourself to Reading and Teaching (th)', cat:'speaking', desc:'Current teaching handbook — 64 speaking qualities', wol:`${WOL}/publication/r1/lp-e/th`, local:`${LOCAL}th_E.pdf`, icon:'📘' },
+  { name:'Preaching and Teaching — Peace and Happiness (ph)', cat:'speaking', desc:'Public talk themes and development', wol:`${WOL}/publication/r1/lp-e/ph`, icon:'🎤' },
+
+  // ── MEETING MEDIA ──
+  { name:'Midas Mixer — Channel Equalisation (Training)', cat:'meeting', desc:'Audio/visual training — mixer channel EQ with sweep', wol:null, local:`${LOCAL}09_Midas_Mixer_Channel_Equalization_with_slight_sweep.mp4`, icon:'🎛️' },
+  { name:'M32R Mixer Training (ZIP)', cat:'meeting', desc:'Full training package for M32R mixing console', wol:null, local:`${LOCAL}15_Training-M32R_Mixer.zip`, icon:'🎛️' },
+  { name:'Connect Answers — March 23-29, 2026', cat:'meeting', desc:'Connect programme answers for current week', wol:null, local:`${LOCAL}Connect_Answers_March23-29_2026.pdf`, icon:'📝' },
+
+  // ── VIDEOS & MEDIA ──
+  { name:'JW Broadcasting — Monthly Programmes', cat:'videos', desc:'Monthly video programmes from the Governing Body', wol:null, link:'https://www.jw.org/en/library/videos/#en/mediaitems/LatestVideos', icon:'📺' },
+  { name:'JW Stream — Meetings & Events', cat:'videos', desc:'Live and recorded meetings, conventions, and events', wol:null, link:'https://stream.jw.org/home', icon:'📺' },
+  { name:'Original Songs', cat:'videos', desc:'Music videos — original Kingdom songs', wol:null, link:'https://www.jw.org/en/library/music/original-songs/', icon:'🎵' },
+  { name:'Sing to Jehovah / Sing Joyfully — Songbook', cat:'videos', desc:'Full Kingdom song lyrics and music', wol:`${WOL}/publication/r1/lp-e/snnw`, icon:'🎵' },
+  { name:'Dramatic Bible Readings', cat:'videos', desc:'Audio dramatisations of Bible accounts', wol:null, link:'https://www.jw.org/en/library/videos/#en/mediaitems/DramaticBibleReadings', icon:'🎭' },
+  { name:'Whiteboard Animations', cat:'videos', desc:'Animated videos explaining Bible principles', wol:null, link:'https://www.jw.org/en/library/videos/#en/mediaitems/WhiteboardAnimations', icon:'🎬' },
+  { name:'Convention & Assembly Videos', cat:'videos', desc:'Convention and assembly programme recordings', wol:null, link:'https://stream.jw.org/home', icon:'🎪' },
+];
+
+const CAT_LABELS = {
+  bible:'📖 Bible & Reference', books:'📗 Books', brochures:'📄 Brochures & Tracts',
+  magazines:'📰 Magazines', meeting:'📅 Meeting Workbooks', ministry:'👥 Ministry & Study',
+  organisation:'🏛️ Organisation & Elders', speaking:'🎤 Teaching & Speaking', videos:'📺 Videos & Media'
+};
+const CAT_COLORS = {
+  bible:'#4f6ef7', books:'#8b5cf6', brochures:'#27ae60', magazines:'#f39c12',
+  meeting:'#4f6ef7', ministry:'#8b5cf6', organisation:'#f39c12', speaking:'#27ae60', videos:'#e74c3c'
+};
+
+function filterLibrary() {
+  const q = (document.getElementById('libSearch')?.value || '').toLowerCase();
+  const cat = document.getElementById('libFilter')?.value || 'all';
+  const filtered = LIBRARY.filter(p => {
+    if (cat !== 'all' && p.cat !== cat) return false;
+    if (q && !p.name.toLowerCase().includes(q) && !p.desc.toLowerCase().includes(q) && !p.cat.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  renderLibrary(filtered);
+}
+
+function renderLibrary(pubs) {
+  const el = document.getElementById('libraryGrid');
+  document.getElementById('libCount').textContent = `Showing ${pubs.length} of ${LIBRARY.length} publications`;
+
+  if (!pubs.length) { el.innerHTML = '<div style="color:#444;font-size:13px;padding:20px 0">No publications match your search.</div>'; return; }
+
+  // Group by category
+  const groups = {};
+  pubs.forEach(p => {
+    if (!groups[p.cat]) groups[p.cat] = [];
+    groups[p.cat].push(p);
+  });
+
+  let html = '';
+  Object.keys(CAT_LABELS).forEach(cat => {
+    if (!groups[cat]) return;
+    const color = CAT_COLORS[cat];
+    html += `<div class="card" style="margin-bottom:16px;border-left:3px solid ${color}">
+      <div class="card-title" style="margin-bottom:14px;color:${color}">${CAT_LABELS[cat]}</div>`;
+    groups[cat].forEach(p => {
+      const wolBtn = p.wol ? `<a class="btn sm" href="${p.wol}" target="_blank" style="border-color:${color};color:${color}">Read Online</a>` : '';
+      const localBtn = p.local ? `<a class="btn sm" href="${p.local}">Open PDF</a>` : '';
+      const linkBtn = p.link ? `<a class="btn sm" href="${p.link}" target="_blank" style="border-color:${color};color:${color}">Open</a>` : '';
+      html += `<div class="pdf-row">
+        <div class="pdf-icon">${p.icon}</div>
+        <div class="pdf-body">
+          <div class="pdf-name">${p.name}</div>
+          <div class="pdf-desc">${p.desc}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">${wolBtn}${localBtn}${linkBtn}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── TALK OUTLINES (EMBEDDED) ──────────────────────────────────────────────────
+const OUTLINES = {
+  12: {
+    title: "Benefiting From the Greatest Outpouring of Love",
+    theme: "Jehovah's love expressed through the ransom sacrifice of Jesus Christ",
+    sections: [
+      { heading: "INTRODUCTION (3-4 min)", points: [
+        "Open: \"What is the greatest act of love you've ever witnessed?\"",
+        "Human love at its best reflects something far greater",
+        "Theme: Jehovah's love expressed through the ransom sacrifice",
+        "Key scriptures: John 3:16; 1 John 4:9, 10"
+      ]},
+      { heading: "MAIN POINT 1 — What Made the Ransom Necessary? (7-8 min)", points: [
+        "Adam's sin brought death to all mankind (Romans 5:12)",
+        "Humanity inherited sin — imperfection, suffering, death",
+        "No human could pay the price (Psalm 49:7, 8)",
+        "God's justice required a corresponding ransom — a perfect human life",
+        "Illustration: A debt so large no person can repay it, but someone with exact means steps forward"
+      ]},
+      { heading: "MAIN POINT 2 — What Jehovah and Jesus Did (8-10 min)", points: [
+        "Jehovah gave his only-begotten Son (John 3:16)",
+        "Jesus willingly came as a perfect human (Philippians 2:5-8)",
+        "Lived a perfect life — qualifying as corresponding ransom (1 Timothy 2:5, 6)",
+        "Death was not the end — Jehovah resurrected him (Acts 2:32)",
+        "Both acted out of love — not obligation. The cost was real."
+      ]},
+      { heading: "MAIN POINT 3 — How We Benefit (8-10 min)", points: [
+        "Present: Forgiveness of sins (Acts 10:43; Ephesians 1:7)",
+        "Present: Clean conscience and peace with God (Romans 5:1)",
+        "Future: Resurrection of the dead (John 5:28, 29; Acts 24:15)",
+        "Future: Eternal life — paradise earth (Luke 23:43; Revelation 21:3, 4)",
+        "Illustration: A gift offered freely — but we must reach out and take it"
+      ]},
+      { heading: "MAIN POINT 4 — How We Respond (5-6 min)", points: [
+        "Faith means acting on it (James 2:17)",
+        "Learning about Jehovah and Jesus (John 17:3)",
+        "Prayer — directly thanking Jehovah",
+        "The Memorial — most important meeting (1 Corinthians 11:23-26)",
+        "Invitation: invite neighbours and workmates"
+      ]},
+      { heading: "CONCLUSION (2-3 min)", points: [
+        "Jehovah's love is not abstract — it cost him something real",
+        "The ransom is available to everyone",
+        "Closing: Romans 8:38, 39 — nothing can separate us from God's love",
+        "Invitation: keep attending, keep learning, keep drawing close"
+      ]}
+    ],
+    scriptures: ["John 3:16","1 John 4:9-10","Romans 5:12","Psalm 49:7-8","Philippians 2:5-8","1 Timothy 2:5-6","Acts 2:32","Acts 10:43","Ephesians 1:7","Romans 5:1","John 5:28-29","Acts 24:15","Revelation 21:3-4","James 2:17","John 17:3","1 Corinthians 11:23-26","Romans 8:38-39"]
+  },
+  18: {
+    title: "Prayers That Are Heard by God",
+    theme: "Understanding what makes prayer meaningful and effective",
+    sections: [
+      { heading: "INTRODUCTION (3-4 min)", points: [
+        "\"Have you ever wondered if your prayers actually reach God?\"",
+        "Many people pray but feel uncertain whether they are heard",
+        "Key scripture: Psalm 65:2 — \"O Hearer of prayer, to you all people will come\""
+      ]},
+      { heading: "MAIN POINT 1 — Does God Really Hear Prayer? (6-7 min)", points: [
+        "Jehovah is the \"Hearer of prayer\" — part of his identity",
+        "He is not distant or disinterested (Acts 17:27)",
+        "Hannah — 1 Samuel 1:10-17 (heard in desperation)",
+        "Hezekiah — 2 Kings 19:14-19 (heard in national crisis)",
+        "The model prayer — Matthew 6:9-13",
+        "Prayer is communication with a person, not a ritual"
+      ]},
+      { heading: "MAIN POINT 2 — What God Requires of Those Who Pray (8-10 min)", points: [
+        "Faith: Must believe God exists and rewards seekers (Hebrews 11:6)",
+        "Sincerity: God sees the heart (1 Samuel 16:7; Matthew 6:7)",
+        "Alignment with God's will (1 John 5:14)",
+        "In Jesus' name — he is our mediator (1 Timothy 2:5; John 14:13-14)",
+        "Clean conscience — sin blocks prayer (Psalm 66:18)"
+      ]},
+      { heading: "MAIN POINT 3 — What We Can Pray About (7-8 min)", points: [
+        "Daily needs (Matthew 6:11)",
+        "Forgiveness (Matthew 6:12; 1 John 1:9)",
+        "Guidance (Proverbs 3:5-6; Psalm 32:8)",
+        "Strength in trials (Philippians 4:6-7)",
+        "Help for others — intercessory prayer (Colossians 4:12)",
+        "God's name and Kingdom (Matthew 6:9-10)",
+        "Illustration: A loving parent — what topic is too small?"
+      ]},
+      { heading: "MAIN POINT 4 — Confidence in God's Answers (5-6 min)", points: [
+        "God always answers — but not always as expected (Yes / Wait / No)",
+        "The spirit helps when we don't know how to pray (Romans 8:26-27)",
+        "Peace follows genuine prayer (Philippians 4:6-7)",
+        "Answers may come through the Bible, brothers, or circumstances",
+        "Goal: not to change God's mind but to align our heart with his"
+      ]},
+      { heading: "CONCLUSION (3 min)", points: [
+        "Jehovah is genuinely the Hearer of prayer — he invites us to come",
+        "Prayer is a privilege — direct access to the Creator",
+        "Closing: 1 Peter 5:7 — \"Throw all your anxiety on him, because he cares for you\"",
+        "If you have never spoken to Jehovah in prayer — you can start today"
+      ]}
+    ],
+    scriptures: ["Psalm 65:2","Acts 17:27","1 Samuel 1:10-17","2 Kings 19:14-19","Matthew 6:9-13","Hebrews 11:6","1 Samuel 16:7","1 John 5:14","1 Timothy 2:5","John 14:13-14","Psalm 66:18","Philippians 4:6-7","Romans 8:26-27","1 Peter 5:7"]
+  },
+  75: {
+    title: "Is There Hope for the Dead?",
+    theme: "The Bible's real hope — the resurrection",
+    sections: [
+      { heading: "INTRODUCTION (3-4 min)", points: [
+        "\"Every one of us has lost someone — or will\"",
+        "Death raises the deepest questions: Where do they go? Will I see them again?",
+        "Goal: examine what the Bible actually teaches — and why it is a real hope"
+      ]},
+      { heading: "MAIN POINT 1 — What Happens When We Die? (6-7 min)", points: [
+        "Ecclesiastes 9:5, 10 — \"The dead know nothing at all\"",
+        "Genesis 3:19 — we return to dust",
+        "Death compared to sleep (John 11:11-14; 1 Thessalonians 4:13)",
+        "Common beliefs examined: immortal soul, hellfire, purgatory — not scriptural",
+        "If death is sleep, resurrection becomes meaningful — you wake up"
+      ]},
+      { heading: "MAIN POINT 2 — What Is the Resurrection Hope? (8-9 min)", points: [
+        "Job 14:13-15 — \"You will call and I will answer\"",
+        "Isaiah 26:19 — the dead will rise",
+        "John 5:28-29 — \"all in memorial tombs will hear his voice\"",
+        "Luke 23:43 — paradise (garden/park — earthly setting)",
+        "Acts 24:15 — resurrection of righteous AND unrighteous",
+        "Jesus' resurrection as proof (1 Corinthians 15:3-8; Acts 2:32)"
+      ]},
+      { heading: "MAIN POINT 3 — Who Will Be Resurrected? (7-8 min)", points: [
+        "Heavenly: 144,000 reign with Christ (Revelation 14:1-3; 20:6)",
+        "Earthly: the vast majority (Revelation 20:13)",
+        "Righteous AND unrighteous (Acts 24:15)",
+        "The unrighteous get opportunity to learn (Revelation 20:12)",
+        "Children who have died — included in God's purpose"
+      ]},
+      { heading: "MAIN POINT 4 — What Will the Resurrection Mean? (5-6 min)", points: [
+        "Reunion with loved ones — same person, recognised",
+        "Restoration to health and youth (Job 33:25; Isaiah 35:5-6)",
+        "Paradise: Psalm 37:11, 29; Revelation 21:3-4",
+        "No more sickness, pain, mourning, or death",
+        "A specific, identifiable event in God's purpose"
+      ]},
+      { heading: "CONCLUSION (3 min)", points: [
+        "The dead are at rest, awaiting a real future",
+        "Grounded in the resurrection of Jesus",
+        "Closing: John 11:25 — \"I am the resurrection and the life\"",
+        "This hope changes how we grieve, live, and treat each day"
+      ]}
+    ],
+    scriptures: ["Ecclesiastes 9:5-10","Genesis 3:19","John 11:11-14","1 Thessalonians 4:13","Job 14:13-15","Isaiah 26:19","John 5:28-29","Luke 23:43","Acts 24:15","1 Corinthians 15:3-8","Acts 2:32","Revelation 14:1-3","Revelation 20:6","Revelation 20:12-13","Psalm 37:11","Revelation 21:3-4","John 11:25"]
+  },
+  105: {
+    title: "How to Identify the True Religion",
+    theme: "The Bible gives identifying marks to test any religion",
+    sections: [
+      { heading: "INTRODUCTION (3-4 min)", points: [
+        "\"With thousands of religions — how do you know which one is right?\"",
+        "All religions claim truth; most people inherit theirs from family",
+        "The Bible gives a set of identifying marks",
+        "Key scripture: Matthew 7:16 — \"By their fruits you will recognise them\""
+      ]},
+      { heading: "MAIN POINT 1 — It Must Be Based on the Bible (6-7 min)", points: [
+        "2 Timothy 3:16-17 — all Scripture is inspired",
+        "Jesus used Scriptures as final authority (Matthew 4:4, 7, 10)",
+        "Teach what the Bible says, not human tradition (Mark 7:13)",
+        "Test: Does this religion add to Scripture, or stay within it?",
+        "Hellfire contradicts Ecclesiastes 9:5; immortal soul contradicts Ezekiel 18:4; Trinity not in Bible"
+      ]},
+      { heading: "MAIN POINT 2 — It Must Honour God's Name (7-8 min)", points: [
+        "Jesus made God's name known (John 17:6, 26)",
+        "YHWH / Jehovah appears ~7,000 times in the original text",
+        "Most religions removed the name — replaced with \"Lord\"",
+        "Psalm 83:18 — \"You, whose name is Jehovah, you alone are the Most High\"",
+        "Acts 2:21 — \"Everyone who calls on the name of Jehovah will be saved\"",
+        "Test: Does this religion teach and use God's personal name?"
+      ]},
+      { heading: "MAIN POINT 3 — It Must Be Identifiable by Love (6-7 min)", points: [
+        "John 13:35 — \"By this all will know you are my disciples — love\"",
+        "A worldwide brotherhood — 1 Peter 2:17; no race/class divisions (Galatians 3:28)",
+        "Neutrality: true Christians don't go to war (Isaiah 2:4)",
+        "Practical love: disaster relief, caring for widows and elderly"
+      ]},
+      { heading: "MAIN POINT 4 — It Must Preach the Good News of God's Kingdom (5-6 min)", points: [
+        "Matthew 24:14 — preached in all the inhabited earth",
+        "God's Kingdom is a real government — will replace human rule (Daniel 2:44; Matthew 6:10)",
+        "Over 8 million proclaimers in 240 lands",
+        "All volunteers. No paid clergy. No collection plate."
+      ]},
+      { heading: "CONCLUSION (3-4 min)", points: [
+        "4 marks: Bible-based, honours God's name, love, preaching the Kingdom",
+        "Isaiah 43:10 — \"You are my witnesses, declares Jehovah\"",
+        "Test it yourself — compare the Bible with what you've been taught",
+        "Invitation: free Bible study, attend the congregation, ask questions"
+      ]}
+    ],
+    scriptures: ["Matthew 7:16","2 Timothy 3:16-17","Mark 7:13","Ecclesiastes 9:5","Ezekiel 18:4","John 17:6","Psalm 83:18","Acts 2:21","John 13:35","1 Peter 2:17","Galatians 3:28","Isaiah 2:4","Matthew 24:14","Daniel 2:44","Isaiah 43:10"]
+  }
+};
+
+function showOutline(num) {
+  const o = OUTLINES[num];
+  if (!o) { alert('Outline not embedded for talk ' + num); return; }
+  let html = `
+    <div style="font-size:11px;color:#8b5cf6;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">TALK NO. ${num} — FULL OUTLINE</div>
+    <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:6px">${o.title}</div>
+    <div style="font-size:13px;color:#888;margin-bottom:20px">Theme: ${o.theme}</div>`;
+
+  o.sections.forEach(s => {
+    html += `<div style="margin-bottom:18px">
+      <div style="font-size:13px;font-weight:700;color:#8b5cf6;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">${s.heading}</div>
+      <ul style="margin:0;padding-left:18px">`;
+    s.points.forEach(p => {
+      // Highlight scripture references
+      const highlighted = p.replace(/\(([^)]*\d+:\d[^)]*)\)/g, '<span style="color:#4f6ef7">($1)</span>');
+      html += `<li style="font-size:13px;color:#ccc;line-height:1.7;margin-bottom:4px">${highlighted}</li>`;
+    });
+    html += `</ul></div>`;
+  });
+
+  // Scripture list with clickable WOL links
+  html += `<div style="margin-top:20px;padding-top:16px;border-top:1px solid #2a2d3a">
+    <div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">ALL SCRIPTURES IN THIS TALK</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">`;
+  o.scriptures.forEach(s => {
+    html += `<a class="btn sm" onclick="event.preventDefault();document.getElementById('scrSearchInput').value='${s}';showPanel('search');searchScripture()" style="cursor:pointer">${s}</a>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="btn-row" style="margin-top:16px">
+    <button class="btn primary" onclick="closeModal()">Close</button>
+    <button class="btn green" onclick="closeModal();loadOutlineToBuilder(${num})">Load into Talk Builder</button>
+  </div>`;
+
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('talkModal').classList.add('open');
+}
+
+function loadOutlineToBuilder(num) {
+  const o = OUTLINES[num];
+  if (!o) return;
+  showPanel('builder');
+  document.getElementById('builderTitle').value = 'Talk ' + num + ' — ' + o.title;
+  document.getElementById('builderIntro').value = o.sections[0].points.join('\n');
+  document.getElementById('builderP1').value = o.sections[1] ? o.sections[1].heading + '\n' + o.sections[1].points.join('\n') : '';
+  document.getElementById('builderP2').value = o.sections[2] ? o.sections[2].heading + '\n' + o.sections[2].points.join('\n') : '';
+  document.getElementById('builderP3').value = o.sections[3] ? o.sections[3].heading + '\n' + o.sections[3].points.join('\n') : '';
+  document.getElementById('builderConc').value = o.sections[o.sections.length - 1].points.join('\n');
+  document.getElementById('builderScriptures').value = o.scriptures.join(', ');
+}
+
+function copyTalkPrompt() {
+  const prompt = `JW Public Talk Builder — Trent Voiceprint
+
+RULES:
+1. Slow start (first 20 sec) — calm, deliberate, short sentences
+2. Pause after reading scriptures (1-2 sec) and before application
+3. "Warm authority" — confident without heavy ("Notice what Jehovah is doing here...")
+4. Before each scripture: who is speaking, what's happening, why it matters now
+5. After reading: plain meaning → one application → Jehovah-focus
+6. "Jesus-like line" once per section — inviting, personal, steady comfort
+7. Natural transitions ("That leads to a question...", "Now here's the encouraging part...")
+8. End sections with a short landing line + one practical next step
+9. Loop: Hook → Scripture → Explain → Apply → Reassure → Transition
+
+PASTE YOUR TALK DETAILS:
+Talk Title / Number:
+Time Allowed:
+Outline: [paste full outline]
+Designated "READ" Scriptures:
+Audience Notes:
+Output Type: Full Script / Speaker Notes / Tight Points`;
+  navigator.clipboard.writeText(prompt).then(() => {
+    alert('Talk builder prompt copied to clipboard — paste into Claude');
+  });
+}
+
+// ── SCRIPTURE SEARCH ──────────────────────────────────────────────────────────
+if (!data.searchHistory) data.searchHistory = [];
+
+const BIBLE_BOOKS = {
+  'genesis':1,'gen':1,'ge':1,'exodus':2,'ex':2,'leviticus':3,'lev':3,'le':3,'numbers':4,'num':4,'nu':4,
+  'deuteronomy':5,'deut':5,'de':5,'joshua':6,'josh':6,'jos':6,'judges':7,'judg':7,'jg':7,
+  'ruth':8,'ru':8,'1 samuel':9,'1samuel':9,'1 sam':9,'1sam':9,'2 samuel':10,'2samuel':10,'2 sam':10,'2sam':10,
+  '1 kings':11,'1kings':11,'1 ki':11,'1ki':11,'2 kings':12,'2kings':12,'2 ki':12,'2ki':12,
+  '1 chronicles':13,'1chronicles':13,'1 chron':13,'1chron':13,'1 ch':13,'2 chronicles':14,'2chronicles':14,'2 chron':14,'2chron':14,'2 ch':14,
+  'ezra':15,'ezr':15,'nehemiah':16,'neh':16,'ne':16,'esther':17,'esth':17,'es':17,
+  'job':18,'psalm':19,'psalms':19,'ps':19,'proverbs':20,'prov':20,'pr':20,
+  'ecclesiastes':21,'eccl':21,'ec':21,'song of solomon':22,'song':22,'ca':22,'sos':22,
+  'isaiah':23,'isa':23,'jeremiah':24,'jer':24,'lamentations':25,'lam':25,'la':25,
+  'ezekiel':26,'ezek':26,'eze':26,'daniel':27,'dan':27,'da':27,'hosea':28,'hos':28,'ho':28,
+  'joel':29,'joe':29,'amos':30,'am':30,'obadiah':31,'obad':31,'ob':31,'jonah':32,'jon':32,
+  'micah':33,'mic':33,'nahum':34,'nah':34,'na':34,'habakkuk':35,'hab':35,
+  'zephaniah':36,'zeph':36,'ze':36,'haggai':37,'hag':37,'hg':37,'zechariah':38,'zech':38,'zec':38,
+  'malachi':39,'mal':39,'matthew':40,'matt':40,'mt':40,'mark':41,'mr':41,
+  'luke':42,'lu':42,'john':43,'joh':43,'acts':44,'ac':44,
+  'romans':45,'rom':45,'ro':45,'1 corinthians':46,'1corinthians':46,'1 cor':46,'1cor':46,
+  '2 corinthians':47,'2corinthians':47,'2 cor':47,'2cor':47,
+  'galatians':48,'gal':48,'ga':48,'ephesians':49,'eph':49,
+  'philippians':50,'phil':50,'php':50,'colossians':51,'col':51,
+  '1 thessalonians':52,'1thessalonians':52,'1 thess':52,'1thess':52,
+  '2 thessalonians':53,'2thessalonians':53,'2 thess':53,'2thess':53,
+  '1 timothy':54,'1timothy':54,'1 tim':54,'1tim':54,'2 timothy':55,'2timothy':55,'2 tim':55,'2tim':55,
+  'titus':56,'tit':56,'philemon':57,'philem':57,'phm':57,
+  'hebrews':58,'heb':58,'james':59,'jas':59,
+  '1 peter':60,'1peter':60,'1 pet':60,'1pet':60,'2 peter':61,'2peter':61,'2 pet':61,'2pet':61,
+  '1 john':62,'1john':62,'1 joh':62,'1joh':62,'2 john':63,'2john':63,'2 joh':63,'2joh':63,
+  '3 john':64,'3john':64,'3 joh':64,'3joh':64,
+  'jude':65,'jud':65,'revelation':66,'rev':66,'re':66
+};
+
+function parseScriptureRef(input) {
+  input = input.trim();
+  // Match patterns like "Psalm 83:18", "1 John 3:16-17", "Genesis 1:1,2"
+  const match = input.match(/^(\d?\s*[a-zA-Z\s]+?)\s+(\d+)(?::(\S+))?$/);
+  if (!match) return null;
+  const bookName = match[1].trim().toLowerCase();
+  const chapter = parseInt(match[2]);
+  const verses = match[3] || '';
+  const bookNum = BIBLE_BOOKS[bookName];
+  if (!bookNum) return null;
+  return { bookNum, chapter, verses, display: input };
+}
+
+function buildWolUrl(ref) {
+  // wol.jw.org NWT URL: /en/wol/b/r1/lp-e/nwtsty/{bookNum}/{chapter}
+  let url = `https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/${ref.bookNum}/${ref.chapter}`;
+  return url;
+}
+
+function buildWolSearchUrl(query) {
+  return `https://wol.jw.org/en/wol/s/r1/lp-e?q=${encodeURIComponent(query)}&p=par&r=occ`;
+}
+
+function searchScripture() {
+  const input = document.getElementById('scrSearchInput').value.trim();
+  if (!input) return;
+
+  const ref = parseScriptureRef(input);
+  if (ref) {
+    const url = buildWolUrl(ref);
+    // Add to history
+    addSearchHistory(input, url);
+    // Open in new tab
+    window.open(url, '_blank');
+    // Show result card
+    const resultsEl = document.getElementById('searchResults');
+    resultsEl.innerHTML = `
+      <div class="search-result">
+        <div class="verse-ref">${escapeHtml(input)}</div>
+        <div class="verse-text" style="color:#888">Opened in new tab on Watchtower Online Library.</div>
+        <a class="verse-link" href="${url}" target="_blank">Open again on wol.jw.org &rarr;</a>
+        <button class="btn sm" style="margin-left:12px;margin-top:8px" onclick="saveToNotes('${escapeHtml(input)}')">Save to Scripture Notes</button>
+      </div>`;
+  } else {
+    // Treat as keyword search
+    searchKeyword();
+  }
+}
+
+function searchKeyword() {
+  const input = document.getElementById('scrSearchInput').value.trim();
+  if (!input) return;
+  const url = buildWolSearchUrl(input);
+  addSearchHistory('Search: ' + input, url);
+  window.open(url, '_blank');
+  const resultsEl = document.getElementById('searchResults');
+  resultsEl.innerHTML = `
+    <div class="search-result">
+      <div class="verse-ref">Keyword Search: ${escapeHtml(input)}</div>
+      <div class="verse-text" style="color:#888">Opened search results on Watchtower Online Library.</div>
+      <a class="verse-link" href="${url}" target="_blank">Open again on wol.jw.org &rarr;</a>
+    </div>`;
+}
+
+function saveToNotes(ref) {
+  showPanel('scriptures');
+  document.getElementById('scrRef').value = ref;
+  document.getElementById('scrNote').focus();
+}
+
+function addSearchHistory(query, url) {
+  data.searchHistory = data.searchHistory.filter(h => h.query !== query);
+  data.searchHistory.unshift({ query, url, time: Date.now() });
+  if (data.searchHistory.length > 20) data.searchHistory = data.searchHistory.slice(0, 20);
+  save();
+  renderSearchHistory();
+}
+
+function renderSearchHistory() {
+  const el = document.getElementById('searchHistory');
+  if (!el) return;
+  if (!data.searchHistory.length) { el.innerHTML = '<div style="color:#444;font-size:13px">No recent lookups.</div>'; return; }
+  el.innerHTML = data.searchHistory.map(h => {
+    const ago = timeAgo(h.time);
+    return `<div class="search-history-item" onclick="window.open('${h.url}','_blank')">
+      <div class="hist-ref">${escapeHtml(h.query)}</div>
+      <div class="hist-time">${ago}</div>
+      <button onclick="event.stopPropagation();removeHistory(${h.time})" style="background:none;border:none;color:#444;cursor:pointer;font-size:12px" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeHistory(time) {
+  data.searchHistory = data.searchHistory.filter(h => h.time !== time);
+  save();
+  renderSearchHistory();
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  const days = Math.floor(hrs / 24);
+  return days + 'd ago';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderScriptures();
+renderDeliveries();
+renderSavedBuilds();
+renderCustomTalks();
+document.getElementById('statScriptures').textContent = data.scriptures.length;
+renderSearchHistory();
+filterLibrary();
+document.getElementById('statLibrary').textContent = LIBRARY.length;
+if (data.congNotes) document.getElementById('congNotes').value = data.congNotes;
+</script>
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Products — Milwaukee AU 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1117; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; font-size: 13px; }
+
+  .header { background: #1a1d27; border-bottom: 3px solid #c8102e; padding: 18px 28px; display: flex; align-items: center; gap: 16px; }
+  .header-logo { background: #c8102e; color: #fff; font-weight: 900; font-size: 16px; padding: 6px 12px; border-radius: 4px; letter-spacing: 1px; }
+  .header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+  .header .sub { color: #666; font-size: 12px; }
+  .new-badge { background: #c8102e; color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+
+  .nav { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 0 28px; display: flex; gap: 0; overflow-x: auto; }
+  .nav-btn { padding: 12px 18px; background: none; border: none; color: #666; cursor: pointer; font-size: 12px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+  .nav-btn:hover { color: #e0e0e0; }
+  .nav-btn.active { color: #fff; border-bottom-color: #c8102e; }
+
+  .content { max-width: 1100px; margin: 0 auto; padding: 28px; }
+
+  /* PRODUCT CARD */
+  .product-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; margin-bottom: 32px; overflow: hidden; }
+  .product-header { background: #0f1117; border-bottom: 1px solid #2a2d3a; padding: 20px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .product-header h2 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .model-tag { display: inline-block; background: #c8102e22; border: 1px solid #c8102e55; color: #ff8080; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-family: monospace; font-weight: 700; margin-right: 8px; }
+  .platform-tag { display: inline-block; background: #4f6ef722; border: 1px solid #4f6ef755; color: #8899ff; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .product-body { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 768px) { .product-body { grid-template-columns: 1fr; } }
+
+  /* SECTION */
+  .section { margin-bottom: 0; }
+  .section h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #c8102e; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #2a2d3a; }
+  .section h3.blue { color: #4f6ef7; }
+  .section h3.green { color: #27ae60; }
+
+  /* SPEC TABLE */
+  .spec-table { width: 100%; border-collapse: collapse; }
+  .spec-table tr:hover td { background: #0f1117; }
+  .spec-table td { padding: 6px 8px; border-bottom: 1px solid #1a1d27; vertical-align: top; }
+  .spec-table td:first-child { color: #666; font-size: 11px; width: 45%; }
+  .spec-table td:last-child { color: #e0e0e0; font-size: 12px; font-weight: 500; }
+  .spec-table .highlight td:last-child { color: #27ae60; font-weight: 700; }
+
+  /* SELLING POINTS */
+  .sell-list { list-style: none; }
+  .sell-list li { padding: 6px 0 6px 16px; position: relative; border-bottom: 1px solid #1a1d27; font-size: 12px; line-height: 1.5; color: #ccc; }
+  .sell-list li:last-child { border: none; }
+  .sell-list li::before { content: '→'; position: absolute; left: 0; color: #c8102e; font-weight: 700; }
+
+  /* PITCH BOX */
+  .pitch-box { background: #0f1117; border: 1px solid #c8102e44; border-left: 3px solid #c8102e; border-radius: 6px; padding: 14px 16px; margin-top: 0; }
+  .pitch-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #c8102e; margin-bottom: 6px; font-weight: 700; }
+  .pitch-box p { font-size: 12px; color: #e0e0e0; line-height: 1.6; font-style: italic; }
+
+  /* COMPARISON TABLE */
+  .comp-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .comp-table th { padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #555; border-bottom: 1px solid #2a2d3a; }
+  .comp-table td { padding: 6px 8px; border-bottom: 1px solid #1a1d27; font-size: 11px; }
+  .comp-table .winner { color: #27ae60; font-weight: 700; }
+  .comp-table td:first-child { color: #666; font-size: 11px; }
+
+  /* TARGET BOX */
+  .target-box { background: #1a2a1a; border: 1px solid #27ae6044; border-radius: 6px; padding: 12px 14px; }
+  .target-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #27ae60; margin-bottom: 6px; font-weight: 700; }
+  .target-list { list-style: none; }
+  .target-list li { padding: 3px 0 3px 14px; position: relative; font-size: 11px; color: #aaa; }
+  .target-list li::before { content: '•'; position: absolute; left: 0; color: #27ae60; }
+
+  /* KIT CONTENTS */
+  .kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .kit-item { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; padding: 10px; }
+  .kit-item .ki-model { font-size: 10px; color: #c8102e; font-weight: 700; font-family: monospace; margin-bottom: 3px; }
+  .kit-item .ki-name { font-size: 11px; color: #e0e0e0; margin-bottom: 4px; font-weight: 500; }
+  .kit-item .ki-spec { font-size: 10px; color: #666; }
+
+  /* FULL WIDTH SECTION */
+  .full-width { grid-column: 1 / -1; }
+
+  /* PRODUCT NAV */
+  .product-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .pnav-btn { padding: 8px 16px; background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 6px; color: #888; font-size: 12px; cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-block; }
+  .pnav-btn:hover { border-color: #c8102e; color: #fff; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f1117; }
+  ::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Collapsible sections */
+  .collapsible-toggle { width: 100%; background: none; border: 1px solid #2a2d3a; border-radius: 6px; padding: 10px 14px; color: #ccc; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; transition: all 0.15s; margin-top: 8px; }
+  .collapsible-toggle:hover { border-color: #c8102e; color: #fff; background: #1a1d27; }
+  .collapsible-toggle .arrow { transition: transform 0.2s; font-size: 10px; color: #555; }
+  .collapsible-toggle.open .arrow { transform: rotate(90deg); }
+  .collapsible-body { display: none; padding: 12px 0 0; }
+  .collapsible-body.open { display: block; }
+
+  /* Competitor table */
+  .vs-table { width: 100%; border-collapse: collapse; }
+  .vs-table td { padding: 7px 10px; border-bottom: 1px solid #1a1d27; font-size: 11px; vertical-align: top; }
+  .vs-table td:first-child { color: #666; width: 35%; }
+  .vs-table td:last-child { color: #e0e0e0; }
+  .vs-table .no-comp { color: #555; font-style: italic; }
+  .vs-advantage { background: #0f1117; border-left: 3px solid #27ae60; border-radius: 0 6px 6px 0; padding: 10px 14px; margin-top: 8px; font-size: 11px; color: #aaa; line-height: 1.6; }
+  .vs-advantage strong { color: #27ae60; }
+
+  /* Objection handling */
+  .objection-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 0; border-bottom: 1px solid #1a1d27; }
+  .objection-row:last-child { border-bottom: none; }
+  .obj-q { padding: 8px 10px; font-size: 11px; color: #e74c3c; font-weight: 600; border-right: 1px solid #1a1d27; }
+  .obj-a { padding: 8px 10px; font-size: 11px; color: #aaa; line-height: 1.5; }
+
+  /* Copy pitch button */
+  .copy-pitch-btn { display: inline-flex; align-items: center; gap: 6px; background: #c8102e; border: none; color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.15s; letter-spacing: 0.5px; }
+  .copy-pitch-btn:hover { background: #a00c25; }
+  .copy-pitch-btn.copied { background: #27ae60; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">MIL</div>
+  <div>
+    <h1>New Product Selling Guide — QLD Territory</h1>
+    <div class="sub">Max + Zara | 5 new products | March 2026</div>
+  </div>
+  <span class="new-badge">NEW 2026</span>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('all')">All Products</button>
+  <button class="nav-btn" onclick="showPage('surge')">M18 SURGE Driver</button>
+  <button class="nav-btn" onclick="showPage('topoff')">M18 TOP-OFF</button>
+  <button class="nav-btn" onclick="showPage('packout')">PACKOUT Drawer</button>
+  <button class="nav-btn" onclick="showPage('saw')">165mm Deep Cut Saw</button>
+  <button class="nav-btn" onclick="showPage('m12pack')">M12 FUEL 3-Pack</button>
+</div>
+
+<div class="content">
+
+<!-- ====================== PRODUCT 1: SURGE ====================== -->
+<div id="p-surge" class="product-card">
+  <div class="product-header">
+    <div>
+      <h2>M18 FUEL™ SURGE™ 1/4" Hex Hydraulic Driver</h2>
+      <div style="margin-top:6px">
+        <span class="model-tag">M18FIDRQ0</span>
+        <span class="platform-tag">M18 FUEL</span>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#888">FLUID-DRIVE Hydraulic Powertrain | Quieter, less vibration, faster than standard impact drivers</div>
+    </div>
+    <span class="new-badge">NEW AU</span>
+  </div>
+
+  <div class="product-body">
+    <div class="section">
+      <h3>Technical Specs</h3>
+      <table class="spec-table">
+        <tr class="highlight"><td>Max Torque</td><td>113 Nm</td></tr>
+        <tr><td>No-Load Speed</td><td>0 – 3,200 RPM</td></tr>
+        <tr><td>Impact Rate</td><td>0 – 6,300 IPM</td></tr>
+        <tr><td>Drive Modes</td><td>3-Mode Drive Control</td></tr>
+        <tr class="highlight"><td>Tool Length</td><td>110 mm (compact body)</td></tr>
+        <tr><td>Weight</td><td>1.1 kg</td></tr>
+        <tr><td>Chuck</td><td>1/4" Hex</td></tr>
+        <tr><td>Motor</td><td>POWERSTATE Brushless</td></tr>
+        <tr><td>Intelligence</td><td>REDLINK PLUS</td></tr>
+        <tr><td>Lighting</td><td>Tri-LED array</td></tr>
+        <tr><td>Battery</td><td>All M18 batteries</td></tr>
+        <tr><td>Warranty</td><td>5 years</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Key Selling Points</h3>
+      <ul class="sell-list">
+        <li><strong>Hydraulic mechanism = no metal-on-metal impact</strong> — significantly quieter than any standard impact driver on market. Real difference on residential sites and enclosed spaces.</li>
+        <li><strong>Up to 3x less vibration</strong> than a standard impact driver — WHS talking point for tradespeople doing sustained fastening. Reduces hand-arm vibration exposure.</li>
+        <li><strong>Up to 3x faster application speed</strong> vs previous AU model (M18FQID-0) — genuine productivity upgrade for existing Milwaukee customers.</li>
+        <li><strong>110mm body</strong> — shortest M18 FUEL impact driver. Electricians, cabinetmakers and fit-out trades get into spaces a standard impact can't.</li>
+        <li><strong>Tri-LED at 3 angles</strong> — no shadow on the fastener regardless of tool orientation.</li>
+        <li><strong>Same M18 battery, zero transition cost</strong> — if they're on M18, this is a drop-in upgrade.</li>
+        <li><strong>3-Mode Drive Control</strong> — prevents cam-out on delicate surfaces, prevents strip-out on hardwood framing.</li>
+        <li><strong>REDLINK PLUS</strong> — thermal overload kills the tool before damage, protecting the investment.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="blue">Who to Sell To</h3>
+      <div class="target-box">
+        <div class="label">Target Customers</div>
+        <ul class="target-list">
+          <li>Electricians — quiet, compact, perfect for switchrooms and residential</li>
+          <li>Cabinetmakers / fit-out trades — precision fastening, no strip-out</li>
+          <li>Residential builders on small or noise-sensitive sites</li>
+          <li>Any current M18 customer wanting a driver upgrade</li>
+          <li>Safety-conscious site managers — vibration reduction = WHS compliance</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="green">Elevator Pitch</h3>
+      <div class="pitch-box">
+        <div class="label">Say This</div>
+        <p>"The SURGE uses a hydraulic mechanism instead of the traditional impact hammer — same torque, same battery, but up to 3x quieter and 3x less vibration. If your guys are fastening all day, that's a real WHS win. And at 110mm it's the shortest M18 driver we've made — gets into spots nothing else touches."</p>
+      </div>
+      <button class="copy-pitch-btn" onclick="copyPitch(this, 'The SURGE uses a hydraulic mechanism instead of the traditional impact hammer — same torque, same battery, but 50% quieter and 3x less vibration. If your guys are fastening all day, that\'s a real WHS win. At 110mm it\'s the shortest M18 driver we\'ve made — gets into spots nothing else touches.')">COPY PITCH</button>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">vs Competition <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <table class="vs-table">
+          <tr><td>DeWalt</td><td>DCF850</td></tr>
+          <tr><td>Makita</td><td>TD002G</td></tr>
+          <tr><td>Hilti</td><td>SID 6-22</td></tr>
+        </table>
+        <div class="vs-advantage"><strong>Milwaukee advantage:</strong> SURGE hydraulic drive = 50% quieter than any competitor, same torque output. No metal-on-metal impact mechanism means less vibration, less noise complaints on residential sites, and longer tool life.</div>
+      </div>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">Common Objections <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <div class="objection-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">5-year warranty + hydraulic mechanism lasts longer than hammering impacts. Less vibration = fewer WHS claims. TCO is lower than replacing a standard driver every 2 years on heavy use.</div></div>
+        <div class="objection-row"><div class="obj-q">"Already using DeWalt / Makita"</div><div class="obj-a">Ask for a side-by-side demo — run both in an enclosed space and listen. The noise difference sells itself. Offer a Milwaukee demo unit for a week on site.</div></div>
+        <div class="objection-row"><div class="obj-q">"Don't need it"</div><div class="obj-a">Ask: "Do your guys work in switchrooms, ceiling spaces, or residential sites before 7am?" If yes, the SURGE solves noise complaints instantly. One council noise complaint costs more than this tool.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== PRODUCT 2: TOP-OFF ====================== -->
+<div id="p-topoff" class="product-card">
+  <div class="product-header">
+    <div>
+      <h2>M18™ TOP-OFF Bidirectional Charger & Power Supply</h2>
+      <div style="margin-top:6px">
+        <span class="model-tag">M18BC</span>
+        <span class="platform-tag">M18</span>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#888">World's smallest M18 charger | Charges batteries + devices | Battery becomes a power bank</div>
+    </div>
+    <div style="text-align:right">
+      <span class="new-badge">NEW AU</span>
+      <div style="margin-top:6px; font-size:14px; font-weight:700; color:#27ae60">RRP $198</div>
+    </div>
+  </div>
+
+  <div class="product-body">
+    <div class="section">
+      <h3>Technical Specs</h3>
+      <table class="spec-table">
+        <tr><td>Continuous Power Output</td><td>115W</td></tr>
+        <tr class="highlight"><td>USB-C PD Port (bidirectional)</td><td>Up to 100W (5–20V / up to 5A)</td></tr>
+        <tr><td>Secondary USB-C Port</td><td>15W output (5V/3A)</td></tr>
+        <tr><td>Included Wall Adaptor</td><td>65W USB-C</td></tr>
+        <tr><td>Included Cable</td><td>100W USB-C to USB-C, 900mm</td></tr>
+        <tr><td>Charge — M18B2 (2.0Ah)</td><td>~42 minutes</td></tr>
+        <tr><td>Charge — M18B5 (5.0Ah)</td><td>~105 min (65W) / ~75 min (100W)</td></tr>
+        <tr><td>Charge — M18FB12 (12.0Ah)</td><td>~230 minutes</td></tr>
+        <tr class="highlight"><td>Dimensions</td><td>94 × 77 × 48 mm</td></tr>
+        <tr><td>Weight (unit only)</td><td>0.22 kg</td></tr>
+        <tr><td>Weight (total with accessories)</td><td>0.46 kg</td></tr>
+        <tr><td>Battery compatibility</td><td>All M18 batteries</td></tr>
+        <tr><td>Warranty (charger)</td><td>2 years</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Key Selling Points</h3>
+      <ul class="sell-list">
+        <li><strong>Bidirectional USB-C — the only Milwaukee charger that charges your devices</strong> — plugs into wall and charges M18 battery AND a laptop at 100W simultaneously from one outlet.</li>
+        <li><strong>Battery becomes a power bank</strong> — unplug from wall, slap on an M18 battery, and charge phones or tablets anywhere on site. One 5.0Ah = 5x smartphone charges.</li>
+        <li><strong>65% smaller</strong> than the M12-18FC — fits in a tool bag side pocket, a glove box, a backpack. Easy to always have on you.</li>
+        <li><strong>Replace 3 items with 1</strong> — M18 charger + USB power bank + USB wall charger. Sell this as a single daily carry for every tradie.</li>
+        <li><strong>Off-grid capability</strong> — remote sites, vehicles between jobs, on a slab with no power. The M18 battery bank is always on the ute.</li>
+        <li><strong>100W optional wall adaptor (USBC100)</strong> — upgrade path drops 5.0Ah charge time by 30 minutes. Good upsell at point of sale.</li>
+        <li><strong>Rubber over-moulded, vented</strong> — survives the tool bag, survives continuous charging. Not fragile consumer electronics.</li>
+        <li><strong>$198 RRP</strong> — easy impulse add-on alongside any M18 tool purchase.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="blue">Who to Sell To</h3>
+      <div class="target-box">
+        <div class="label">Target Customers</div>
+        <ul class="target-list">
+          <li>Every M18 user — universal add-on pitch</li>
+          <li>Tradies who constantly run out of phone battery on site</li>
+          <li>Remote/fly-in-fly-out workers — no power, M18 battery does the job</li>
+          <li>Vehicle workers / site supervisors who charge between runs</li>
+          <li>Anyone already carrying a power bank — replace it with this</li>
+          <li>Mining and construction sites with limited power access</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="green">Elevator Pitch</h3>
+      <div class="pitch-box">
+        <div class="label">Say This</div>
+        <p>"It charges your M18 battery and your phone at the same time from one wall socket — or you pull it off the wall, clip any M18 battery on, and it's a power bank for your devices anywhere on site. Replaces your charger, your power bank, and your USB wall plug. Fits in your shirt pocket. $198."</p>
+      </div>
+      <button class="copy-pitch-btn" onclick="copyPitch(this, 'The TOP-OFF charges your M18 battery and your phone simultaneously from one wall socket — or clip any M18 battery on and it becomes a power bank anywhere on site. It replaces your charger, power bank, and USB wall plug in one unit smaller than a deck of cards. $198 — easy add-on to any M18 sale.')">COPY PITCH</button>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">vs Competition <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <table class="vs-table">
+          <tr><td>DeWalt</td><td>DCB094</td></tr>
+          <tr><td>Makita</td><td class="no-comp">No direct competitor</td></tr>
+          <tr><td>Hilti</td><td class="no-comp">No direct competitor</td></tr>
+        </table>
+        <div class="vs-advantage"><strong>Milwaukee advantage:</strong> Only portable 36V inverter + charger combo on the market. Powers small appliances, charges devices bidirectionally, and fits in a shirt pocket. DeWalt DCB094 charges batteries only — no device charging, no power bank mode.</div>
+      </div>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">Common Objections <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <div class="objection-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">$198 replaces three items: an M18 charger, a USB power bank, and a USB wall plug. Buy those separately and you're spending more. Plus every M18 battery they already own becomes a portable power bank.</div></div>
+        <div class="objection-row"><div class="obj-q">"Already using standard charger"</div><div class="obj-a">Standard charger stays in the workshop — this goes everywhere. It's the charger for the ute, the site bag, the travel kit. Offer to demo it on a remote site visit.</div></div>
+        <div class="objection-row"><div class="obj-q">"Don't need it"</div><div class="obj-a">Ask: "How often do your guys run out of phone battery on site?" Every hand goes up. One 5.0Ah battery = 5 smartphone charges. No power point required.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== PRODUCT 3: PACKOUT ROLLING DRAWER ====================== -->
+<div id="p-packout" class="product-card">
+  <div class="product-header">
+    <div>
+      <h2>PACKOUT™ Rolling Drawer</h2>
+      <div style="margin-top:6px">
+        <span class="model-tag">48-22-8420</span>
+        <span class="platform-tag">PACKOUT</span>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#888">Single deep drawer | 113 kg capacity | 9" all-terrain wheels | Fits under ute tub covers</div>
+    </div>
+    <span class="new-badge">NEW AU</span>
+  </div>
+
+  <div class="product-body">
+    <div class="section">
+      <h3>Technical Specs</h3>
+      <table class="spec-table">
+        <tr><td>External (W × D × H)</td><td>610 × 483 × 501 mm</td></tr>
+        <tr><td>Internal Drawer (L × D × H)</td><td>432 × 330 × 406 mm</td></tr>
+        <tr class="highlight"><td>Total Weight Capacity</td><td>113 kg (250 lbs)</td></tr>
+        <tr class="highlight"><td>Drawer Weight Capacity</td><td>68 kg (150 lbs)</td></tr>
+        <tr><td>Wheels</td><td>9" (229 mm) all-terrain</td></tr>
+        <tr><td>Handle height (collapsed)</td><td>501 mm — fits under tub covers</td></tr>
+        <tr><td>Unit Weight</td><td>~12.7 kg</td></tr>
+        <tr><td>Drawer Count</td><td>1 deep single drawer</td></tr>
+        <tr><td>Dividers Included</td><td>2 large + 6 small + 1 tray</td></tr>
+        <tr><td>Body</td><td>Impact-resistant, metal-reinforced corners</td></tr>
+        <tr><td>PACKOUT compatibility</td><td>All PACKOUT modular components</td></tr>
+        <tr><td>Warranty</td><td>Limited Lifetime</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Key Selling Points</h3>
+      <ul class="sell-list">
+        <li><strong>113 kg total capacity</strong> — load it with cordless kits, hand tools, sockets, hardware. Roll it to the job, not carry it.</li>
+        <li><strong>Single deep drawer pulls front-out</strong> — access your tools without disassembling a PACKOUT stack. Everything visible at once.</li>
+        <li><strong>Handle collapses to 501mm</strong> — fits neatly under most ute/truck tub covers. Close the lid with the roller unit inside. Game-changer for tray workers.</li>
+        <li><strong>9" all-terrain wheels</strong> — gravel, construction site, uneven concrete. Won't bottom out like standard trolley wheels.</li>
+        <li><strong>One-handed latch</strong> — quick-release drawer with one hand, both free to grab what you need.</li>
+        <li><strong>8-piece divider system (2 large + 6 small + tray)</strong> — configure the interior exactly how you work. PACKOUT clips and rails compatible inside the drawer.</li>
+        <li><strong>Stacks and locks to all PACKOUT</strong> — customers who already own PACKOUT totes, boxes, or cases can bolt this into their existing system. Not a new ecosystem — an extension of what they already have.</li>
+        <li><strong>Metal-reinforced corners, anti-jam weep holes</strong> — built for outdoor storage. Water runs out, corners survive drops.</li>
+        <li><strong>Limited Lifetime Warranty</strong> — Milwaukee stands behind the storage system permanently.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="blue">Who to Sell To</h3>
+      <div class="target-box">
+        <div class="label">Target Customers</div>
+        <ul class="target-list">
+          <li>Tradies who live out of a ute tray — this fits under the tub cover</li>
+          <li>Electricians, plumbers, mechanics with heavy tool loads to roll on site</li>
+          <li>Anyone who already owns PACKOUT — natural system extension</li>
+          <li>Workshop techs and maintenance personnel with organised tool requirements</li>
+          <li>Mine site and industrial maintenance crews — heavy loads, rough terrain</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="green">Elevator Pitch</h3>
+      <div class="pitch-box">
+        <div class="label">Say This</div>
+        <p>"One deep drawer, 113 kg capacity, rolls on 9-inch all-terrain wheels, and the handle collapses low enough to close your ute tub cover over the top. It locks to everything else in the PACKOUT system — totes, cases, rolling boxes. You're not buying a separate system, you're adding to what you've already got."</p>
+      </div>
+      <button class="copy-pitch-btn" onclick="copyPitch(this, 'The PACKOUT Rolling Drawer holds 113kg, rolls on 9-inch all-terrain wheels, and the handle collapses low enough to fit under your ute tub cover. It locks into your existing PACKOUT stack — totes, cases, boxes — so you\'re extending what you already own, not buying a new system.')">COPY PITCH</button>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">vs Competition <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <table class="vs-table">
+          <tr><td>DeWalt</td><td>ToughSystem 2.0 Rolling Tower</td></tr>
+          <tr><td>Makita</td><td>Makpac Trolley</td></tr>
+          <tr><td>Hilti</td><td class="no-comp">No direct competitor</td></tr>
+        </table>
+        <div class="vs-advantage"><strong>Milwaukee advantage:</strong> Modular stack + 250lb (113kg) capacity + all-terrain 9" wheels. DeWalt ToughSystem has smaller wheels and no drawer access without unstacking. Makita Makpac trolley lacks the deep drawer format entirely.</div>
+      </div>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">Common Objections <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <div class="objection-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">Limited Lifetime Warranty — Milwaukee replaces it if it fails. Compare that to cheap trolleys that crack after 6 months on a construction site. This is the last roller you buy.</div></div>
+        <div class="objection-row"><div class="obj-q">"Already using DeWalt ToughSystem"</div><div class="obj-a">Can you access tools without unstacking? The PACKOUT drawer pulls out front — no disassembly. Offer a side-by-side at a trade show or in-store demo day.</div></div>
+        <div class="objection-row"><div class="obj-q">"Don't need it"</div><div class="obj-a">Ask: "How many trips do your guys make from the ute to the work area?" If it's more than one, this pays for itself in saved time. Roll everything in one trip, drawer open, grab and go.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== PRODUCT 4: 165mm DEEP CUT SAW ====================== -->
+<div id="p-saw" class="product-card">
+  <div class="product-header">
+    <div>
+      <h2>M18 FUEL™ 165mm Deep Cut Circular Saw</h2>
+      <div style="margin-top:6px">
+        <span class="model-tag">M18FCSDC1650</span>
+        <span class="platform-tag">M18 FUEL</span>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#888">66mm depth of cut | Step-down gearing | Magnesium shoe | Track-saw compatible</div>
+    </div>
+    <span class="new-badge">NEW AU</span>
+  </div>
+
+  <div class="product-body">
+    <div class="section">
+      <h3>Technical Specs</h3>
+      <table class="spec-table">
+        <tr><td>Platform</td><td>M18 FUEL</td></tr>
+        <tr><td>Motor</td><td>POWERSTATE Brushless</td></tr>
+        <tr><td>No-Load RPM</td><td>6,000</td></tr>
+        <tr><td>Blade Size</td><td>165mm (6-1/2")</td></tr>
+        <tr><td>Arbor Size</td><td>20mm</td></tr>
+        <tr class="highlight"><td>Cut Depth at 90°</td><td>66mm</td></tr>
+        <tr class="highlight"><td>Cut Depth at 45°</td><td>46mm</td></tr>
+        <tr><td>Bevel Capacity</td><td>-5° to 45°</td></tr>
+        <tr><td>Blade Side</td><td>Right</td></tr>
+        <tr><td>Shoe/Guards</td><td>Magnesium (full)</td></tr>
+        <tr><td>Weight (tool only)</td><td>2.8 kg</td></tr>
+        <tr><td>Length</td><td>318 mm</td></tr>
+        <tr><td>Included</td><td>165mm 24T blade, vacuum adapter, rip fence, blade wrench</td></tr>
+        <tr><td>Track compatible</td><td>GA-165 guide rail adapter (sold separately)</td></tr>
+        <tr><td>Warranty</td><td>5 years</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Standard vs Deep Cut — The Numbers</h3>
+      <table class="comp-table">
+        <thead>
+          <tr><th>Spec</th><th>M18FCSDC1650 (Deep Cut)</th><th>M18FCS5520 (Standard)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Depth at 90°</td><td class="winner">66mm</td><td>57mm</td></tr>
+          <tr><td>Depth at 45°</td><td class="winner">46mm</td><td>40mm</td></tr>
+          <tr><td>Bevel range</td><td class="winner">-5° to 45°</td><td>0° to 50°</td></tr>
+          <tr><td>Mechanism</td><td class="winner">Step-down geared</td><td>Direct drive</td></tr>
+          <tr><td>Shoe material</td><td class="winner">Full magnesium</td><td>Aluminium/plastic</td></tr>
+          <tr><td>Weight</td><td>2.8 kg</td><td>2.86 kg</td></tr>
+          <tr><td>RPM</td><td>6,000</td><td>6,000</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px; font-size:11px; color:#888; padding:8px; background:#0f1117; border-radius:4px">
+        <strong style="color:#27ae60">The key:</strong> 9mm extra depth at 90° is the difference between cutting 65mm dressed hardwood or LVL in one clean pass vs needing to flip the piece. For framers and cabinetmakers, that's a productivity win every single cut.
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Key Selling Points</h3>
+      <ul class="sell-list">
+        <li><strong>66mm depth of cut from a 165mm cordless saw</strong> — this is technically impossible with direct-drive. The step-down gearing system is the reason it exists and why no competitor matches it.</li>
+        <li><strong>Cuts 65mm seasoned hardwood, 63mm LVL, 2x timber in one pass</strong> — framers don't flip pieces. That's faster, safer, and cleaner cut faces.</li>
+        <li><strong>Full magnesium shoe and guards</strong> — rigid like an alloy but lighter. Stays flat under heat and pressure unlike plastic-based saws that warp.</li>
+        <li><strong>Electric blade brake</strong> — blade stops in seconds. Significantly faster than traditional braking, important for safety compliance on site.</li>
+        <li><strong>Right-blade configuration</strong> — most Australian carpenters prefer right-blade. The cut line is on the side you're watching.</li>
+        <li><strong>Track-saw upgrade path (GA-165 rail adapter)</strong> — converts to a plunge/track system for sheet goods. Compete with Festool TS55 and Makita SP6000 for a fraction of the price.</li>
+        <li><strong>Cut line blower + dust port</strong> — clears dust from the line in real time. Sell the vacuum adapter as a package for cabinet shops and finish carpenters.</li>
+        <li><strong>Rafter hook included</strong> — hang the saw from framing while working. Both hands free, saw doesn't drop to the deck.</li>
+        <li><strong>Full M18 ecosystem</strong> — if a carpenter is already on M18, this is a direct upgrade to their existing battery investment.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="blue">Who to Sell To</h3>
+      <div class="target-box">
+        <div class="label">Target Customers</div>
+        <ul class="target-list">
+          <li>Framers and carpenters cutting hardwood, LVL and engineered timber</li>
+          <li>Cabinet shops and fit-out trades needing track-saw capability</li>
+          <li>Builders wanting to ditch corded saws for cordless equivalent performance</li>
+          <li>Any current M18 user on the standard 165mm saw — natural upgrade</li>
+          <li>Mining and industrial maintenance — cutting structural sections on site</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="green">Elevator Pitch</h3>
+      <div class="pitch-box">
+        <div class="label">Say This</div>
+        <p>"66mm depth of cut from a 165mm cordless saw — that's only possible because of the step-down gearing. Your standard saw does 57mm. That 9mm is the difference between cutting 65mm hardwood in one pass or flipping it. Add the GA-165 rail adapter and it becomes a track saw. Full magnesium shoe, electric brake, M18 battery. This replaces two tools."</p>
+      </div>
+      <button class="copy-pitch-btn" onclick="copyPitch(this, '66mm depth of cut from a 165mm cordless saw — only possible with step-down gearing. That extra 9mm over the standard model means cutting 65mm hardwood in one pass instead of flipping it. Add the GA-165 rail adapter and it becomes a track saw — full magnesium shoe, electric brake, M18 battery. This replaces two tools.')">COPY PITCH</button>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">vs Competition <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <table class="vs-table">
+          <tr><td>DeWalt</td><td>DCS565</td></tr>
+          <tr><td>Makita</td><td>DSS611</td></tr>
+          <tr><td>Hilti</td><td>SC 6WL-22</td></tr>
+        </table>
+        <div class="vs-advantage"><strong>Milwaukee advantage:</strong> M18 FUEL brushless in a compact 165mm format with 66mm depth of cut — deeper than any competitor in this blade size. Fits between trim saws and full-size 185mm units. Step-down gearing is unique to Milwaukee.</div>
+      </div>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">Common Objections <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <div class="objection-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">It replaces both a standard circ saw and a track saw (with GA-165 adapter). Two tools in one, 5-year warranty, full magnesium shoe that won't warp. The cheaper saws flex under load — this doesn't.</div></div>
+        <div class="objection-row"><div class="obj-q">"Already using Makita / DeWalt"</div><div class="obj-a">Ask them to check their depth of cut at 90 degrees. If it's under 60mm they're flipping hardwood on every cut. Demo this on 65mm LVL — one clean pass. That's the conversion moment.</div></div>
+        <div class="objection-row"><div class="obj-q">"Don't need it"</div><div class="obj-a">Ask: "Are your guys cutting engineered timber or hardwood framing?" If yes, they're either flipping pieces or running a corded saw. This eliminates both problems on M18 battery.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== PRODUCT 5: M12 3-PACK ====================== -->
+<div id="p-m12pack" class="product-card">
+  <div class="product-header">
+    <div>
+      <h2>M12 FUEL™ 3 Piece Power Pack (3N2BF)</h2>
+      <div style="margin-top:6px">
+        <span class="model-tag">M12FPP3N2BF522HA</span>
+        <span class="platform-tag">M12 FUEL</span>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#888">3 tools + 2 batteries + charger + accessories | Confined-space fastening system</div>
+    </div>
+    <div style="text-align:right">
+      <span class="new-badge">LIMITED TIME</span>
+      <div style="margin-top:6px; font-size:14px; font-weight:700; color:#27ae60">RRP ~$988</div>
+    </div>
+  </div>
+
+  <div class="product-body">
+
+    <div class="section full-width">
+      <h3>What's in the Kit</h3>
+      <div class="kit-grid">
+        <div class="kit-item">
+          <div class="ki-model">M12FIW2F120</div>
+          <div class="ki-name">1/2" Stubby Impact Wrench</div>
+          <div class="ki-spec">746 Nm bust | 124mm long | 4-mode</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">M12FRAIWF12-0</div>
+          <div class="ki-name">1/2" Right Angle Impact Wrench</div>
+          <div class="ki-spec">300 Nm bust | 75mm head | 4-mode</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">M12FHIR38LR0</div>
+          <div class="ki-name">3/8" Extended Reach Ratchet</div>
+          <div class="ki-spec">47.5 Nm | 363mm long | 450 RPM</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">M12HB5</div>
+          <div class="ki-name">M12 REDLITHIUM HIGH OUTPUT 5.0Ah</div>
+          <div class="ki-spec">25% cooler, high-draw optimised</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">M12HB2</div>
+          <div class="ki-name">M12 HIGH OUTPUT 2.5Ah Compact</div>
+          <div class="ki-spec">Lightweight for tight-space use</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">M12-18FC</div>
+          <div class="ki-name">M12 & M18 Rapid Charger</div>
+          <div class="ki-spec">Sequential dual-slot, 40% faster</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">ACCESSORY</div>
+          <div class="ki-name">SHOCKWAVE 1/2" Lug Nut Socket Set</div>
+          <div class="ki-spec">3-piece set for common AU wheel sizes</div>
+        </div>
+        <div class="kit-item">
+          <div class="ki-model">ACCESSORY</div>
+          <div class="ki-name">Protective Boots (x2)</div>
+          <div class="ki-spec">For stubby wrench + right-angle wrench</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Specs — Tool by Tool</h3>
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px; color:#c8102e; font-weight:700; margin-bottom:6px">1/2" Stubby Impact Wrench (M12FIW2F120)</div>
+        <table class="spec-table">
+          <tr class="highlight"><td>Nut-Busting Torque</td><td>746 Nm</td></tr>
+          <tr><td>Fastening Torque</td><td>542 Nm</td></tr>
+          <tr class="highlight"><td>Body Length</td><td>124 mm</td></tr>
+          <tr><td>Weight</td><td>0.99 kg</td></tr>
+          <tr><td>Modes</td><td>4-Mode + Auto Shut-Off + Bolt Removal</td></tr>
+          <tr><td>RPM range</td><td>0–930 / 0–2,100 / 0–3,000 / 0–1,300</td></tr>
+        </table>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px; color:#c8102e; font-weight:700; margin-bottom:6px">1/2" Right Angle Impact Wrench (M12FRAIWF12-0)</div>
+        <table class="spec-table">
+          <tr class="highlight"><td>Nut-Busting Torque</td><td>300 Nm</td></tr>
+          <tr><td>Fastening Torque</td><td>270 Nm</td></tr>
+          <tr class="highlight"><td>Head Profile</td><td>75 mm</td></tr>
+          <tr><td>Body Length</td><td>338 mm</td></tr>
+          <tr><td>Weight</td><td>1.3 kg</td></tr>
+          <tr><td>Auto Shut-Off</td><td>Max 20 Nm (hand-tight)</td></tr>
+        </table>
+      </div>
+      <div>
+        <div style="font-size:11px; color:#c8102e; font-weight:700; margin-bottom:6px">3/8" High Speed Extended Reach Ratchet (M12FHIR38LR0)</div>
+        <table class="spec-table">
+          <tr class="highlight"><td>Peak Torque</td><td>47.5 Nm</td></tr>
+          <tr><td>RPM (under load)</td><td>450</td></tr>
+          <tr class="highlight"><td>Overall Length</td><td>363 mm</td></tr>
+          <tr><td>Head Width</td><td>32.8 × 29.5 mm</td></tr>
+          <tr><td>Weight</td><td>0.91 kg</td></tr>
+          <tr><td>Housing</td><td>Investment cast steel yoke</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Key Selling Points</h3>
+      <ul class="sell-list">
+        <li><strong>Three tools, every tight-space scenario covered</strong> — stubby where nothing else fits, right-angle along frames and panels, extended ratchet deep into engine bays and equipment cavities.</li>
+        <li><strong>746 Nm from a 124mm body</strong> — torque-density unmatched in M12. Diesel mechanics and mine techs will understand this immediately.</li>
+        <li><strong>Right-angle 75mm head profile</strong> — accesses alongside chassis rails, sub-frames, and close-tolerance machine housing where no standard impact fits. 300 Nm is enough for most industrial fasteners.</li>
+        <li><strong>Extended ratchet at 363mm</strong> — reaches deep into equipment frames without extensions. The 32.8mm head width clears most standard access points.</li>
+        <li><strong>4-Mode with Auto Shut-Off at 20 Nm</strong> — prevents over-torquing. Critical for alloy components, plastic housings, and any fastener with a torque specification. Prevents costly damage in precision applications.</li>
+        <li><strong>Bolt Removal Mode</strong> — slows RPM after the fastener breaks free. Bolt doesn't fly out and get lost. Real-world productivity on panel removal and service work.</li>
+        <li><strong>HIGH OUTPUT batteries run 25% cooler</strong> — sustained all-day use on a mine site or in a workshop without battery heat performance drop. No standard M12 batteries in this kit.</li>
+        <li><strong>SHOCKWAVE lug nut sockets included</strong> — immediate ready-to-use kit for tyre changes and wheel work. No extra spend required.</li>
+        <li><strong>M12 platform = lightest cordless professional system</strong> — reduces fatigue versus M18 for overhead, sustained, or single-handed fastening work.</li>
+        <li><strong>Limited Time Only</strong> — creates urgency. Kit pricing is always better value than individual tool purchase — strong pitch to shop buyers and foremen buying for crews.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="blue">Who to Sell To</h3>
+      <div class="target-box">
+        <div class="label">Target Customers</div>
+        <ul class="target-list">
+          <li>Mine site and heavy industry maintenance technicians</li>
+          <li>Diesel mechanics and auto electricians (stubby + right-angle daily use)</li>
+          <li>HVAC and refrigeration — tight panel and compressor work</li>
+          <li>Fabrication shops — precision fastening with auto shut-off</li>
+          <li>Fleet maintenance workshops — tyre changes + panel work, all in one kit</li>
+          <li>Any customer buying individual M12 wrenches — show them the kit saving</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="green">Elevator Pitch</h3>
+      <div class="pitch-box">
+        <div class="label">Say This</div>
+        <p>"Three tools built specifically for where a standard impact can't go — 746 Nm stubby at 124mm, right-angle head at 75mm, and an extended ratchet 363mm long for deep equipment bays. All on M12 so it's compact and light. Auto shut-off at 20 Nm means your guys can't over-torque alloy or precision fasteners. It's a confined-space fastening system in one kit, limited time only."</p>
+      </div>
+      <button class="copy-pitch-btn" onclick="copyPitch(this, 'Three M12 FUEL tools built for where a standard impact can\'t go — 746 Nm stubby at 124mm, right-angle at 75mm head, and extended ratchet at 363mm for deep equipment bays. Auto shut-off at 20 Nm prevents over-torquing alloy and precision fasteners. It\'s a complete confined-space fastening system in one kit — limited time only.')">COPY PITCH</button>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">vs Competition <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <table class="vs-table">
+          <tr><td>DeWalt</td><td class="no-comp">No direct competitor</td></tr>
+          <tr><td>Makita</td><td class="no-comp">No direct competitor</td></tr>
+          <tr><td>Hilti</td><td class="no-comp">No direct competitor</td></tr>
+        </table>
+        <div class="vs-advantage"><strong>Milwaukee advantage:</strong> Only M12 3-tool combo at this price point. No competitor offers a stubby + right-angle + extended ratchet kit in a compact 12V platform. Perfect apprentice starter kit or second kit for confined-space work.</div>
+      </div>
+    </div>
+
+    <div class="section full-width">
+      <button class="collapsible-toggle" onclick="toggleSection(this)">Common Objections <span class="arrow">&#9654;</span></button>
+      <div class="collapsible-body">
+        <div class="objection-row"><div class="obj-q">"Too expensive"</div><div class="obj-a">Price out the three tools individually — the kit saves significantly. Two HIGH OUTPUT batteries and a rapid charger are included. For a workshop buying for apprentices or a second kit, this is the best value per tool in the M12 range.</div></div>
+        <div class="objection-row"><div class="obj-q">"Already using M18 impacts"</div><div class="obj-a">M18 doesn't fit where M12 does. The stubby is 124mm, the right-angle head is 75mm. Show them the access points on their own equipment — engine bays, sub-frames, panel work. M12 is the complement, not the replacement.</div></div>
+        <div class="objection-row"><div class="obj-q">"Don't need it"</div><div class="obj-a">Ask: "Do your techs ever use extensions or swivels to reach tight fasteners?" If yes, those extensions flex and lose torque. These three tools eliminate the need for workarounds — direct access, full torque, every time.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const cards = {
+    surge: 'p-surge',
+    topoff: 'p-topoff',
+    packout: 'p-packout',
+    saw: 'p-saw',
+    m12pack: 'p-m12pack'
+  };
+
+  if (id === 'all') {
+    Object.values(cards).forEach(c => document.getElementById(c).style.display = '');
+  } else {
+    Object.values(cards).forEach(c => document.getElementById(c).style.display = 'none');
+    document.getElementById(cards[id]).style.display = '';
+  }
+}
+
+function toggleSection(btn) {
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function copyPitch(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+  });
+}
+</script>
+</body>
+</html>

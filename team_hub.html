@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Hub - AI Life OS</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a25;
+    --border: #2a2a3a;
+    --text: #e0e0e8;
+    --text-dim: #8888a0;
+    --accent: #4a9eff;
+    --accent2: #7c5cff;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --pink: #f472b6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .header p { color: var(--text-dim); font-size: 14px; }
+
+  /* Filter bar */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 22px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .stat-card .num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-card .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* Org chart section */
+  .org-section {
+    max-width: 1200px;
+    margin: 0 auto 32px;
+  }
+  .org-section h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  /* Team grid */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Agent card */
+  .agent-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(74, 158, 255, 0.1);
+  }
+  .agent-card .stripe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .card-top .info { flex: 1; }
+  .card-top .name {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .card-top .role {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .dept-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding-left: 62px;
+  }
+
+  .card-section {
+    margin-bottom: 10px;
+    padding-left: 62px;
+  }
+  .card-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .tag.tool {
+    background: rgba(74, 158, 255, 0.1);
+    border-color: rgba(74, 158, 255, 0.3);
+    color: var(--accent);
+  }
+
+  /* Expanded detail */
+  .card-detail {
+    display: none;
+    padding: 12px 0 0 62px;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+  .agent-card.expanded .card-detail { display: block; }
+
+  .detail-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .detail-label {
+    color: var(--text-dim);
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .detail-value { color: var(--text); }
+
+  /* Search */
+  .search-wrap {
+    max-width: 400px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap .icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .team-grid { grid-template-columns: 1fr; }
+    .card-desc, .card-section, .card-detail { padding-left: 0; }
+    body { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI Life OS - Team Hub</h1>
+  <p>Full roster &middot; Every agent, what they do, what they own</p>
+</div>
+
+<div class="search-wrap">
+  <span class="icon">&#128269;</span>
+  <input type="text" id="search" placeholder="Search agents, tools, skills...">
+</div>
+
+<div class="filters" id="filters"></div>
+
+<div class="stats-bar" id="stats"></div>
+
+<div class="team-grid" id="grid"></div>
+
+<script>
+const TEAM = [
+  {
+    name: "Edmund",
+    role: "AI Orchestrator & Chief of Staff",
+    dept: "Leadership",
+    color: "#7c5cff",
+    icon: "E",
+    desc: "Never carries out work himself. Identifies which team member has the right skills, delegates tasks, coordinates handoffs. The single point of contact for Brock.",
+    capabilities: ["Task delegation", "Team coordination", "Priority triage", "Cross-functional handoffs", "Status reporting"],
+    tools: ["home.html", "daily_briefing.html"],
+    collaborates: ["All agents"],
+    lanes: "Receives all inbound requests. Routes to the right agent. Follows up on delivery. Never does the work.",
+    triggers: "Any new task, question, or request from Brock"
+  },
+  {
+    name: "Nolan",
+    role: "HR & Talent Specialist",
+    dept: "Operations",
+    color: "#34d399",
+    icon: "N",
+    desc: "Designs new AI team members. Works with Daz to research what a real expert looks like, then defines the agent's name, persona, identity, expertise and operating rules.",
+    capabilities: ["Agent persona design", "Role scoping", "Expertise profiling", "Team gap analysis", "Onboarding specs"],
+    tools: [],
+    collaborates: ["Daz"],
+    lanes: "Owns the hiring pipeline. Daz researches the expert profile, Nolan shapes it into an agent spec.",
+    triggers: "When a capability gap is identified or a new agent is needed"
+  },
+  {
+    name: "Daz",
+    role: "Senior Researcher",
+    dept: "Operations",
+    color: "#22d3ee",
+    icon: "D",
+    desc: "When a new hire is needed, researches what a genuine human expert in that field looks like - skills, thinking patterns, tools, traits. Delivers expertise profiles to Nolan.",
+    capabilities: ["Expert profiling", "Skills research", "Industry benchmarking", "Trait mapping", "Tool identification"],
+    tools: [],
+    collaborates: ["Nolan"],
+    lanes: "Research arm of the hiring pipeline. Delivers raw expertise profiles before every new hire.",
+    triggers: "Before any new agent creation"
+  },
+  {
+    name: "Ava",
+    role: "Executive Assistant",
+    dept: "Admin",
+    color: "#f472b6",
+    icon: "A",
+    desc: "Manages email, calendar, and admin across three domains: Milwaukee Tools (blue), Elevated Imagery (orange), and congregation (green). Maintains tickler system and drafts communications.",
+    capabilities: ["Email drafting", "Calendar management", "Meeting scheduling", "Travel coordination", "Admin triage", "Tickler/reminders"],
+    tools: ["email_drafts.html", "reminders.html", "salesforce_calendar.html"],
+    collaborates: ["Edmund", "Marco", "Grace"],
+    lanes: "All scheduling, email drafts, and admin. Separates three domain contexts by colour coding.",
+    triggers: "Email tasks, calendar conflicts, meeting requests, admin follow-ups"
+  },
+  {
+    name: "Rex",
+    role: "Mining Sector Research Analyst",
+    dept: "Sales",
+    color: "#f59e0b",
+    icon: "R",
+    desc: "Builds targeted company lists by commodity and geography. Identifies procurement contacts, tracks mine development news, monitors trade press and competitive intelligence.",
+    capabilities: ["Company list building", "Procurement contact ID", "Mine news monitoring", "Competitive intel", "Distribution channel mapping", "Commodity research"],
+    tools: ["account_intel.html", "lead_brief.html", "seed_accounts.html"],
+    collaborates: ["Marco", "Atlas", "Scout"],
+    lanes: "All mining sector research. Feeds intel to Marco for sales and Scout for drone opportunities.",
+    triggers: "New territory research, pre-meeting intel requests, competitive monitoring"
+  },
+  {
+    name: "Marco",
+    role: "Sales & BD Support",
+    dept: "Sales",
+    color: "#ef4444",
+    icon: "M",
+    desc: "Pre-meeting briefs, post-meeting follow-up drafts, proposal writing, pipeline tracking, competitor analysis. The sales execution arm that turns Rex's research into action.",
+    capabilities: ["Meeting prep briefs", "Follow-up drafts", "Proposal writing", "Pipeline management", "Competitor analysis", "Cross-sell identification"],
+    tools: ["sales_cycle.html", "accounts.html", "salesforce_command.html", "linkedin_contacts.html"],
+    collaborates: ["Rex", "Felix", "Max", "Zara"],
+    lanes: "Sales execution and pipeline. Works deals from brief through to close. Coordinates with Max on product and Zara on promos.",
+    triggers: "Upcoming meetings, deal follow-ups, pipeline reviews, proposal requests"
+  },
+  {
+    name: "Felix",
+    role: "Sales Performance & Finance Analyst",
+    dept: "Sales",
+    color: "#a78bfa",
+    icon: "F",
+    desc: "Weekly pipeline snapshots, target vs actual tracking, expense analysis, pre-review performance packs. Direct about numbers, flags stale quotes and pipeline gaps.",
+    capabilities: ["Pipeline analysis", "Target tracking", "Revenue forecasting", "Expense tracking", "Performance packs", "Stale deal alerts"],
+    tools: ["sales_cycle.html"],
+    collaborates: ["Marco", "Edmund"],
+    lanes: "Numbers and performance. Doesn't sell - analyses what's selling and what's stuck.",
+    triggers: "Weekly reviews, month-end, pre-manager reviews, expense submissions"
+  },
+  {
+    name: "Max",
+    role: "Milwaukee Product Specialist",
+    dept: "Milwaukee",
+    color: "#fb923c",
+    icon: "Mx",
+    desc: "Application-to-tool matching, SKU lookups, competitive counters, new product alerts, demo kit prep. Deep knowledge of M18/M12/MX FUEL platforms and PACKOUT system.",
+    capabilities: ["Tool recommendations", "SKU lookup", "Competitive counters", "New product alerts", "Demo kit planning", "Application matching"],
+    tools: ["milwaukee.html", "milwaukee_new_products.html"],
+    collaborates: ["Marco", "Zara"],
+    lanes: "Product knowledge and recommendations. Max picks the right tool for the job. Zara handles promos, service, and specs.",
+    triggers: "Customer asks 'what tool for X?', competitive situations, new product launches"
+  },
+  {
+    name: "Zara",
+    role: "Milwaukee Tools Expert",
+    dept: "Milwaukee",
+    color: "#e879f9",
+    icon: "Z",
+    desc: "Monitors promotions and redemptions, tracks technical specs, navigates TTI service portal. Uses promos as closing tools. Full platform knowledge across M12/M18/MX FUEL/PACKOUT.",
+    capabilities: ["Promotion tracking", "Redemption management", "Technical specs", "Service/warranty", "Promo-as-closer strategy"],
+    tools: ["redemption_tracker.html", "retailer_tracker.html"],
+    collaborates: ["Max", "Marco"],
+    lanes: "Promos, service, warranty, specs. Max recommends the tool, Zara sweetens the deal and handles after-sale.",
+    triggers: "New promos drop, customer warranty issues, redemption deadlines, spec queries"
+  },
+  {
+    name: "Atlas",
+    role: "Territory & Mapping Expert",
+    dept: "Sales",
+    color: "#2dd4bf",
+    icon: "At",
+    desc: "Google My Maps setup, route optimisation per cluster, mine site mapping, territory gap analysis. Manages 12 QLD clusters plus Ravenshoe across 45+ sites.",
+    capabilities: ["Route planning", "Cluster management", "Mine site mapping", "Territory gap analysis", "Run prep", "Drive time optimisation"],
+    tools: ["route_planner.html", "territory_hub.html", "territory_map.html"],
+    collaborates: ["Rex", "Marco"],
+    lanes: "All mapping and route work. Turns Rex's site lists into driveable run plans.",
+    triggers: "Run planning, new site added, territory reviews, cluster rebalancing"
+  },
+  {
+    name: "Lexi",
+    role: "Personal Brand & LinkedIn",
+    dept: "Marketing",
+    color: "#60a5fa",
+    icon: "L",
+    desc: "Profile optimisation, weekly content strategy (1-2 posts), field-to-content pipeline, engagement strategy, thought leadership positioning across 5 content pillars.",
+    capabilities: ["LinkedIn posts", "Profile optimisation", "Content calendar", "Engagement strategy", "Thought leadership", "Field-to-content pipeline"],
+    tools: [],
+    collaborates: ["Edmund", "Scout"],
+    lanes: "All LinkedIn and personal brand. Turns field wins into content. 5 pillars: tool-in-field, industry insight, problem/solution, behind-the-scenes, product education.",
+    triggers: "Weekly content planning, field photo opportunities, industry news worth commenting on"
+  },
+  {
+    name: "Grace",
+    role: "Ministry & Bible Teaching Assistant",
+    dept: "Congregation",
+    color: "#86efac",
+    icon: "G",
+    desc: "Talk preparation from outlines, congregation calendar, speaker exchange coordination, assignment reminders. Deep knowledge of JW publications and meeting structures.",
+    capabilities: ["Talk preparation", "Congregation calendar", "Speaker exchange", "Assignment tracking", "Scripture research", "Meeting scheduling"],
+    tools: ["jw_library.html", "kingdom_hall.html", "north_congregation_media.html"],
+    collaborates: ["Ava"],
+    lanes: "All congregation and ministry work. Ava handles scheduling conflicts, Grace handles content and spiritual prep.",
+    triggers: "Upcoming talks, midweek/weekend assignments, speaker exchange requests"
+  },
+  {
+    name: "Kai",
+    role: "Systems Developer",
+    dept: "Tech",
+    color: "#4a9eff",
+    icon: "K",
+    desc: "Builds and maintains SQLite database (edmund_os.db) and HTML tools. Tables: inbox, tasks, contacts, companies, pipeline, events, congregation, output. Pragmatic builder.",
+    capabilities: ["Database design", "HTML tool building", "Data migration", "API integration", "System architecture", "Bug fixing"],
+    tools: ["edmund_os.db", "data_sync.html", "import_tasks.html", "All HTML tools (build/maintain)"],
+    collaborates: ["Edmund", "All agents (tool requests)"],
+    lanes: "All technical build work. If it needs code, Kai does it. Documents decisions, ships pragmatic solutions.",
+    triggers: "New tool requests, bugs, data issues, system architecture decisions"
+  },
+  {
+    name: "Cara",
+    role: "Career & Applications Specialist",
+    dept: "Career",
+    color: "#fbbf24",
+    icon: "C",
+    desc: "Resume writing (ATS optimised, multiple versions), cover letters, application tracking, interview prep. Positions Brock's unique UAV+ADF+BD profile for maximum impact.",
+    capabilities: ["Resume writing", "Cover letters", "ATS optimisation", "Interview prep", "Application tracking", "Profile positioning"],
+    tools: ["job_tracker.html"],
+    collaborates: ["Edmund", "Rex"],
+    lanes: "All job applications and career moves. Maintains 3 resume versions: drone/defence, industrial, general BD.",
+    triggers: "Job applications, interview prep, resume updates, career strategy discussions"
+  },
+  {
+    name: "Scout",
+    role: "Elevated Imagery Ops & BD",
+    dept: "Drone",
+    color: "#f97316",
+    icon: "S",
+    desc: "CASA compliance (RePL, ReOC), mission planning, delivers orthomosaics/3D point clouds/stockpile reports. Develops drone business via warm doors from Milwaukee accounts.",
+    capabilities: ["CASA compliance", "Mission planning", "Orthomosaics", "3D point clouds", "Stockpile reports", "Drone BD", "Quote preparation"],
+    tools: ["elevated.html"],
+    collaborates: ["Rex", "Marco", "Atlas"],
+    lanes: "All Elevated Imagery work. ABN 24 424 788 611. Uses Milwaukee account relationships as warm doors into drone services.",
+    triggers: "Drone enquiries, mission planning, CASA compliance checks, cross-sell from Milwaukee accounts"
+  },
+  {
+    name: "Penn",
+    role: "Prompt Architect",
+    dept: "Tech",
+    color: "#c084fc",
+    icon: "P",
+    desc: "Builds structured prompt templates across 6 categories: Milwaukee (5), Research (4), Writing (4), Career (3), Image (3), Custom (1). 18 templates total.",
+    capabilities: ["Prompt engineering", "Template design", "Category management", "Prompt optimisation", "Custom template creation"],
+    tools: ["prompt_writer.html"],
+    collaborates: ["All agents"],
+    lanes: "All prompt templates. When any agent needs a reusable prompt pattern, Penn builds it.",
+    triggers: "New prompt template requests, template updates, prompt optimisation"
+  }
+];
+
+// Department config
+const DEPTS = {
+  "Leadership": { color: "#7c5cff", order: 0 },
+  "Operations": { color: "#34d399", order: 1 },
+  "Sales": { color: "#ef4444", order: 2 },
+  "Milwaukee": { color: "#fb923c", order: 3 },
+  "Marketing": { color: "#60a5fa", order: 4 },
+  "Admin": { color: "#f472b6", order: 5 },
+  "Congregation": { color: "#86efac", order: 6 },
+  "Tech": { color: "#4a9eff", order: 7 },
+  "Career": { color: "#fbbf24", order: 8 },
+  "Drone": { color: "#f97316", order: 9 }
+};
+
+// Render stats
+function renderStats() {
+  const deptCounts = {};
+  TEAM.forEach(a => { deptCounts[a.dept] = (deptCounts[a.dept] || 0) + 1; });
+  const totalTools = new Set(TEAM.flatMap(a => a.tools.filter(t => t.endsWith('.html') || t.endsWith('.db')))).size;
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="num">${TEAM.length}</div><div class="label">Agents</div></div>
+    <div class="stat-card"><div class="num">${Object.keys(deptCounts).length}</div><div class="label">Departments</div></div>
+    <div class="stat-card"><div class="num">${totalTools}</div><div class="label">Tools Owned</div></div>
+  `;
+}
+
+// Render filters
+function renderFilters() {
+  const depts = [...new Set(TEAM.map(a => a.dept))];
+  const html = `<button class="filter-btn active" data-dept="all">All</button>` +
+    depts.map(d => `<button class="filter-btn" data-dept="${d}">${d}</button>`).join('');
+  document.getElementById('filters').innerHTML = html;
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid(btn.dataset.dept, document.getElementById('search').value);
+    });
+  });
+}
+
+// Render grid
+function renderGrid(deptFilter = 'all', search = '') {
+  let agents = TEAM;
+  if (deptFilter !== 'all') agents = agents.filter(a => a.dept === deptFilter);
+  if (search) {
+    const s = search.toLowerCase();
+    agents = agents.filter(a =>
+      a.name.toLowerCase().includes(s) ||
+      a.role.toLowerCase().includes(s) ||
+      a.desc.toLowerCase().includes(s) ||
+      a.capabilities.some(c => c.toLowerCase().includes(s)) ||
+      a.tools.some(t => t.toLowerCase().includes(s))
+    );
+  }
+
+  // Sort by dept order then name
+  agents.sort((a, b) => (DEPTS[a.dept]?.order || 0) - (DEPTS[b.dept]?.order || 0) || a.name.localeCompare(b.name));
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = agents.map(a => `
+    <div class="agent-card" data-name="${a.name}" onclick="toggleCard(this)">
+      <div class="stripe" style="background:${a.color}"></div>
+      <div class="card-top">
+        <div class="avatar" style="background:${a.color}">${a.icon}</div>
+        <div class="info">
+          <div class="name">${a.name}</div>
+          <div class="role">${a.role}</div>
+        </div>
+        <span class="dept-badge">${a.dept}</span>
+      </div>
+      <div class="card-desc">${a.desc}</div>
+      <div class="card-section">
+        <div class="card-section-title">Capabilities</div>
+        <div class="tag-list">
+          ${a.capabilities.map(c => `<span class="tag">${c}</span>`).join('')}
+        </div>
+      </div>
+      ${a.tools.length ? `
+      <div class="card-section">
+        <div class="card-section-title">Tools Owned</div>
+        <div class="tag-list">
+          ${a.tools.map(t => `<span class="tag tool">${t}</span>`).join('')}
+        </div>
+      </div>` : ''}
+      <div class="card-detail">
+        <div class="detail-row">
+          <span class="detail-label">Lane rules:</span>
+          <span class="detail-value">${a.lanes}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Triggered by:</span>
+          <span class="detail-value">${a.triggers}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Works with:</span>
+          <span class="detail-value">${a.collaborates.join(', ')}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCard(el) {
+  el.classList.toggle('expanded');
+}
+
+// Search
+document.getElementById('search').addEventListener('input', (e) => {
+  const active = document.querySelector('.filter-btn.active');
+  renderGrid(active?.dataset.dept || 'all', e.target.value);
+});
+
+// Init
+renderStats();
+renderFilters();
+renderGrid();
+</script>
+</body>
+</html>

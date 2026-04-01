@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Runsheet Builder — Ava</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+header h1 { font-size: 19px; font-weight: 700; color: #fff; }
+header .sub { font-size: 12px; color: #555; margin-top: 2px; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 24px 18px; }
+
+/* Progress */
+.progress-wrap { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+.progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.progress-label { font-size: 12px; color: #ccc; font-weight: 600; }
+.progress-count { font-size: 13px; color: #4f6ef7; font-weight: 700; }
+.progress-bar-bg { background: #0f1117; border-radius: 6px; height: 8px; overflow: hidden; }
+.progress-bar-fill { background: linear-gradient(90deg, #4f6ef7, #27ae60); height: 100%; border-radius: 6px; transition: width 0.4s; }
+
+/* Instructions */
+.guide { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+.guide-header { padding: 14px 18px; border-bottom: 1px solid #2a2d3a; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.guide-header h2 { font-size: 13px; font-weight: 700; color: #fff; }
+.guide-toggle { font-size: 11px; color: #4f6ef7; }
+.guide-body { padding: 18px; display: none; }
+.guide-body.open { display: block; }
+.step { display: flex; gap: 12px; margin-bottom: 13px; align-items: flex-start; }
+.step:last-child { margin-bottom: 0; }
+.step-num { width: 24px; height: 24px; border-radius: 50%; background: #4f6ef7; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-body { font-size: 12px; color: #888; line-height: 1.6; }
+.step-body strong { color: #ccc; }
+.step-body code { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 11px; color: #4f6ef7; }
+
+/* SF link */
+.sf-btn { display: inline-flex; align-items: center; gap: 8px; background: #0070d2; color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; margin-bottom: 20px; }
+.sf-btn:hover { background: #005cb8; }
+
+/* Month section label */
+.month-label { font-size: 10px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px; }
+
+/* Run card */
+.run-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.run-card.hard-date { border-left: 3px solid #e74c3c; }
+.run-card.all-done { border-color: #27ae60; opacity: 0.65; }
+
+.run-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.run-header:hover { background: rgba(255,255,255,0.02); }
+.run-badge { width: 34px; height: 34px; border-radius: 8px; background: #0f1117; border: 1px solid #2a2d3a; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #4f6ef7; flex-shrink: 0; }
+.run-badge.done { background: #1a3020; border-color: #27ae60; color: #27ae60; }
+.run-info { flex: 1; }
+.run-title { font-size: 13px; font-weight: 700; color: #fff; }
+.run-meta { font-size: 11px; color: #555; margin-top: 2px; }
+.run-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.run-prog { font-size: 11px; color: #555; }
+.run-expand { font-size: 11px; color: #4f6ef7; background: none; border: 1px solid #2a2d3a; border-radius: 5px; padding: 4px 9px; cursor: pointer; }
+.hard-badge { font-size: 10px; color: #e74c3c; background: #2a1010; border: 1px solid #5a2020; padding: 2px 7px; border-radius: 8px; font-weight: 700; }
+.cycle-badge { font-size: 10px; color: #888; background: #111; border: 1px solid #2a2d3a; padding: 2px 7px; border-radius: 8px; }
+
+/* Account list */
+.acc-list { border-top: 1px solid #2a2d3a; display: none; }
+.acc-list.open { display: block; }
+
+.acc-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 18px; border-bottom: 1px solid #1f2230; }
+.acc-item:last-child { border-bottom: none; }
+.acc-item.done { opacity: 0.45; }
+.acc-item.done .acc-name { text-decoration: line-through; color: #555; }
+
+.acc-item.flag-overdue { border-left: 2px solid #f39c12; }
+.acc-item.flag-new { border-left: 2px solid #4f6ef7; }
+.acc-item.flag-priority { border-left: 2px solid #e74c3c; }
+
+.acc-check input { width: 15px; height: 15px; accent-color: #27ae60; cursor: pointer; margin-top: 2px; }
+
+.acc-body { flex: 1; min-width: 0; }
+.acc-name { font-size: 13px; font-weight: 600; color: #ddd; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.flag-tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+.flag-tag.overdue { background: #2a1f00; color: #f39c12; border: 1px solid #4a3500; }
+.flag-tag.new { background: #0a0f2a; color: #4f6ef7; border: 1px solid #1a2a4a; }
+.flag-tag.priority { background: #2a0a0a; color: #e74c3c; border: 1px solid #4a1a1a; }
+
+.acc-copies { display: flex; flex-wrap: wrap; gap: 6px; }
+.copy-btn { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 5px; border: 1px solid #2a2d3a; background: #0f1117; color: #aaa; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.copy-btn:hover { border-color: #4f6ef7; color: #4f6ef7; }
+.copy-btn.copied { background: #1a3020; border-color: #27ae60; color: #27ae60; }
+
+.acc-static { flex-shrink: 0; text-align: right; }
+.static-val { font-size: 10px; color: #444; line-height: 1.8; }
+
+/* Run status indicator */
+.run-status { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 8px; cursor: pointer; user-select: none; transition: all 0.15s; white-space: nowrap; }
+.run-status.st-planned { background: #2a2d3a; color: #888; border: 1px solid #3a3d4a; }
+.run-status.st-submitted { background: #0a1a3a; color: #4f6ef7; border: 1px solid #1a2a5a; }
+.run-status.st-confirmed { background: #0a2a1a; color: #27ae60; border: 1px solid #1a4a2a; }
+.run-status:hover { opacity: 0.85; transform: scale(1.05); }
+
+@media (max-width: 600px) {
+  .acc-static { display: none; }
+  .acc-copies { gap: 5px; }
+  .copy-btn { font-size: 10px; padding: 3px 8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Sales Runsheet Builder</h1>
+    <div class="sub">Ava — per-account SF events, ready to copy-paste · Activity Record Type: Sales Runsheet</div>
+  </div>
+  <a href="milwaukee.html" style="color:#555;font-size:12px;text-decoration:none;">← Milwaukee OS</a>
+</header>
+
+<div class="container">
+
+  <a class="sf-btn" href="https://ttibrandsanz.lightning.force.com/lightning/o/Activity/new" target="_blank">+ New Sales Runsheet in Salesforce →</a>
+  <a class="sf-btn" href="salesforce_command.html" style="background:#0070d2;border-color:#0070d2;margin-left:10px;">Open Salesforce Command Centre →</a>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <div class="progress-label">Sales Runsheet Progress</div>
+      <div class="progress-count"><span id="doneCount">0</span> / <span id="totalCount">0</span> accounts entered</div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="guide">
+    <div class="guide-header" onclick="toggleGuide()">
+      <h2>How to enter Sales Runsheet events in Salesforce</h2>
+      <span class="guide-toggle" id="guideToggle">Show ▼</span>
+    </div>
+    <div class="guide-body" id="guideBody">
+      <div class="step"><div class="step-num">1</div><div class="step-body">Click <strong>"+ New Sales Runsheet in Salesforce"</strong> above. In the record type selector choose <strong>Sales Runsheet</strong>.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body">Expand a run below. Find the first account. Click <strong>[Account]</strong> — paste into the <strong>Related To</strong> field and search for the account.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body">Click <strong>[Subject]</strong> — paste into <strong>Subject</strong>. Click <strong>[Objective]</strong> — paste into <strong>Objective</strong>.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body">Click <strong>[Date]</strong> — paste or select the date. Set <strong>Start Time: 6:00 AM</strong> · <strong>End Time: 7:00 AM</strong>.</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body">Set <strong>Type: IND</strong> and <strong>Location</strong> from the dropdowns (these can't be pre-filled — select manually).</div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-body">Click <strong>Save</strong>. Back here, tick the checkbox next to that account. Repeat for each account in the run.</div></div>
+      <div class="step"><div class="step-num">⚠</div><div class="step-body"><strong>Priority:</strong> Run 2 — Roma is a <strong>hard date (13 April)</strong>. Enter this run first.</div></div>
+    </div>
+  </div>
+
+  <!-- Runs rendered here -->
+  <div id="runsContainer"></div>
+
+</div>
+
+<script>
+// ─── ACCOUNT FLAG CONSTANTS ───────────────────────────────────────────────────
+const F = { OVERDUE: 'overdue', NEW: 'new', PRIORITY: 'priority' };
+
+// Helper to normalise account entry: string or [string, flag]
+function acct(name, flag) { return flag ? { name, flag } : { name }; }
+
+// ─── CYCLE 1 ACCOUNT LISTS ───────────────────────────────────────────────────
+const CL = {
+  c3: [ // Sunshine Coast / Noosa / Gympie
+    acct('Action Drill & Blast Caboolture'),
+    acct('QLD Civil & General', F.OVERDUE),
+    acct('GOODLINE Brisbane', F.OVERDUE),
+    acct('Diggers & Dirt Auto Electrical', F.OVERDUE),
+    acct('JMS Group Kawana'),
+    acct('Weir Minerals Coolum Beach'),
+    acct('Allianz Drilling Noosaville'),
+    acct('MacKellar Group Nambour'),
+    acct('Pat Hogan Electrical (PHE) Glanmire'),
+  ],
+  c4: [ // Darling Downs / Toowoomba
+    acct('SFI Australia Toowoomba'),
+    acct('Savanna Energy'),
+    acct('ENSIGN Australia', F.OVERDUE),
+    acct('BUMA Meandu Mine'),
+    acct('Boral Quarries Lawnton'),
+    acct('Kogan Creek Mine'),
+    acct('New Wilkie Energy'),
+    acct('Yancoal CAMEBY DOWNS'),
+    acct('MONADELPHOUS Chinchilla'),
+    acct('Blackform Contracting'),
+    acct('Nat Schmeider Chinchilla', F.NEW),
+    acct('Sojitz Gregory Mining'),
+    acct('Sojitz Meteor Downs South'),
+  ],
+  c5: [ // Roma / Surat Basin
+    acct('Tasman Oil Tools Roma'),
+    acct('Rayham Engineering Roma'),
+    acct('Sharpe Engineering Roma'),
+    acct('Exo Drill Roma'),
+    acct('Wellpro Services Roma'),
+    acct('Vertech Group Roma'),
+    acct('Unico Australia Roma'),
+    acct('Hofco Oilfield Services'),
+    acct('Iron360 Oilfield Engineering'),
+    acct('Cactus Wellhead Roma'),
+    acct('Halliburton Roma'),
+    acct('Coho Resources Roma'),
+    acct('Wild Desert Oil & Gas'),
+    acct('SANTOS Roma'),
+    acct('Weatherford Australia'),
+    acct('SLB Operations Base Roma'),
+    acct('Upstream Production Services'),
+  ],
+  c6: [ // Bundaberg / Biloela / Gladstone
+    acct('Caneland Engineering Bundaberg'),
+    acct('AMA Maintenance Alliance Biloela', F.OVERDUE),
+    acct('FGCM Biloela', F.OVERDUE),
+    acct('Batchfire Callide Management'),
+    acct('Aeris Resources Cracow Mine'),
+    acct('ORICA GLADSTONE', F.NEW),
+    acct('Alpha HPA Gladstone'),
+    acct('Wiggins Island Coal Terminal'),
+    acct('BH Mining'),
+    acct('Xtreme Engineering'),
+    acct('Santos GLNG Gladstone'),
+    acct('KAEFER Gladstone'),
+    acct('ICE Engineering Gladstone'),
+    acct('IMIS Gladstone'),
+    acct('Fenner Gladstone'),
+    acct('UGL Gladstone'),
+    acct('MONADELPHOUS Gladstone'),
+    acct('CONOCO PHILLIPS APLNG', F.OVERDUE),
+    acct('SYNC LIFT'),
+    acct('QNP Queensland Nitrates', F.OVERDUE),
+  ],
+  c7: [ // Rockhampton / Yeppoon / Mt Morgan
+    acct('Weir Minerals Rockhampton'),
+    acct("JEFF'S WELDING North Rockhampton", F.OVERDUE),
+    acct('Chauvel Industrial Services'),
+    acct('Walton Mine Services', F.OVERDUE),
+    acct('Coldwell Drilling', F.OVERDUE),
+    acct('Qmag Rockhampton'),
+    acct('Chj Engineering Yeppoon'),
+    acct('All Industries Group Yeppoon'),
+    acct('Chad Gibbons Yeppoon'),
+    acct('FLEET INDUSTRIES Yeppoon'),
+    acct('Heritage Minerals Mt Morgan'),
+  ],
+  c8: [ // Emerald / Capella / Clermont / Rolleston
+    acct('ABM Contractors Emerald'),
+    acct('MCC Group Emerald'),
+    acct('DGH Emerald', F.OVERDUE),
+    acct('Sentinel Group Emerald'),
+    acct('TS Global Emerald'),
+    acct('ENSHAM RESOURCES', F.OVERDUE),
+    acct('Fenner Emerald'),
+    acct('Capricorn Mining'),
+    acct('4T Consultants Emerald'),
+    acct('Kestrel Coal'),
+    acct('GOODLINE EMERALD', F.OVERDUE),
+    acct('Central Highland Mining Services'),
+    acct('CENTRAL HIGHLANDS FABRICATION'),
+    acct('Walagullaby Welding Clermont'),
+    acct('Harms Pipe Welding Clermont'),
+    acct('Bennett Contracting Clermont'),
+    acct('TerraCom Clermont'),
+    acct('Glencore Coal Clermont'),
+    acct('Glencore Coal Rolleston'),
+  ],
+  c9: [ // Middlemount / Moura / Blackwater
+    acct('Coronado Curragh Mine Blackwater', F.OVERDUE),
+    acct('Anglo Coal Dawson Mine Moura'),
+    acct('Anglo Coal Capcoal — AQM Aquila'),
+    acct('Anglo Coal Capcoal — GCM German Creek'),
+    acct('Anglo Coal Capcoal — LLM Lake Lindsay'),
+    acct('Anglo Coal Capcoal — GTM Grass Tree'),
+    acct('Realm Resources Foxleigh Mine'),
+    acct('Middlemount Coal Mine'),
+    acct('Glencore Oaky Creek'),
+  ],
+  c10: [ // Mackay / Paget
+    acct('DAC Mining Services Eton', F.OVERDUE),
+    acct('All Blast & Paint Services Bakers Creek'),
+    acct('PCR Polyweld North Mackay'),
+    acct('High Amp Maintenance'),
+    acct('Golding Mackay'),
+    acct('Comlek Group'),
+    acct('Action Drill & Blast Mackay'),
+    acct('Valmar Engineering Paget'),
+    acct('Sandvik Mackay'),
+    acct('D&T Hardchrome'),
+    acct('D&T Hydraulics'),
+    acct('Drillpro Mackay'),
+    acct('TS Global Mackay'),
+    acct('Pirtek Mackay'),
+    acct('Somerset International'),
+    acct('H-E Parts Mackay'),
+    acct('Extreme Excavators'),
+    acct('Hardcore Hydraulics'),
+    acct('P.I Technical Services'),
+    acct('Austin Engineering Mackay'),
+    acct('AUSGROUP Industrial Services'),
+    acct('MONADELPHOUS Mackay', F.OVERDUE),
+    acct('Sirus Mining Solutions'),
+    acct('Colemine Industries'),
+    acct('Statick Mackay', F.OVERDUE),
+    acct('D&D Industries Mirani', F.NEW),
+  ],
+  c11: [ // Moranbah / Isaac / Belyando
+    acct('Bravus Mining ADANI Belyando'),
+    acct('Durack Civil Moranbah', F.OVERDUE),
+    acct('Ausdrill Moranbah'),
+    acct('Macmahon Mining/TMM Coppabella'),
+    acct('South 32 Eagle Downs Winchester'),
+  ],
+  c1c2: [ // Brisbane Metro + South / Gold Coast
+    acct('Tri-Star Petroleum'),
+    acct('Anglo American'),
+    acct('Bowen Coking Coal'),
+    acct('Idemitsu'),
+    acct('Peabody Energy'),
+    acct('MONADELPHOUS Brisbane'),
+    acct('Metso Outotec'),
+    acct('PHE HQ'),
+    acct('Ampol Refineries'),
+    acct('Rema Tip Top'),
+    acct('Sandvik Brisbane'),
+    acct('THIESS HQ', F.OVERDUE),
+    acct('DRA Operations'),
+    acct('Glencore HQ'),
+    acct('Sitech Construction'),
+    acct('GR Engineering'),
+    acct('Harmony Gold'),
+    acct('Aeris Resources Brisbane'),
+    acct('Buma Australia'),
+    acct('SEDGMAN'),
+    acct('Viva Energy'),
+    acct('Contract Resources'),
+    acct('SOJITZ BLUE', F.OVERDUE),
+    acct('Central Petroleum'),
+    acct('Petros Solutions'),
+    acct('Omega Oil & Gas', F.NEW),
+    acct('X DDH1 Drilling'),
+    acct('Brynes & Co/Western Auger'),
+    acct('Mineral Technologies Carrara', F.PRIORITY),
+    acct('Mineral Technologies HO Nerang'),
+    acct('Roc-Drill Wacol', F.OVERDUE),
+    acct('Mill Reline Technology Yatala', F.OVERDUE),
+    acct('H-E Parts Yatala', F.OVERDUE),
+    acct('Mining Wear Parts Yatala', F.OVERDUE),
+    acct('New Hope Coal Acland'),
+    acct('YABARBA QUARRY'),
+  ],
+};
+
+// ─── RUN DEFINITIONS ─────────────────────────────────────────────────────────
+const RUNS = [
+  { num:1,  month:'APRIL',     cycle:1, hardDate:false, title:'Cluster 4 — Darling Downs / Toowoomba',        date:'06/04/2026', dateDisplay:'Mon 6 Apr 2026',  accounts: CL.c4 },
+  { num:2,  month:'APRIL',     cycle:1, hardDate:true,  title:'Cluster 5 — Roma / Surat Basin',               date:'13/04/2026', dateDisplay:'Mon 13 Apr 2026', accounts: CL.c5 },
+  { num:3,  month:'APRIL',     cycle:1, hardDate:false, title:'Cluster 3 — Sunshine Coast / Noosa / Gympie',  date:'20/04/2026', dateDisplay:'Mon 20 Apr 2026', accounts: CL.c3 },
+  { num:4,  month:'MAY',       cycle:1, hardDate:false, title:'Cluster 6 — Bundaberg / Biloela / Gladstone',  date:'04/05/2026', dateDisplay:'Mon 4 May 2026',  accounts: CL.c6 },
+  { num:5,  month:'MAY',       cycle:1, hardDate:false, title:'Cluster 7 — Rockhampton / Yeppoon / Mt Morgan',date:'11/05/2026', dateDisplay:'Mon 11 May 2026', accounts: CL.c7 },
+  { num:6,  month:'JUNE',      cycle:1, hardDate:false, title:'Cluster 8 — Emerald / Capella / Clermont',     date:'01/06/2026', dateDisplay:'Mon 1 Jun 2026',  accounts: CL.c8 },
+  { num:7,  month:'JUNE',      cycle:1, hardDate:false, title:'Cluster 9 — Middlemount / Moura / Blackwater', date:'08/06/2026', dateDisplay:'Mon 8 Jun 2026',  accounts: CL.c9 },
+  { num:8,  month:'JUNE',      cycle:1, hardDate:false, title:'Cluster 10 — Mackay / Paget',                  date:'15/06/2026', dateDisplay:'Mon 15 Jun 2026', accounts: CL.c10 },
+  { num:9,  month:'JULY',      cycle:1, hardDate:false, title:'Cluster 11 — Moranbah / Isaac / Belyando',     date:'06/07/2026', dateDisplay:'Mon 6 Jul 2026',  accounts: CL.c11 },
+  { num:10, month:'JULY',      cycle:1, hardDate:false, title:'Clusters 1+2 — Brisbane Metro + South / GC',   date:'13/07/2026', dateDisplay:'Mon 13 Jul 2026', accounts: CL.c1c2 },
+  // 2nd Cycle
+  { num:11, month:'AUGUST',    cycle:2, hardDate:false, title:'Cluster 4 — Darling Downs (2nd Cycle)',         date:'03/08/2026', dateDisplay:'Mon 3 Aug 2026',  accounts: CL.c4 },
+  { num:12, month:'AUGUST',    cycle:2, hardDate:false, title:'Cluster 5 — Roma / Surat Basin (2nd Cycle)',    date:'10/08/2026', dateDisplay:'Mon 10 Aug 2026', accounts: CL.c5 },
+  { num:13, month:'AUGUST',    cycle:2, hardDate:false, title:'Cluster 6 — Gladstone / Biloela (2nd Cycle)',   date:'24/08/2026', dateDisplay:'Mon 24 Aug 2026', accounts: CL.c6 },
+  { num:14, month:'SEPTEMBER', cycle:2, hardDate:false, title:'Cluster 7 — Rockhampton / Yeppoon (2nd Cycle)', date:'07/09/2026', dateDisplay:'Mon 7 Sep 2026',  accounts: CL.c7 },
+  { num:15, month:'SEPTEMBER', cycle:2, hardDate:false, title:'Cluster 8 — Emerald / Capella / Clermont (2nd Cycle)', date:'14/09/2026', dateDisplay:'Mon 14 Sep 2026', accounts: CL.c8 },
+  { num:16, month:'SEPTEMBER', cycle:2, hardDate:false, title:'Cluster 3 — Sunshine Coast (2nd Cycle)',        date:'21/09/2026', dateDisplay:'Mon 21 Sep 2026', accounts: CL.c3 },
+  { num:17, month:'OCTOBER',   cycle:2, hardDate:false, title:'Cluster 9 — Blackwater / Moura / Middlemount (2nd Cycle)', date:'05/10/2026', dateDisplay:'Mon 5 Oct 2026', accounts: CL.c9 },
+  { num:18, month:'OCTOBER',   cycle:2, hardDate:false, title:'Cluster 10 — Mackay / Paget (2nd Cycle)',       date:'12/10/2026', dateDisplay:'Mon 12 Oct 2026', accounts: CL.c10 },
+  { num:19, month:'OCTOBER',   cycle:2, hardDate:false, title:'Cluster 11 — Moranbah / Isaac (2nd Cycle)',     date:'19/10/2026', dateDisplay:'Mon 19 Oct 2026', accounts: CL.c11 },
+  { num:20, month:'OCTOBER',   cycle:2, hardDate:false, title:'Clusters 1+2 — Brisbane Metro + South (2nd Cycle)', date:'26/10/2026', dateDisplay:'Mon 26 Oct 2026', accounts: CL.c1c2 },
+  // 3rd Cycle
+  { num:21, month:'NOVEMBER',  cycle:3, hardDate:false, title:'Cluster 4 — Darling Downs (3rd Cycle)',         date:'02/11/2026', dateDisplay:'Mon 2 Nov 2026',  accounts: CL.c4 },
+  { num:22, month:'NOVEMBER',  cycle:3, hardDate:false, title:'Cluster 5 — Roma (3rd Cycle)',                  date:'09/11/2026', dateDisplay:'Mon 9 Nov 2026',  accounts: CL.c5 },
+  { num:23, month:'NOVEMBER',  cycle:3, hardDate:false, title:'Cluster 6 — Gladstone / Biloela (3rd Cycle)',   date:'16/11/2026', dateDisplay:'Mon 16 Nov 2026', accounts: CL.c6 },
+  { num:24, month:'NOVEMBER',  cycle:3, hardDate:false, title:'Cluster 7 — Rockhampton / Yeppoon (3rd Cycle)', date:'23/11/2026', dateDisplay:'Mon 23 Nov 2026', accounts: CL.c7 },
+  { num:25, month:'DECEMBER',  cycle:3, hardDate:false, title:'Cluster 8 — Emerald / Clermont (3rd Cycle)',    date:'07/12/2026', dateDisplay:'Mon 7 Dec 2026',  accounts: CL.c8 },
+  { num:26, month:'DECEMBER',  cycle:3, hardDate:false, title:'Cluster 1 — Brisbane Metro (Year-End)',         date:'14/12/2026', dateDisplay:'Mon 14 Dec 2026', accounts: CL.c1c2 },
+];
+
+// ─── OBJECTIVE GENERATOR ─────────────────────────────────────────────────────
+function getObjective(flag, cycle) {
+  if (flag === F.PRIORITY) return 'PRIORITY re-engagement — critical account, long gap since last contact. Rebuild relationship, understand current tool requirements, present Milwaukee value proposition and new product range.';
+  if (flag === F.OVERDUE)  return 'Re-engagement visit — account overdue. Rebuild relationship, understand current needs, introduce new Milwaukee products and active promotions.';
+  if (flag === F.NEW)      return 'New account — first contact. Introduce Brock Giumelli / Milwaukee Tool Australia, understand business operations and current tool suppliers, identify product opportunities.';
+  if (cycle === 3)         return 'Year-end visit — drive Q4 order commitments, secure December purchases before Christmas shutdown, maintain key account relationships.';
+  if (cycle === 2)         return 'Follow-up sales runsheet — advance open quotes and product trials from previous visit, push for order commitments, deepen account relationship.';
+  return 'Scheduled sales runsheet visit — review current stock levels, introduce new Milwaukee products and promotions, identify upcoming project requirements and opportunities.';
+}
+
+// ─── LOCALSTORAGE ─────────────────────────────────────────────────────────────
+const STORE_KEY = 'sfRunsheetProgress';
+function loadProgress() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { return {}; } }
+function saveProgress(p) { localStorage.setItem(STORE_KEY, JSON.stringify(p)); }
+
+let progress = loadProgress();
+
+// ─── COPY UTILITY ─────────────────────────────────────────────────────────────
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  });
+  btn.classList.add('copied');
+  const orig = btn.textContent;
+  btn.textContent = 'Copied ✓';
+  setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 1400);
+}
+
+// ─── PROGRESS UPDATE ──────────────────────────────────────────────────────────
+function updateProgress() {
+  let total = 0, done = 0;
+  RUNS.forEach(r => {
+    r.accounts.forEach((a, i) => {
+      total++;
+      const key = `r${r.num}_${i}`;
+      if (progress[key]) done++;
+    });
+  });
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('progressFill').style.width = total ? ((done/total)*100)+'%' : '0%';
+}
+
+// ─── MARK ACCOUNT ────────────────────────────────────────────────────────────
+function markAccount(runNum, idx, checked) {
+  const key = `r${runNum}_${idx}`;
+  if (checked) progress[key] = true; else delete progress[key];
+  saveProgress(progress);
+  const item = document.getElementById(`acc-${runNum}-${idx}`);
+  if (item) item.classList.toggle('done', checked);
+  updateRunBadge(runNum);
+  updateProgress();
+}
+
+function updateRunBadge(runNum) {
+  const run = RUNS.find(r => r.num === runNum);
+  const done = run.accounts.filter((a, i) => progress[`r${runNum}_${i}`]).length;
+  const total = run.accounts.length;
+  const badge = document.getElementById(`badge-${runNum}`);
+  const prog = document.getElementById(`prog-${runNum}`);
+  const card = document.getElementById(`card-${runNum}`);
+  if (badge) badge.classList.toggle('done', done === total && total > 0);
+  if (prog) prog.textContent = `${done}/${total} added`;
+  if (card) card.classList.toggle('all-done', done === total && total > 0);
+}
+
+// ─── TOGGLE ───────────────────────────────────────────────────────────────────
+function toggleRun(num) {
+  const list = document.getElementById(`list-${num}`);
+  const isOpen = list.classList.contains('open');
+  list.classList.toggle('open', !isOpen);
+}
+
+function toggleGuide() {
+  const body = document.getElementById('guideBody');
+  const tog = document.getElementById('guideToggle');
+  const open = body.classList.toggle('open');
+  tog.textContent = open ? 'Hide ▲' : 'Show ▼';
+}
+
+// ─── RUN STATUS TRACKING ─────────────────────────────────────────────────────
+const RUN_STATUS_KEY = 'sfRunStatuses';
+const STATUS_CYCLE = ['planned', 'submitted', 'confirmed'];
+const STATUS_LABELS = { planned: 'Planned', submitted: 'Submitted', confirmed: 'Confirmed' };
+function loadRunStatuses() { try { return JSON.parse(localStorage.getItem(RUN_STATUS_KEY) || '{}'); } catch(e) { return {}; } }
+function saveRunStatuses(s) { localStorage.setItem(RUN_STATUS_KEY, JSON.stringify(s)); }
+let runStatuses = loadRunStatuses();
+
+function cycleRunStatus(runNum) {
+  const current = runStatuses['run_' + runNum] || 'planned';
+  const idx = STATUS_CYCLE.indexOf(current);
+  const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+  runStatuses['run_' + runNum] = next;
+  saveRunStatuses(runStatuses);
+  const el = document.getElementById('status-' + runNum);
+  if (el) {
+    el.className = 'run-status st-' + next;
+    el.textContent = STATUS_LABELS[next];
+  }
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const container = document.getElementById('runsContainer');
+  let lastMonth = '';
+  let html = '';
+
+  RUNS.forEach(run => {
+    if (run.month !== lastMonth) {
+      html += `<div class="month-label">${run.month}</div>`;
+      lastMonth = run.month;
+    }
+
+    const doneCount = run.accounts.filter((a, i) => progress[`r${run.num}_${i}`]).length;
+    const total = run.accounts.length;
+    const allDone = doneCount === total && total > 0;
+    const cycleLabel = run.cycle > 1 ? `Cycle ${run.cycle}` : 'Cycle 1';
+
+    html += `<div class="run-card${run.hardDate ? ' hard-date' : ''}${allDone ? ' all-done' : ''}" id="card-${run.num}">`;
+    html += `<div class="run-header" onclick="toggleRun(${run.num})">`;
+    html += `<div class="run-badge${allDone ? ' done' : ''}" id="badge-${run.num}">R${run.num}</div>`;
+    html += `<div class="run-info">
+      <div class="run-title">${run.title}${run.hardDate ? ' <span class="hard-badge">HARD DATE</span>' : ''}</div>
+      <div class="run-meta">${run.dateDisplay} · ${total} accounts</div>
+    </div>`;
+    const runSt = runStatuses['run_' + run.num] || 'planned';
+    html += `<div class="run-right">
+      <span class="run-status st-${runSt}" id="status-${run.num}" onclick="event.stopPropagation();cycleRunStatus(${run.num})">${STATUS_LABELS[runSt]}</span>
+      <span class="run-prog" id="prog-${run.num}">${doneCount}/${total} added</span>
+      <span class="cycle-badge">${cycleLabel}</span>
+      <button class="run-expand">Details</button>
+    </div>`;
+    html += `</div>`; // run-header
+
+    html += `<div class="acc-list" id="list-${run.num}">`;
+    run.accounts.forEach((a, i) => {
+      const flag = a.flag || null;
+      const isDone = !!progress[`r${run.num}_${i}`];
+      const flagClass = flag ? ` flag-${flag}` : '';
+      const subject = `Sales Runsheet — ${a.name}`;
+      const objective = getObjective(flag, run.cycle);
+      const date = run.date;
+
+      html += `<div class="acc-item${flagClass}${isDone ? ' done' : ''}" id="acc-${run.num}-${i}">`;
+      html += `<label class="acc-check"><input type="checkbox" ${isDone ? 'checked' : ''} onchange="markAccount(${run.num},${i},this.checked)"></label>`;
+      html += `<div class="acc-body">`;
+      html += `<div class="acc-name">${a.name}${flag ? `<span class="flag-tag ${flag}">${flag === F.PRIORITY ? 'PRIORITY' : flag.toUpperCase()}</span>` : ''}</div>`;
+      html += `<div class="acc-copies">`;
+      html += `<button class="copy-btn" onclick="copyText(${JSON.stringify(a.name)},this)">Account</button>`;
+      html += `<button class="copy-btn" onclick="copyText(${JSON.stringify(subject)},this)">Subject</button>`;
+      html += `<button class="copy-btn" onclick="copyText(${JSON.stringify(objective)},this)">Objective</button>`;
+      html += `<button class="copy-btn" onclick="copyText(${JSON.stringify(date)},this)">Date</button>`;
+      html += `</div></div>`;
+      html += `<div class="acc-static"><div class="static-val">Start: 6:00 AM<br>End: 7:00 AM<br>Type: IND</div></div>`;
+      html += `</div>`;
+    });
+    html += `</div>`; // acc-list
+
+    html += `</div>`; // run-card
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>

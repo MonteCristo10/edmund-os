@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="1IN10 WOD"/>
+
+<!-- Android PWA manifest (inline) -->
+<link rel="manifest" href="data:application/manifest+json,{
+  &quot;name&quot;:&quot;1 IN 10 WOD Timer&quot;,
+  &quot;short_name&quot;:&quot;1IN10 WOD&quot;,
+  &quot;description&quot;:&quot;Smart EMOM workout timer — one exercise, 10 rounds&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#0f0f0f&quot;,
+  &quot;theme_color&quot;:&quot;#f97316&quot;,
+  &quot;orientation&quot;:&quot;portrait&quot;,
+  &quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23f97316'/><text y='.9em' font-size='75' x='10'>💪</text></svg>&quot;,&quot;sizes&quot;:&quot;any&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]
+}"/>
+
+<meta name="theme-color" content="#f97316"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>1 IN 10 WOD Timer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{background:#0f0f0f;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+  input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #0f0f0f}
+  button{-webkit-appearance:none;outline:none}
+  ::-webkit-scrollbar{display:none}
+
+  /* Add to home screen banner */
+  .install-banner{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;padding:12px 16px;display:flex;align-items:center;gap:10px;z-index:999;font-size:13px}
+  .install-banner button{background:#f97316;border:none;border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+  .install-banner .close-btn{background:none;border:none;color:#64748b;font-size:18px;cursor:pointer;padding:0 4px;margin-left:auto}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+  .pulse{animation:pulse 1s ease-in-out infinite}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .pop{animation:pop 0.3s ease}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── Exercise Library ─────────────────────────────────────────────────
+const EXERCISES = [
+  { id:"pushups",    name:"Push-Ups",         defaultReps:10, muscle:"Chest / Triceps",     emoji:"💪" },
+  { id:"squats",     name:"Squats",            defaultReps:15, muscle:"Legs / Glutes",       emoji:"🦵" },
+  { id:"situps",     name:"Sit-Ups",           defaultReps:12, muscle:"Core / Abs",          emoji:"🧘" },
+  { id:"burpees",    name:"Burpees",           defaultReps:6,  muscle:"Full Body",           emoji:"🔥" },
+  { id:"lunges",     name:"Lunges",            defaultReps:10, muscle:"Legs / Glutes",       emoji:"🏃" },
+  { id:"pullups",    name:"Pull-Ups",          defaultReps:5,  muscle:"Back / Biceps",       emoji:"🏋️" },
+  { id:"jumpjacks",  name:"Jumping Jacks",     defaultReps:20, muscle:"Cardio / Full Body",  emoji:"⭐" },
+  { id:"plank",      name:"Plank Hold",        defaultReps:30, muscle:"Core / Shoulders",    emoji:"🧱", isTime:true },
+  { id:"mtnclimb",   name:"Mountain Climbers", defaultReps:20, muscle:"Core / Cardio",       emoji:"⛰️" },
+  { id:"dips",       name:"Dips",              defaultReps:8,  muscle:"Triceps / Chest",     emoji:"🔻" },
+  { id:"highknees",  name:"High Knees",        defaultReps:30, muscle:"Cardio / Core",       emoji:"🦴" },
+  { id:"hipbridge",  name:"Hip Bridges",       defaultReps:15, muscle:"Glutes / Lower Back", emoji:"🌉" },
+];
+
+// ── Utils ─────────────────────────────────────────────────────────────
+const pad = n => String(n).padStart(2,"0");
+const todayStr = () => new Date().toISOString().split("T")[0];
+const dayOfYear = () => { const n=new Date(),s=new Date(n.getFullYear(),0,0); return Math.floor((n-s)/86400000); };
+const getDailyExercise = () => EXERCISES[dayOfYear() % EXERCISES.length];
+
+const HISTORY_KEY = "wod_1in10_v2";
+const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]"); } catch { return []; } };
+const saveHistory = h => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(-90))); } catch {} };
+
+// ── Audio (iOS-safe) ─────────────────────────────────────────────────
+function useAudio() {
+  const ctxRef = useRef(null);
+  const unlock = useCallback(() => {
+    if (!ctxRef.current) ctxRef.current = new (window.AudioContext||window.webkitAudioContext)();
+    if (ctxRef.current.state==="suspended") ctxRef.current.resume();
+  }, []);
+  const beep = useCallback((freq=880, dur=0.15, vol=0.4, delay=0) => {
+    const ctx = ctxRef.current; if (!ctx) return;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value=freq;
+    const t=ctx.currentTime+delay;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.start(t); o.stop(t+dur);
+  }, []);
+  const playStart    = useCallback(()=>{ beep(660,.1,.3,0); beep(880,.2,.5,.12); }, [beep]);
+  const playInterval = useCallback(()=>{ beep(1100,.25,.7,0); }, [beep]);
+  const playTick     = useCallback(()=>{ beep(440,.08,.3,0); }, [beep]);
+  const playDone     = useCallback(()=>{ [0,.15,.3,.5].forEach((d,i)=>beep([880,1100,1320,1760][i],.3,.5,d)); }, [beep]);
+  return { unlock, playStart, playInterval, playTick, playDone };
+}
+
+// ── Screens ───────────────────────────────────────────────────────────
+const S = { SETUP:"setup", ACTIVE:"active", DONE:"done", HISTORY:"history" };
+
+// ═════════════════════════════════════════════════════════════════════
+//  MAIN APP
+// ═════════════════════════════════════════════════════════════════════
+function App() {
+  const daily = getDailyExercise();
+
+  // Config
+  const [exercise,     setExercise]     = useState(daily);
+  const [reps,         setReps]         = useState(daily.defaultReps);
+  const [rounds,       setRounds]       = useState(10);
+  const [intervalSec,  setIntervalSec]  = useState(60);
+  const [screen,       setScreen]       = useState(S.SETUP);
+
+  // Timer
+  const [curRound,     setCurRound]     = useState(1);
+  const [secLeft,      setSecLeft]      = useState(60);
+  const [paused,       setPaused]       = useState(false);
+  const [doneRounds,   setDoneRounds]   = useState([]);
+  const [showBanner,   setShowBanner]   = useState(true);
+
+  // History
+  const [history,      setHistory]      = useState(loadHistory);
+  const [filterEx,     setFilterEx]     = useState("all");
+
+  const tickRef    = useRef(null);
+  const startRef   = useRef(null);
+  const audio      = useAudio();
+
+  // Sync reps when exercise changes
+  useEffect(() => { setReps(exercise.defaultReps); }, [exercise]);
+
+  // ── Timer loop ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (screen !== S.ACTIVE || paused) return;
+    tickRef.current = setInterval(() => {
+      setSecLeft(prev => {
+        if (prev <= 3 && prev > 1) audio.playTick();
+        if (prev > 1) return prev - 1;
+
+        // interval complete — advance round
+        setCurRound(r => {
+          const next = r + 1;
+          setDoneRounds(d => [...d, r]);
+          if (next > rounds) {
+            clearInterval(tickRef.current);
+            audio.playDone();
+            const entry = { date:todayStr(), exercise:exercise.name, emoji:exercise.emoji,
+              reps, rounds, intervalSec, totalReps: reps*rounds,
+              duration: Math.round((Date.now()-startRef.current)/1000) };
+            setHistory(h => { const u=[entry,...h]; saveHistory(u); return u; });
+            setTimeout(() => setScreen(S.DONE), 600);
+            return r;
+          }
+          audio.playInterval();
+          return next;
+        });
+        return intervalSec;
+      });
+    }, 1000);
+    return () => clearInterval(tickRef.current);
+  }, [screen, paused, rounds, intervalSec, exercise, reps]);
+
+  // ── Actions ───────────────────────────────────────────────────────
+  const handleStart = () => {
+    audio.unlock();
+    audio.playStart();
+    setCurRound(1); setSecLeft(intervalSec); setPaused(false); setDoneRounds([]);
+    startRef.current = Date.now();
+    setScreen(S.ACTIVE);
+  };
+  const handlePause = () => setPaused(p => !p);
+  const handleStop  = () => { clearInterval(tickRef.current); setScreen(S.SETUP); };
+
+  // ── Derived ───────────────────────────────────────────────────────
+  const RADIUS = 90, CIRC = 2*Math.PI*RADIUS;
+  const intervalPct = (intervalSec - secLeft) / intervalSec;
+  const totalPct    = ((curRound-1)*intervalSec + (intervalSec-secLeft)) / (rounds*intervalSec);
+  const dash        = CIRC * (1 - intervalPct);
+  const isWarning   = secLeft <= 10;
+  const ringColor   = isWarning ? "#f97316" : "#22c55e";
+
+  const streak = (() => {
+    let s=0, check=todayStr();
+    for (const h of [...history].sort((a,b)=>b.date.localeCompare(a.date))) {
+      if (h.date===check) { s++; const d=new Date(check); d.setDate(d.getDate()-1); check=d.toISOString().split("T")[0]; }
+      else if (h.date<check) break;
+    }
+    return s;
+  })();
+
+  const filtered = filterEx==="all" ? history : history.filter(h=>h.exercise===filterEx);
+  const exNames  = [...new Set(history.map(h=>h.exercise))];
+  const totalReps = history.reduce((a,h)=>a+(h.totalReps||0),0);
+
+  const isIOS = /iphone|ipad/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+
+  return (
+    <div style={{minHeight:"100vh",background:"#0f0f0f",color:"#f1f5f9",display:"flex",flexDirection:"column",alignItems:"center",paddingBottom: isIOS && !isStandalone ? 100 : 20}}>
+
+      {/* ── HEADER ────────────────────────────────────────────────── */}
+      <div style={{width:"100%",maxWidth:480,padding:"env(safe-area-inset-top, 20px) 16px 0",paddingTop:"max(env(safe-area-inset-top),20px)"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+          <div>
+            <div style={{fontSize:22,fontWeight:900,color:"#f97316",letterSpacing:-0.5}}>1 IN 10 WOD</div>
+            <div style={{fontSize:11,color:"#475569"}}>Smart EMOM Timer</div>
+          </div>
+          <div style={{display:"flex",gap:6,alignItems:"center"}}>
+            <Pill label="🔥" value={`${streak}d`}/>
+            <Pill label="✅" value={`${history.length}`}/>
+            <button onClick={()=>setScreen(screen===S.HISTORY?S.SETUP:S.HISTORY)}
+              style={{background:screen===S.HISTORY?"#f97316":"#1e293b",border:"none",borderRadius:8,padding:"6px 12px",color:"#f1f5f9",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+              {screen===S.HISTORY?"← Back":"📋 Log"}
+            </button>
+          </div>
+        </div>
+        <div style={{height:2,background:"linear-gradient(90deg,#f97316,#fb923c22)",borderRadius:99,marginBottom:8}}/>
+      </div>
+
+      {/* ══════════ SETUP / DONE ════════════════════════════════════ */}
+      {(screen===S.SETUP || screen===S.DONE) && (
+        <div style={{width:"100%",maxWidth:480,padding:"8px 16px",display:"flex",flexDirection:"column",gap:12}}>
+
+          {/* Done banner */}
+          {screen===S.DONE && (
+            <div style={{background:"linear-gradient(135deg,#15803d,#166534)",borderRadius:16,padding:"16px",textAlign:"center"}}>
+              <div style={{fontSize:40}}>🏆</div>
+              <div style={{fontSize:18,fontWeight:900,color:"#4ade80",marginTop:4}}>Workout Complete!</div>
+              <div style={{fontSize:13,color:"#86efac"}}>{rounds} rounds × {reps} {exercise.isTime?"sec":"reps"} of {exercise.name}</div>
+              <div style={{fontSize:13,fontWeight:700,color:"#4ade80"}}>{reps*rounds} total {exercise.isTime?"seconds":"reps"} 🔥</div>
+            </div>
+          )}
+
+          {/* Daily pick */}
+          <Card title="📅 Today's Exercise">
+            <div style={{display:"flex",alignItems:"center",gap:10,background:"#1e293b",borderRadius:10,padding:"10px 12px"}}>
+              <span style={{fontSize:26}}>{daily.emoji}</span>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:700,fontSize:15}}>{daily.name}</div>
+                <div style={{fontSize:11,color:"#94a3b8"}}>{daily.muscle} · Daily rotation</div>
+              </div>
+              <button onClick={()=>setExercise(daily)}
+                style={{background:exercise.id===daily.id?"#15803d":"#f97316",border:"none",borderRadius:7,padding:"5px 11px",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}}>
+                {exercise.id===daily.id?"✓ SET":"USE"}
+              </button>
+            </div>
+          </Card>
+
+          {/* Exercise grid */}
+          <Card title="🏋️ Choose Exercise">
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6}}>
+              {EXERCISES.map(ex=>(
+                <button key={ex.id} onClick={()=>setExercise(ex)}
+                  style={{background:exercise.id===ex.id?"#c2410c":"#1e293b",border:`2px solid ${exercise.id===ex.id?"#f97316":"#334155"}`,borderRadius:10,padding:"8px 6px",cursor:"pointer",textAlign:"center",transition:"all 0.15s",touchAction:"manipulation"}}>
+                  <div style={{fontSize:20}}>{ex.emoji}</div>
+                  <div style={{fontSize:10,fontWeight:700,color:exercise.id===ex.id?"#fed7aa":"#cbd5e1",lineHeight:1.2,marginTop:2}}>{ex.name}</div>
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          {/* Settings */}
+          <Card title="⚙️ Settings">
+            <Slider label={exercise.isTime?"Seconds per round":"Reps per round"}
+              value={reps} min={1} max={exercise.isTime?60:50} color="#f97316" onChange={setReps}/>
+            <Slider label="Number of rounds"
+              value={rounds} min={1} max={20} color="#3b82f6" onChange={setRounds}/>
+            <Slider label={`Interval length: ${intervalSec}s`}
+              value={intervalSec} min={20} max={180} color="#8b5cf6" onChange={v=>{setIntervalSec(v);setSecLeft(v);}}/>
+            <div style={{display:"flex",justifyContent:"space-around",background:"#0f172a",borderRadius:10,padding:"10px 8px",marginTop:4}}>
+              <Chip label="Total Time" val={`${Math.round(rounds*intervalSec/60)} min`}/>
+              <Chip label="Total Reps"  val={`${reps*rounds}`}/>
+              <Chip label="Est. Rest"   val={`~${Math.max(0,intervalSec-reps*3)}s`}/>
+            </div>
+          </Card>
+
+          <button onClick={handleStart}
+            style={{background:"linear-gradient(135deg,#ea580c,#f97316)",border:"none",borderRadius:14,padding:"18px",fontSize:18,fontWeight:900,color:"#fff",cursor:"pointer",letterSpacing:0.5,boxShadow:"0 4px 20px #f9731640",touchAction:"manipulation",WebkitAppearance:"none"}}>
+            {screen===S.DONE?"🔄  GO AGAIN":"▶  START WORKOUT"}
+          </button>
+        </div>
+      )}
+
+      {/* ══════════ ACTIVE TIMER ════════════════════════════════════ */}
+      {screen===S.ACTIVE && (
+        <div style={{width:"100%",maxWidth:480,padding:"4px 16px",display:"flex",flexDirection:"column",alignItems:"center",gap:12}}>
+
+          {/* Round info */}
+          <div style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",background:"#111827",borderRadius:14,padding:"12px 16px"}}>
+            <div style={{textAlign:"center"}}>
+              <div style={{fontSize:11,color:"#475569",fontWeight:600,textTransform:"uppercase"}}>Round</div>
+              <div style={{fontSize:34,fontWeight:900,lineHeight:1}}>{curRound}<span style={{fontSize:14,color:"#64748b"}}>/{rounds}</span></div>
+            </div>
+            <div style={{textAlign:"center"}}>
+              <div style={{fontSize:28}}>{exercise.emoji}</div>
+              <div style={{fontSize:12,fontWeight:700,color:"#f97316"}}>{exercise.name}</div>
+            </div>
+            <div style={{textAlign:"center"}}>
+              <div style={{fontSize:11,color:"#475569",fontWeight:600,textTransform:"uppercase"}}>Target</div>
+              <div style={{fontSize:34,fontWeight:900,lineHeight:1}}>{reps}<span style={{fontSize:14,color:"#64748b"}}> {exercise.isTime?"s":"x"}</span></div>
+            </div>
+          </div>
+
+          {/* Circular timer */}
+          <div style={{position:"relative",width:230,height:230}}>
+            <svg width={230} height={230} style={{transform:"rotate(-90deg)"}}>
+              <circle cx={115} cy={115} r={RADIUS} fill="none" stroke={isWarning?"#7c2d12":"#14532d"} strokeWidth={12}/>
+              <circle cx={115} cy={115} r={RADIUS} fill="none" stroke={ringColor} strokeWidth={12}
+                strokeDasharray={`${CIRC}`} strokeDashoffset={dash} strokeLinecap="round"
+                style={{transition:"stroke-dashoffset 0.9s linear, stroke 0.3s"}}/>
+            </svg>
+            <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+              <div style={{fontSize:62,fontWeight:900,lineHeight:1,color:isWarning?"#f97316":"#f1f5f9",fontVariantNumeric:"tabular-nums",transition:"color 0.3s"}}>
+                {pad(secLeft)}
+              </div>
+              <div style={{fontSize:12,color:"#64748b",fontWeight:700,marginTop:2}}>
+                {isWarning ? <span className="pulse" style={{color:"#f97316"}}>⚡ GET READY</span>
+                  : paused ? "⏸ PAUSED" : "🔥 GO!"}
+              </div>
+            </div>
+          </div>
+
+          {/* Overall progress */}
+          <div style={{width:"100%"}}>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#64748b",marginBottom:4}}>
+              <span>Overall Progress</span><span>{Math.round(totalPct*100)}%</span>
+            </div>
+            <div style={{height:6,background:"#1e293b",borderRadius:99,overflow:"hidden"}}>
+              <div style={{height:"100%",width:`${totalPct*100}%`,background:"linear-gradient(90deg,#f97316,#fb923c)",borderRadius:99,transition:"width 0.5s"}}/>
+            </div>
+          </div>
+
+          {/* Round dots */}
+          <div style={{display:"flex",gap:5,flexWrap:"wrap",justifyContent:"center",width:"100%",padding:"0 4px"}}>
+            {Array.from({length:rounds}).map((_,i)=>{
+              const done=i<curRound-1, active=i===curRound-1;
+              return (
+                <div key={i} style={{width:30,height:30,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,
+                  background:done?"#f97316":active?"#0f0f0f":"#1e293b",
+                  border:active?"2px solid #f97316":done?"2px solid #f97316":"2px solid #334155",
+                  color:done?"#fff":active?"#f97316":"#475569"}}>
+                  {done?"✓":i+1}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Controls */}
+          <div style={{display:"flex",gap:10,width:"100%"}}>
+            <button onClick={handlePause}
+              style={{flex:1,background:paused?"#15803d":"#1e293b",border:`2px solid ${paused?"#22c55e":"#334155"}`,borderRadius:12,padding:"15px",fontSize:16,fontWeight:700,color:paused?"#4ade80":"#f1f5f9",cursor:"pointer",touchAction:"manipulation"}}>
+              {paused?"▶ RESUME":"⏸ PAUSE"}
+            </button>
+            <button onClick={handleStop}
+              style={{flex:1,background:"#1e293b",border:"2px solid #dc2626",borderRadius:12,padding:"15px",fontSize:16,fontWeight:700,color:"#dc2626",cursor:"pointer",touchAction:"manipulation"}}>
+              ✕ STOP
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ HISTORY ═════════════════════════════════════════ */}
+      {screen===S.HISTORY && (
+        <div style={{width:"100%",maxWidth:480,padding:"8px 16px",display:"flex",flexDirection:"column",gap:12}}>
+          <div style={{fontSize:18,fontWeight:800}}>📋 Workout History</div>
+
+          {/* Stats */}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+            <StatCard icon="🏋️" label="Workouts"   val={history.length}/>
+            <StatCard icon="💪" label="Total Reps" val={totalReps.toLocaleString()}/>
+            <StatCard icon="🔥" label="Day Streak" val={streak}/>
+          </div>
+
+          {/* Filter chips */}
+          {exNames.length>0 && (
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+              {["all",...exNames].map(ex=>(
+                <button key={ex} onClick={()=>setFilterEx(ex)}
+                  style={{background:filterEx===ex?"#f97316":"#1e293b",border:"none",borderRadius:20,padding:"5px 12px",fontSize:12,fontWeight:600,color:"#f1f5f9",cursor:"pointer",touchAction:"manipulation"}}>
+                  {ex==="all"?"All Exercises":ex}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Log */}
+          {filtered.length===0 ? (
+            <div style={{textAlign:"center",padding:"40px 0",color:"#475569"}}>
+              <div style={{fontSize:40}}>🌱</div>
+              <div style={{marginTop:8,fontSize:14}}>No workouts yet — go crush it!</div>
+            </div>
+          ) : (
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              {filtered.map((h,i)=>(
+                <div key={i} style={{background:"#1e293b",borderRadius:12,padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div>
+                    <div style={{fontWeight:700,fontSize:14}}>{h.emoji||"💪"} {h.exercise}</div>
+                    <div style={{fontSize:11,color:"#64748b",marginTop:2}}>{h.date} · {h.rounds}×{h.reps} {h.isTime?"sec":"reps"} · {h.intervalSec}s intervals</div>
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontWeight:800,fontSize:18,color:"#f97316"}}>{h.totalReps||h.reps*h.rounds}</div>
+                    <div style={{fontSize:10,color:"#64748b"}}>total {h.isTime?"sec":"reps"}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {history.length>0&&(
+            <button onClick={()=>{if(window.confirm("Clear all history?")){{setHistory([]);saveHistory([]);}}}}
+              style={{background:"transparent",border:"1px solid #dc2626",borderRadius:10,padding:"8px",fontSize:12,color:"#dc2626",cursor:"pointer",marginTop:4}}>
+              🗑 Clear History
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* ── Install Banner (iOS + Android) ────────────────────────── */}
+      {!isStandalone && showBanner && (
+        <div className="install-banner">
+          <span style={{fontSize:20}}>📲</span>
+          {isIOS
+            ? <span style={{color:"#cbd5e1",flex:1}}><strong>iPhone:</strong> tap <strong>Share ↑</strong> → <strong>"Add to Home Screen"</strong></span>
+            : <span style={{color:"#cbd5e1",flex:1}}><strong>Android:</strong> tap <strong>⋮ Menu</strong> → <strong>"Add to Home Screen"</strong> in Chrome</span>
+          }
+          <button className="close-btn" onClick={()=>setShowBanner(false)}>✕</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Sub-components ────────────────────────────────────────────────────
+function Card({title,children}){
+  return (
+    <div style={{background:"#111827",borderRadius:14,padding:"12px 14px",border:"1px solid #1e293b"}}>
+      <div style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:0.5,marginBottom:8}}>{title}</div>
+      {children}
+    </div>
+  );
+}
+function Slider({label,value,min,max,color,onChange}){
+  return (
+    <div style={{marginBottom:12}}>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+        <span style={{fontSize:12,color:"#94a3b8"}}>{label}</span>
+        <span style={{fontSize:14,fontWeight:800,color}}>{value}</span>
+      </div>
+      <input type="range" min={min} max={max} value={value}
+        onChange={e=>onChange(Number(e.target.value))}
+        style={{accentColor:color}}/>
+    </div>
+  );
+}
+function Chip({label,val}){
+  return (
+    <div style={{textAlign:"center"}}>
+      <div style={{fontSize:10,color:"#64748b"}}>{label}</div>
+      <div style={{fontSize:14,fontWeight:800,color:"#f1f5f9"}}>{val}</div>
+    </div>
+  );
+}
+function Pill({label,value}){
+  return (
+    <div style={{background:"#1e293b",borderRadius:8,padding:"4px 8px",textAlign:"center",minWidth:44}}>
+      <div style={{fontSize:10,color:"#64748b"}}>{label}</div>
+      <div style={{fontSize:13,fontWeight:800,color:"#f97316"}}>{value}</div>
+    </div>
+  );
+}
+function StatCard({icon,label,val}){
+  return (
+    <div style={{background:"#1e293b",borderRadius:12,padding:"10px 8px",textAlign:"center"}}>
+      <div style={{fontSize:20}}>{icon}</div>
+      <div style={{fontSize:15,fontWeight:800,color:"#f1f5f9",marginTop:2}}>{val}</div>
+      <div style={{fontSize:10,color:"#64748b"}}>{label}</div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>

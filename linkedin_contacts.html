@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rex — LinkedIn Contacts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 20px; font-weight: 600; color: #fff; }
+  header .sub { font-size: 13px; color: #555; margin-top: 3px; }
+  .header-stats { display: flex; gap: 20px; }
+  .hstat { text-align: center; }
+  .hstat-num { font-size: 22px; font-weight: 800; color: #4f6ef7; }
+  .hstat-label { font-size: 11px; color: #555; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  .controls { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+  .search-box { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8; padding: 9px 14px; font-size: 13px; font-family: inherit; width: 260px; }
+  .search-box:focus { outline: none; border-color: #4f6ef7; }
+  .filter-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid #2a2d3a; background: transparent; color: #888; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+  .filter-btn.active { border-color: #4f6ef7; color: #4f6ef7; background: #1a1d27; }
+  .count-label { margin-left: auto; font-size: 12px; color: #444; }
+
+  .section-title { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1.2px; margin: 24px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #1e2130; }
+
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+
+  .contact-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 16px; transition: border-color 0.2s; }
+  .contact-card:hover { border-color: #3a3d4a; }
+  .contact-card.priority { border-left: 3px solid #f39c12; }
+  .contact-card.connected { border-left: 3px solid #27ae60; opacity: 0.6; }
+
+  .contact-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .contact-name { font-size: 14px; font-weight: 700; color: #fff; }
+  .contact-title { font-size: 12px; color: #888; margin-top: 2px; line-height: 1.3; }
+  .contact-company { font-size: 11px; color: #555; margin-top: 6px; }
+
+  .contact-actions { display: flex; gap: 6px; margin-top: 12px; align-items: center; }
+  .btn-linkedin { background: #0077b5; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-linkedin:hover { background: #005f8e; }
+  .btn-connected { background: transparent; border: 1px solid #27ae60; color: #27ae60; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+  .btn-connected.done { background: #1a3a1a; }
+
+  .badge-priority { background: #3a2a1a; color: #f39c12; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-mine { background: #1a2a3a; color: #5b9bd5; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-notfound { background: #2a2a2a; color: #555; padding: 2px 8px; border-radius: 10px; font-size: 10px; }
+
+  .not-found-card { background: #1a1d27; border: 1px solid #1e2130; border-radius: 10px; padding: 14px 16px; opacity: 0.5; }
+  .not-found-card .contact-name { color: #666; }
+
+  .empty { color: #444; font-size: 13px; padding: 20px 0; text-align: center; }
+
+  .tip { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #666; margin-bottom: 24px; line-height: 1.6; }
+  .tip strong { color: #4f6ef7; }
+
+  /* Industry tags */
+  .industry-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-right: 4px; margin-top: 4px; }
+  .tag-Mining { background: #f39c1222; color: #f39c12; border: 1px solid #f39c1244; }
+  .tag-Industrial { background: #4f6ef722; color: #4f6ef7; border: 1px solid #4f6ef744; }
+  .tag-Trade { background: #27ae6022; color: #27ae60; border: 1px solid #27ae6044; }
+  .tag-Construction { background: #e67e2222; color: #e67e22; border: 1px solid #e67e2244; }
+  .tag-Government { background: #8b5cf622; color: #8b5cf6; border: 1px solid #8b5cf644; }
+  .tag-Other { background: #2a2d3a; color: #888; border: 1px solid #3a3d4a; }
+
+  /* Account link badge */
+  .account-badge { display: inline-block; background: #4f6ef722; border: 1px solid #4f6ef744; color: #4f6ef7; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-top: 4px; }
+
+  /* Quick message button */
+  .btn-message { background: #8b5cf622; border: 1px solid #8b5cf644; color: #8b5cf6; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; transition: background 0.2s; }
+  .btn-message:hover { background: #8b5cf633; }
+
+  /* Modal overlay */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+  .modal-box { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 24px; width: 90%; max-width: 520px; max-height: 80vh; overflow-y: auto; }
+  .modal-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+  .modal-close { float: right; background: transparent; border: none; color: #888; font-size: 18px; cursor: pointer; }
+  .modal-close:hover { color: #fff; }
+  .template-card { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .template-label { font-size: 11px; font-weight: 700; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .template-text { font-size: 13px; color: #ccc; line-height: 1.5; white-space: pre-wrap; margin-bottom: 8px; }
+  .btn-copy { background: #27ae6022; border: 1px solid #27ae6044; color: #27ae60; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .btn-copy:hover { background: #27ae6033; }
+  .btn-copy.copied { background: #27ae60; color: #fff; }
+
+  /* Edit form for contacts */
+  .edit-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .edit-row select, .edit-row input { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; color: #e8e8e8; padding: 5px 8px; font-size: 11px; font-family: inherit; }
+  .edit-row select:focus, .edit-row input:focus { outline: none; border-color: #4f6ef7; }
+  .btn-save-sm { background: #4f6ef7; border: none; border-radius: 6px; padding: 5px 10px; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .btn-save-sm:hover { background: #3d5ae0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>LinkedIn Contacts — Rex's Research</h1>
+    <div class="sub">Milwaukee Tools QLD · Priority Accounts + Mine Sites · 24 March 2026</div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-num">65</div><div class="hstat-label">Contacts Found</div></div>
+    <div class="hstat"><div class="hstat-num">32</div><div class="hstat-label">Companies</div></div>
+    <div class="hstat"><div class="hstat-num" id="connectedCount">0</div><div class="hstat-label">Connected</div></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tip"><strong>How to use this:</strong> Click the LinkedIn button on each card to open their profile. Connect with a short personalised note — mention you're the Milwaukee Tools rep for QLD. Tick "Connected" once sent. Priority accounts are highlighted in orange.</div>
+
+  <div class="controls">
+    <input class="search-box" type="text" id="searchBox" placeholder="Search name or company..." oninput="filterContacts()" />
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('priority', this)">Priority 15</button>
+    <button class="filter-btn" onclick="setFilter('mine', this)">Mine Sites</button>
+    <button class="filter-btn" onclick="setFilter('pending', this)">Not Connected</button>
+    <button class="filter-btn" onclick="setFilter('industry-Mining', this)">Mining</button>
+    <button class="filter-btn" onclick="setFilter('industry-Industrial', this)">Industrial</button>
+    <button class="filter-btn" onclick="setFilter('industry-Trade', this)">Trade</button>
+    <span class="count-label" id="countLabel"></span>
+  </div>
+
+  <div id="contactsContainer"></div>
+
+</div>
+
+<div id="modalContainer"></div>
+
+<script>
+const contacts = [
+  // ── TOP 15 PRIORITY ──────────────────────────────────────────────────────
+  { company: 'Mineral Technologies', location: 'Carrara QLD', name: 'Thomas Romeijn', title: 'Process / Plant Management', linkedin: 'https://www.linkedin.com/in/thomas-romeijn-41952920/', group: 'priority' },
+
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Todd Lewis', title: 'Engineering & Maintenance Manager', linkedin: 'https://www.linkedin.com/in/todd-lewis-7a9b5942/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Brett Magor', title: 'Cyanide Maintenance Facilitator', linkedin: 'https://www.linkedin.com/in/brett-magor-a8b19b6a/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Cameron Tomkins', title: 'Plant Maintenance Engineer', linkedin: 'https://www.linkedin.com/in/cameron-tomkins-a05658209/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Neil Hawker', title: 'General Manager Procurement', linkedin: 'https://www.linkedin.com/in/neil-hawker-20b73072/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Jack Wilson', title: 'Turnaround Support — Yarwun NAP3/AN2', linkedin: 'https://www.linkedin.com/in/jack-wilson-1652b3143/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Callum Glanville', title: 'Process & E/I Technician', linkedin: 'https://www.linkedin.com/in/callum-glanville-16a841a4/', group: 'priority' },
+  { company: 'ORICA Gladstone', location: 'Gladstone QLD', name: 'Martin Addinall', title: 'Orica Gladstone', linkedin: 'https://www.linkedin.com/in/martin-addinall-a2302567/', group: 'priority' },
+
+  { company: "Jeff's Welding", location: 'North Rockhampton QLD', name: null, title: null, linkedin: null, group: 'priority' },
+
+  { company: 'Omega Oil and Gas', location: 'Brisbane QLD', name: 'Milton Cooper', title: 'Business Development & Commercial Specialist', linkedin: 'https://www.linkedin.com/in/milton-cooper/', group: 'priority' },
+  { company: 'Omega Oil and Gas', location: 'Brisbane QLD', name: 'Quentin Flannery', title: 'Employee', linkedin: 'https://www.linkedin.com/in/quentin-flannery/', group: 'priority' },
+
+  { company: 'D & D Industries', location: 'Mirani QLD', name: null, title: null, linkedin: null, group: 'priority' },
+
+  { company: 'ENSIGN Australia', location: 'Toowoomba QLD', name: 'Peter Koutsoukos', title: 'Vice President, Australian Operations', linkedin: 'https://www.linkedin.com/in/peter-koutsoukos-7931a95/', group: 'priority' },
+  { company: 'ENSIGN Australia', location: 'Toowoomba QLD', name: 'Don Gamble', title: 'Queensland Drilling Superintendent', linkedin: 'https://www.linkedin.com/in/don-gamble-61561a72/', group: 'priority' },
+
+  { company: 'FGCM (First Grade Contract Maintenance)', location: 'Biloela QLD', name: 'Ian Johnson', title: 'Managing Director', linkedin: 'https://www.linkedin.com/in/ian-johnson-0b206a122/', group: 'priority' },
+
+  { company: 'QNP Queensland Nitrates', location: 'Kianga QLD', name: 'Anton Muller', title: 'Senior Mechanical Reliability Engineer', linkedin: 'https://www.linkedin.com/in/anton-muller-aab19121/', group: 'priority' },
+
+  { company: 'Roc-Drill', location: 'Wacol QLD', name: 'Neville Johnstone', title: 'HSEQ Manager', linkedin: 'https://www.linkedin.com/in/neville-johnstone-497a8b6a/', group: 'priority' },
+
+  { company: 'Walton Mine Services', location: 'Rockhampton QLD', name: null, title: null, linkedin: null, group: 'priority' },
+
+  { company: 'Coldwell Drilling', location: 'Rockhampton QLD', name: 'Peter Coldwell', title: 'Managing Director', linkedin: 'https://www.linkedin.com/in/peter-coldwell-77467634/', group: 'priority' },
+  { company: 'Coldwell Drilling', location: 'Rockhampton QLD', name: 'Brendan Coldwell', title: 'Coldwell Drilling Co. Australasia', linkedin: 'https://www.linkedin.com/in/brendan-coldwell-027a251b9/', group: 'priority' },
+
+  { company: 'Mill Reline Technology', location: 'Yatala QLD', name: 'Danny Smith', title: 'Managing Director', linkedin: 'https://au.linkedin.com/company/millrelinetech', group: 'priority' },
+
+  { company: 'H-E Parts', location: 'Brisbane QLD', name: 'Scott Sach', title: 'National Technical Manager', linkedin: 'https://www.linkedin.com/in/scott-sach-505ba278/', group: 'priority' },
+
+  { company: 'ConocoPhillips APLNG', location: 'Gladstone QLD', name: 'Peter Long', title: 'Maintenance & Reliability Manager – APLNG', linkedin: 'https://www.linkedin.com/in/peter-long-2b715562/', group: 'priority' },
+  { company: 'ConocoPhillips APLNG', location: 'Gladstone QLD', name: 'Nathan Fernandez', title: 'Operations Superintendent – LNG', linkedin: 'https://www.linkedin.com/in/nathan-fernandez-675bb7b1/', group: 'priority' },
+  { company: 'ConocoPhillips APLNG', location: 'Gladstone QLD', name: 'Shane Whitlock', title: 'Logistics, Materials & Facilities Maintenance Team Lead', linkedin: 'https://www.linkedin.com/in/shane-whitlock-26208053/', group: 'priority' },
+
+  { company: 'MONADELPHOUS Mackay', location: 'Mackay QLD', name: 'Aaron Ford', title: 'Superintendent', linkedin: 'https://www.linkedin.com/in/aaron-ford-73488a46/', group: 'priority' },
+  { company: 'MONADELPHOUS Mackay', location: 'Mackay QLD', name: 'Trent Nielsen', title: 'Senior Supervisor SMP FM & Project Delivery', linkedin: 'https://www.linkedin.com/in/trent-nielsen/', group: 'priority' },
+
+  // ── MINE SITES ────────────────────────────────────────────────────────────
+  { company: 'Glencore Oaky Creek Coal', location: 'Tieri QLD', name: 'Dan Adamski', title: 'Maintenance Engineer', linkedin: 'https://www.linkedin.com/in/dan-adamski-86390a204/', group: 'mine' },
+  { company: 'Glencore Oaky Creek Coal', location: 'Tieri QLD', name: 'Greg Cook', title: 'Project Manager – Mine Maintenance', linkedin: 'https://www.linkedin.com/in/greg-cook-74543246/', group: 'mine' },
+
+  { company: 'Glencore Clermont Mine', location: 'Clermont QLD', name: 'Peter Grogan', title: 'Mobile Maintenance Supervisor', linkedin: 'https://www.linkedin.com/in/peter-grogan-51354aa5/', group: 'mine' },
+  { company: 'Glencore Clermont Mine', location: 'Clermont QLD', name: 'Rohan Barnes', title: 'Supply Superintendent', linkedin: 'https://au.linkedin.com/in/rohan-barnes-b7846b36', group: 'mine' },
+
+  { company: 'Glencore Rolleston Mine', location: 'Rolleston QLD', name: 'Rodney Mather', title: 'Field Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/rodney-mather-a3abb655/', group: 'mine' },
+  { company: 'Glencore Rolleston Mine', location: 'Rolleston QLD', name: 'Frank Rolls', title: 'Electrical Shift Maintenance Supervisor', linkedin: 'https://www.linkedin.com/in/frank-rolls-4024a4b8/', group: 'mine' },
+
+  { company: 'Anglo American Dawson Mine', location: 'Moura QLD', name: 'Geoff Langford', title: 'Operations Superintendent – Draglines & Dispatch', linkedin: 'https://www.linkedin.com/in/geoff-langford-b60024a/', group: 'mine' },
+  { company: 'Anglo American Dawson Mine', location: 'Moura QLD', name: 'Donovan Bellingham', title: 'IM Operations Superintendent APAC', linkedin: 'https://www.linkedin.com/in/donovan-bellingham-3090a13a/', group: 'mine' },
+  { company: 'Anglo American Dawson Mine', location: 'Moura QLD', name: 'Steve McMurray', title: 'Appointed Statutory Surveyor', linkedin: 'https://www.linkedin.com/in/steve-mcmurray-5abb9a47/', group: 'mine' },
+
+  { company: 'Anglo Coal Capcoal', location: 'Capella QLD', name: 'Jason Peet', title: 'Maintenance Superintendent – HME', linkedin: 'https://www.linkedin.com/in/jason-peet-08bb7357/', group: 'mine' },
+
+  { company: 'Coronado Curragh Mine', location: 'Blackwater QLD', name: 'Brett Reddish', title: 'CHPP Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/brett-reddish-b57aa0135/', group: 'mine' },
+  { company: 'Coronado Curragh Mine', location: 'Blackwater QLD', name: 'Michael Bailey', title: 'Superintendent Mine Planning', linkedin: 'https://www.linkedin.com/in/michael-bailey-8a5991b7/', group: 'mine' },
+
+  { company: 'South 32 Eagle Downs', location: 'Winchester QLD', name: 'Travis Cooper', title: 'Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/travis-cooper-05104ba9/', group: 'mine' },
+  { company: 'South 32 Eagle Downs', location: 'Winchester QLD', name: 'Kurt Rehbein', title: 'Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/kurt-rehbein-698b75124/', group: 'mine' },
+
+  { company: 'Kestrel Coal', location: 'Emerald QLD', name: 'Michael Phillips', title: 'Engineering Superintendent', linkedin: 'https://www.linkedin.com/in/michael-phillips-06303a118/', group: 'mine' },
+
+  { company: 'Middlemount Coal Mine', location: 'Middlemount QLD', name: 'Brent McKay', title: 'Manager CHPP/Mining', linkedin: 'https://www.linkedin.com/in/brent-mckay-2bb280151/', group: 'mine' },
+  { company: 'Middlemount Coal Mine', location: 'Middlemount QLD', name: 'Nathan Curran', title: 'Electrical Engineering Manager', linkedin: 'https://www.linkedin.com/in/nathan-curran-4317a01a5/', group: 'mine' },
+
+  { company: 'ENSHAM Resources', location: 'Emerald QLD', name: 'Des Richardson', title: 'Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/des-richardson-b076ba9a/', group: 'mine' },
+  { company: 'ENSHAM Resources', location: 'Emerald QLD', name: 'Renee Everett', title: 'Commercial Superintendent', linkedin: 'https://www.linkedin.com/in/renee-everett-a8046a23/', group: 'mine' },
+  { company: 'ENSHAM Resources', location: 'Emerald QLD', name: 'Tony Wren', title: 'Mechanical Production Co-Ordinator', linkedin: 'https://www.linkedin.com/in/tony-wren-2409a7122/', group: 'mine' },
+
+  { company: 'Yancoal Cameby Downs', location: 'Chinchilla QLD', name: 'Michael Fanti', title: 'Engineering & Maintenance Manager', linkedin: 'https://www.linkedin.com/in/michael-fanti/', group: 'mine' },
+
+  { company: 'Batchfire Callide Mine', location: 'Biloela QLD', name: 'Zane Elliott', title: 'Maintenance Superintendent', linkedin: 'https://au.linkedin.com/in/zane-elliott-15b457233', group: 'mine' },
+  { company: 'Batchfire Callide Mine', location: 'Biloela QLD', name: 'Garry Plautz', title: 'Superintendent Project Delivery', linkedin: 'https://www.linkedin.com/in/garry-plautz-3556aa3b/', group: 'mine' },
+
+  { company: 'Realm Resources Foxleigh', location: 'Bowen Basin QLD', name: 'Jack Masi', title: 'Planning Superintendent', linkedin: 'https://www.linkedin.com/in/jackmasi/', group: 'mine' },
+  { company: 'Realm Resources Foxleigh', location: 'Bowen Basin QLD', name: 'Jake Pretorius', title: 'Superintendent – Commercial', linkedin: 'https://www.linkedin.com/in/jake-pretorius-5b552392/', group: 'mine' },
+
+  { company: 'New Hope Coal Acland', location: 'Oakey QLD', name: 'Mitch Barnes', title: 'New Hope Group', linkedin: 'https://www.linkedin.com/in/mitch-barnes-693991146/', group: 'mine' },
+
+  { company: 'Santos GLNG', location: 'Gladstone QLD', name: 'Brian Clarke', title: 'Operations Superintendent', linkedin: 'https://www.linkedin.com/in/brian-clarke-6b405948/', group: 'mine' },
+  { company: 'Santos GLNG', location: 'Gladstone QLD', name: 'Chris Wilson', title: 'Onshore Installation Manager', linkedin: 'https://www.linkedin.com/in/chris-x-wilson-9178a0110/', group: 'mine' },
+
+  { company: 'Bravus Mining (ADANI)', location: 'Bowen Basin QLD', name: 'Qingcheng (Tye) Niu', title: 'Technical Services Superintendent', linkedin: 'https://www.linkedin.com/in/qingcheng-tye-niu-b0007728/', group: 'mine' },
+  { company: 'Bravus Mining (ADANI)', location: 'Bowen Basin QLD', name: 'Dale Lee', title: 'Bravus Mining & Resources', linkedin: 'https://www.linkedin.com/in/dale-lee-45754876/', group: 'mine' },
+
+  { company: 'Thiess QLD', location: 'QLD', name: 'Allan Lucas', title: 'Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/allan-lucas-a8905940/', group: 'mine' },
+  { company: 'Thiess QLD', location: 'QLD', name: 'Richard Guthrie', title: 'Mobile Maintenance Superintendent', linkedin: 'https://www.linkedin.com/in/richard-guthrie-9ab758b6/', group: 'mine' },
+  { company: 'Thiess QLD', location: 'QLD', name: 'Michael Percival', title: 'SEQ Operations Manager', linkedin: 'https://www.linkedin.com/in/michael-percival-26566216/', group: 'mine' },
+
+  { company: 'Macmahon Holdings', location: 'QLD', name: 'Craig Williamson', title: 'Area Manager East Coast – Maintenance', linkedin: 'https://www.linkedin.com/in/craig-williamson-0549576a/', group: 'mine' },
+  { company: 'Macmahon Holdings', location: 'QLD', name: 'Malcolm Walker', title: 'HST Superintendent', linkedin: 'https://www.linkedin.com/in/malcolm-walker-43a83239/', group: 'mine' },
+
+  { company: 'Ausdrill QLD', location: 'QLD', name: 'John Ivanovski', title: 'Senior Manager Operations – Drill Blast & Exploration', linkedin: 'https://www.linkedin.com/in/john-ivanovski-616b2b25/', group: 'mine' },
+  { company: 'Ausdrill QLD', location: 'QLD', name: 'Jeff Palmer', title: 'Ausdrill – Townsville QLD', linkedin: 'https://www.linkedin.com/in/jeff-palmer-02663b33/', group: 'mine' },
+
+  { company: 'Durack Civil', location: 'Moranbah QLD', name: 'Lincoln Redgen', title: 'Project Manager', linkedin: 'https://au.linkedin.com/in/lincoln-redgen-5aaa5b15a', group: 'mine' },
+  { company: 'Durack Civil', location: 'Moranbah QLD', name: 'Michael Salter', title: 'Project Control Manager', linkedin: 'https://www.linkedin.com/in/michael-salter-mba-ab3b13b2/', group: 'mine' },
+
+  // ── ANGLO AMERICAN — added 29 Mar 2026 ──────────────────────────────────
+  { company: 'Anglo American', location: 'Brisbane QLD', name: 'Dan van der Westhuizen', title: 'CEO, Anglo American Australia', linkedin: 'https://www.linkedin.com/in/daniel-van-der-westhuizen-97146345/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Ken McCaffrey', title: 'Maintenance Superintendent — Mobile Equipment', linkedin: 'https://www.linkedin.com/in/mccaffreyken/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Ryan Winter', title: 'Maintenance Superintendent — Electrical & Building Trades', linkedin: 'https://www.linkedin.com/in/ryan-winter-abb75214/', group: 'mine' },
+  { company: 'Anglo American', location: 'Mackay QLD', name: 'Gareth Money', title: 'Logistics & Warehouse Superintendent — Aquila & Grasstree', linkedin: 'https://www.linkedin.com/in/gareth-money-8a173586/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Brad Lang', title: 'Warehouse Superintendent', linkedin: 'https://www.linkedin.com/in/brad-lang-5221b0a2/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Patrick Flood', title: 'Regional Physical Supply Chain Manager — Australia', linkedin: 'https://www.linkedin.com/in/patrick-flood-a5641a25/', group: 'mine' },
+  { company: 'Anglo American', location: 'Brisbane QLD', name: 'Giannina Landroth', title: 'Regional Supply Chain Specialist', linkedin: 'https://www.linkedin.com/in/giannina-landroth-607723186/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Andrew Heath', title: 'Global Category Manager — Fleet', linkedin: 'https://au.linkedin.com/in/andrew-heath-99115236', group: 'mine' },
+  { company: 'Anglo American', location: 'Middlemount QLD', name: 'George Karooz', title: 'General Manager — Capcoal Complex', linkedin: '', group: 'mine' },
+  { company: 'Anglo American', location: 'Middlemount QLD', name: 'Matthew Wakeford', title: 'Acting Operations Manager — Capcoal', linkedin: '', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Les Marlborough', title: 'Underground Mine Manager — Aquila', linkedin: 'https://www.linkedin.com/in/les-marlborough-8651a730/', group: 'mine' },
+  { company: 'Anglo American', location: 'Moranbah QLD', name: 'Paul Stephan', title: 'SSE / General Manager — Moranbah North', linkedin: 'https://www.linkedin.com/in/paul-stephan-b0249a68/', group: 'mine' },
+  { company: 'Anglo American', location: 'Moranbah QLD', name: 'Shane McDowall', title: 'General Manager — Grosvenor Mine', linkedin: 'https://www.linkedin.com/in/shane-mcdowall-3a2ab03b/', group: 'mine' },
+  { company: 'Anglo American', location: 'QLD', name: 'Jacob Manitzky', title: 'Mechanical Engineering Manager', linkedin: 'https://www.linkedin.com/in/jacob-manitzky-a81393117/', group: 'mine' },
+  { company: 'Anglo American', location: 'Brisbane QLD', name: 'Gemma Hogan', title: 'Work Management Superintendent', linkedin: 'https://www.linkedin.com/in/gemma-hogan-11a5a8110/', group: 'mine' },
+
+  // ── GLENCORE COAL — added 29 Mar 2026 ──────────────────────────────────
+  { company: 'Glencore Coal', location: 'Brisbane QLD', name: 'Parry Moore', title: 'Group Manager, Procurement — Glencore Coal', linkedin: '', group: 'mine' },
+  { company: 'Glencore Coal', location: 'Bowen Basin QLD', name: 'Joshua Harris', title: 'Procurement Manager — Australian Coal', linkedin: '', group: 'mine' },
+  { company: 'Glencore Coal', location: 'Clermont QLD', name: 'Finlay Creedon', title: 'Commercial Manager — Clermont Mine', linkedin: '', group: 'mine' },
+  { company: 'Glencore Coal', location: 'Clermont QLD', name: 'Peter Grogan', title: 'Mobile Maintenance Supervisor — Clermont', linkedin: 'https://www.linkedin.com/in/peter-grogan-51354aa5/', group: 'mine' },
+  { company: 'Glencore Coal', location: 'QLD', name: 'Steve Wilkinson', title: 'CHPP Operations Superintendent', linkedin: '', group: 'mine' },
+  { company: 'Glencore Coal', location: 'QLD', name: 'Matt Cooper', title: 'Engineering & Maintenance Manager', linkedin: 'https://www.linkedin.com/in/matt-cooper-427550146/', group: 'mine' },
+  { company: 'Glencore Coal', location: 'QLD', name: 'Shane Sutton', title: 'HME Superintendent', linkedin: 'https://www.linkedin.com/in/shane-sutton-b6983125/', group: 'mine' },
+];
+
+let connected = JSON.parse(localStorage.getItem('liConnected') || '[]');
+// Migrate: if liConnected is array of strings, convert to array of objects
+if (connected.length > 0 && typeof connected[0] === 'string') {
+  connected = connected.map(name => ({ name, linkedAccount: '', industry: '' }));
+  localStorage.setItem('liConnected', JSON.stringify(connected));
+}
+let currentFilter = 'all';
+
+// Load account names from accountData for the dropdown
+function getAccountNames() {
+  try {
+    const ad = JSON.parse(localStorage.getItem('accountData') || '{}');
+    return Object.keys(ad).sort();
+  } catch(e) { return []; }
+}
+
+// Get contact extra data (industry, linkedAccount) from connected array
+function getContactExtra(contactName) {
+  const entry = connected.find(c => (typeof c === 'object' ? c.name : c) === contactName);
+  if (entry && typeof entry === 'object') return entry;
+  return { name: contactName, linkedAccount: '', industry: '' };
+}
+
+function saveContactExtra(contactName, field, value) {
+  let idx = connected.findIndex(c => (typeof c === 'object' ? c.name : c) === contactName);
+  if (idx >= 0) {
+    if (typeof connected[idx] === 'string') {
+      connected[idx] = { name: connected[idx], linkedAccount: '', industry: '' };
+    }
+    connected[idx][field] = value;
+  }
+  localStorage.setItem('liConnected', JSON.stringify(connected));
+  render();
+}
+
+function isConnected(name) {
+  return connected.some(c => (typeof c === 'object' ? c.name : c) === name);
+}
+
+function toggleConnected(name) {
+  if (isConnected(name)) {
+    connected = connected.filter(c => (typeof c === 'object' ? c.name : c) !== name);
+  } else {
+    connected.push({ name, linkedAccount: '', industry: '' });
+  }
+  localStorage.setItem('liConnected', JSON.stringify(connected));
+  document.getElementById('connectedCount').textContent = connected.length;
+  render();
+}
+
+function openMessageModal(name, company) {
+  const templates = [
+    { label: 'Introduction', text: `Hi ${name}, I'm Brock from Milwaukee Tool. I noticed you're at ${company} — would love to connect and discuss how we can support your team.` },
+    { label: 'Follow-up', text: `Hi ${name}, great connecting! I wanted to follow up on [topic]. Would you be open to a quick call this week?` },
+    { label: 'Product Intro', text: `Hi ${name}, we've just launched some new gear that I think would be perfect for ${company}. Happy to arrange a demo at your site.` }
+  ];
+  let html = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div class="modal-title">Quick Message — ${name}</div>`;
+  templates.forEach((t, i) => {
+    html += `<div class="template-card">
+      <div class="template-label">${t.label}</div>
+      <div class="template-text" id="tmpl-${i}">${t.text}</div>
+      <button class="btn-copy" id="copy-${i}" onclick="copyTemplate(${i})">Copy</button>
+    </div>`;
+  });
+  html += '</div></div>';
+  document.getElementById('modalContainer').innerHTML = html;
+}
+
+function closeModal() {
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+function copyTemplate(idx) {
+  const text = document.getElementById('tmpl-' + idx).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-' + idx);
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function filterContacts() { render(); }
+
+function render() {
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const container = document.getElementById('contactsContainer');
+  document.getElementById('connectedCount').textContent = connected.length;
+
+  let filtered = contacts.filter(c => {
+    const matchSearch = !search ||
+      (c.name && c.name.toLowerCase().includes(search)) ||
+      c.company.toLowerCase().includes(search) ||
+      (c.title && c.title.toLowerCase().includes(search));
+    let matchFilter = false;
+    if (currentFilter === 'all') matchFilter = true;
+    else if (currentFilter === 'priority') matchFilter = c.group === 'priority';
+    else if (currentFilter === 'mine') matchFilter = c.group === 'mine';
+    else if (currentFilter === 'pending') matchFilter = c.name && !isConnected(c.name);
+    else if (currentFilter.startsWith('industry-')) {
+      const ind = currentFilter.replace('industry-', '');
+      const extra = c.name ? getContactExtra(c.name) : {};
+      matchFilter = extra.industry === ind;
+    }
+    return matchSearch && matchFilter;
+  });
+
+  document.getElementById('countLabel').textContent = filtered.filter(c => c.name).length + ' contacts shown';
+
+  // Group by section
+  const priorityContacts = filtered.filter(c => c.group === 'priority');
+  const mineContacts = filtered.filter(c => c.group === 'mine');
+
+  let html = '';
+
+  function renderGroup(title, group) {
+    if (!group.length) return '';
+    let s = `<div class="section-title">${title}</div><div class="contact-grid">`;
+    group.forEach(c => {
+      if (!c.name) {
+        s += `<div class="not-found-card">
+          <div class="contact-name">${c.company}</div>
+          <div class="contact-title" style="color:#555;font-size:12px;margin-top:4px">${c.location}</div>
+          <div style="font-size:11px;color:#444;margin-top:8px">No LinkedIn presence found — call direct</div>
+        </div>`;
+        return;
+      }
+      const connStatus = isConnected(c.name);
+      const extra = getContactExtra(c.name);
+      const badge = c.group === 'priority'
+        ? `<span class="badge-priority">PRIORITY</span>`
+        : `<span class="badge-mine">MINE SITE</span>`;
+      const escapedName = c.name.replace(/'/g, "\\'");
+      const escapedCompany = c.company.replace(/'/g, "\\'");
+      s += `<div class="contact-card ${connStatus ? 'connected' : c.group === 'priority' ? 'priority' : ''}">
+        <div class="contact-top">
+          <div>
+            <div class="contact-name">${c.name}</div>
+            <div class="contact-title">${c.title || '—'}</div>
+          </div>
+          ${badge}
+        </div>
+        <div class="contact-company">📍 ${c.company} · ${c.location}</div>
+        ${extra.industry ? `<span class="industry-tag tag-${extra.industry}">${extra.industry}</span>` : ''}
+        ${extra.linkedAccount ? `<span class="account-badge">🏢 ${extra.linkedAccount}</span>` : ''}
+        <div class="contact-actions">
+          ${c.linkedin ? `<a class="btn-linkedin" href="${c.linkedin}" target="_blank">LinkedIn →</a>` : ''}
+          <button class="btn-connected ${connStatus ? 'done' : ''}" onclick="toggleConnected('${escapedName}')">
+            ${connStatus ? '✓ Connected' : 'Mark Connected'}
+          </button>
+          <button class="btn-message" onclick="openMessageModal('${escapedName}','${escapedCompany}')">💬 Message</button>
+        </div>
+        <div class="edit-row">
+          <select onchange="saveContactExtra('${escapedName}','industry',this.value)" title="Industry">
+            <option value="">Industry...</option>
+            <option value="Mining"${extra.industry==='Mining'?' selected':''}>Mining</option>
+            <option value="Industrial"${extra.industry==='Industrial'?' selected':''}>Industrial</option>
+            <option value="Trade"${extra.industry==='Trade'?' selected':''}>Trade</option>
+            <option value="Construction"${extra.industry==='Construction'?' selected':''}>Construction</option>
+            <option value="Government"${extra.industry==='Government'?' selected':''}>Government</option>
+            <option value="Other"${extra.industry==='Other'?' selected':''}>Other</option>
+          </select>
+          <select onchange="saveContactExtra('${escapedName}','linkedAccount',this.value)" title="Link to Account">
+            <option value="">Account...</option>
+            ${getAccountNames().map(a => `<option value="${a}"${extra.linkedAccount===a?' selected':''}>${a.length>30?a.substring(0,30)+'...':a}</option>`).join('')}
+          </select>
+        </div>
+      </div>`;
+    });
+    s += '</div>';
+    return s;
+  }
+
+  if (priorityContacts.length) html += renderGroup('⭐ Top 15 Priority Accounts', priorityContacts);
+  if (mineContacts.length) html += renderGroup('⛏️ Mine Sites', mineContacts);
+  if (!html) html = '<div class="empty">No contacts match your search.</div>';
+
+  container.innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>

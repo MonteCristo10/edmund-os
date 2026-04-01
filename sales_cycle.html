@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Cycle — Felix & Marco</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1117; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; font-size: 13px; }
+
+  .header { background: #1a1d27; border-bottom: 2px solid #c8102e; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+  .header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+  .header .sub { color: #888; font-size: 13px; margin-top: 2px; }
+  .badge { background: #c8102e; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+
+  .controls { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 12px 24px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn { padding: 6px 14px; border-radius: 6px; border: 1px solid #2a2d3a; background: #1a1d27; color: #aaa; cursor: pointer; font-size: 12px; transition: all 0.15s; }
+  .btn:hover, .btn.active { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+  .btn.mine-btn:hover, .btn.mine-btn.active { background: #c8102e; border-color: #c8102e; }
+  .search-box { padding: 6px 12px; border-radius: 6px; border: 1px solid #2a2d3a; background: #0f1117; color: #e0e0e0; font-size: 12px; width: 220px; }
+  .search-box:focus { outline: none; border-color: #4f6ef7; }
+  .ctrl-label { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .main { display: flex; gap: 0; height: calc(100vh - 110px); }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; min-width: 220px; background: #1a1d27; border-right: 1px solid #2a2d3a; overflow-y: auto; padding: 12px 0; }
+  .sidebar-title { padding: 8px 16px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #555; }
+  .region-btn { display: block; width: 100%; text-align: left; padding: 10px 16px; background: none; border: none; color: #aaa; cursor: pointer; font-size: 12px; transition: all 0.1s; border-left: 3px solid transparent; }
+  .region-btn:hover { background: #0f1117; color: #e0e0e0; }
+  .region-btn.active { background: #0f1117; color: #fff; border-left-color: #4f6ef7; }
+  .region-btn .count { float: right; background: #2a2d3a; padding: 1px 7px; border-radius: 10px; font-size: 10px; color: #666; }
+  .region-btn.active .count { background: #4f6ef7; color: #fff; }
+  .region-btn .mine-count { float: right; margin-right: 4px; background: #c8102e22; border: 1px solid #c8102e55; padding: 1px 5px; border-radius: 10px; font-size: 10px; color: #c8102e; }
+  .divider { height: 1px; background: #2a2d3a; margin: 8px 12px; }
+
+  /* CONTENT AREA */
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  /* REGION HEADER */
+  .region-header { margin-bottom: 20px; }
+  .region-header h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .region-header .meta { color: #666; font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .region-header .meta span { display: flex; align-items: center; gap: 5px; }
+
+  /* BOWEN BASIN PANEL */
+  .bowen-panel { background: #1a1d27; border: 1px solid #c8102e44; border-left: 3px solid #c8102e; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; }
+  .bowen-panel h3 { color: #c8102e; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .bowen-mines { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mine-chip { background: #c8102e18; border: 1px solid #c8102e44; color: #ff6b6b; padding: 4px 10px; border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.15s; }
+  .mine-chip:hover { background: #c8102e33; }
+
+  /* CYCLE SUMMARY */
+  .cycle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .cycle-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px 16px; }
+  .cycle-card.t1 { border-top: 3px solid #27ae60; }
+  .cycle-card.t2 { border-top: 3px solid #f39c12; }
+  .cycle-card.t3 { border-top: 3px solid #4f6ef7; }
+  .cycle-card h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .cycle-card.t1 h4 { color: #27ae60; }
+  .cycle-card.t2 h4 { color: #f39c12; }
+  .cycle-card.t3 h4 { color: #4f6ef7; }
+  .cycle-card .freq { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .cycle-card .desc { font-size: 11px; color: #666; }
+  .cycle-card .acnt { font-size: 22px; font-weight: 800; color: #fff; }
+
+  /* ACCOUNT TABLE */
+  .table-wrap { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; overflow: hidden; }
+  .table-toolbar { padding: 12px 16px; border-bottom: 1px solid #2a2d3a; display: flex; align-items: center; justify-content: space-between; }
+  .table-toolbar h3 { font-size: 13px; color: #fff; font-weight: 600; }
+  .tier-filter { display: flex; gap: 6px; }
+  .tf-btn { padding: 3px 10px; border-radius: 4px; border: 1px solid #2a2d3a; background: transparent; color: #666; font-size: 11px; cursor: pointer; }
+  .tf-btn.active { color: #fff; }
+  .tf-btn.t1.active { background: #27ae6022; border-color: #27ae60; color: #27ae60; }
+  .tf-btn.t2.active { background: #f39c1222; border-color: #f39c12; color: #f39c12; }
+  .tf-btn.t3.active { background: #4f6ef722; border-color: #4f6ef7; color: #4f6ef7; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 8px 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #555; border-bottom: 1px solid #2a2d3a; background: #0f1117; white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid #1a1d27; vertical-align: middle; }
+  tr:hover td { background: #0f1117; }
+  tr:last-child td { border-bottom: none; }
+
+  .acct-name { font-weight: 500; color: #e0e0e0; }
+  .acct-name.mine { color: #ff8080; }
+  .acct-city { color: #666; font-size: 11px; }
+
+  .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .tier-badge.t1 { background: #27ae6022; color: #27ae60; border: 1px solid #27ae6044; }
+  .tier-badge.t2 { background: #f39c1222; color: #f39c12; border: 1px solid #f39c1244; }
+  .tier-badge.t3 { background: #4f6ef722; color: #4f6ef7; border: 1px solid #4f6ef744; }
+  .mine-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; background: #c8102e22; color: #ff6b6b; border: 1px solid #c8102e44; margin-left: 5px; }
+
+  .activity { font-size: 11px; }
+  .activity.hot { color: #27ae60; }
+  .activity.warm { color: #f39c12; }
+  .activity.cold { color: #e74c3c; }
+  .activity.never { color: #555; }
+
+  .revenue { font-size: 11px; color: #888; text-align: right; }
+  .revenue.high { color: #27ae60; font-weight: 600; }
+
+  /* OVERVIEW */
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .ov-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 16px; cursor: pointer; transition: border-color 0.15s; }
+  .ov-card:hover { border-color: #4f6ef7; }
+  .ov-card h3 { font-size: 14px; color: #fff; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .ov-card .stats { display: flex; gap: 16px; margin-bottom: 10px; }
+  .ov-card .stat-item { text-align: center; }
+  .ov-card .stat-num { font-size: 20px; font-weight: 700; color: #fff; }
+  .ov-card .stat-lbl { font-size: 10px; color: #555; text-transform: uppercase; }
+  .ov-card .mine-list { font-size: 11px; color: #ff8080; }
+  .ov-card .cycle-hint { font-size: 11px; color: #666; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2a2d3a; }
+
+  /* BOWEN BASIN PAGE */
+  .bb-map { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .bb-map h3 { color: #fff; margin-bottom: 14px; font-size: 15px; }
+  .bb-clusters { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .bb-cluster { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 6px; padding: 12px; }
+  .bb-cluster h4 { color: #c8102e; font-size: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .bb-cluster ul { list-style: none; }
+  .bb-cluster li { font-size: 11px; color: #aaa; padding: 3px 0; border-bottom: 1px solid #1a1d27; display: flex; justify-content: space-between; }
+  .bb-cluster li:last-child { border: none; }
+  .bb-cluster li .rev { color: #27ae60; font-size: 10px; }
+
+  .empty-msg { text-align: center; padding: 40px; color: #555; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f1117; }
+  ::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Sales Cycle — QLD Territory</h1>
+    <div class="sub">Felix + Marco | 202 Accounts | Last updated: 26 Mar 2026</div>
+  </div>
+  <span class="badge">LIVE</span>
+</div>
+
+<div class="controls">
+  <span class="ctrl-label">View:</span>
+  <button class="btn active" onclick="showOverview()">Overview</button>
+  <button class="btn mine-btn" onclick="showBowenBasin()">Bowen Basin Mines</button>
+  <span style="flex:1"></span>
+  <input class="search-box" type="text" placeholder="Search accounts..." oninput="filterSearch(this.value)">
+</div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-title">Regions</div>
+    <button class="region-btn active" onclick="showRegion('all')" id="btn-all">
+      All QLD <span class="count" id="cnt-all">202</span>
+    </button>
+    <div class="divider"></div>
+    <div class="sidebar-title">SEQ</div>
+    <button class="region-btn" onclick="showRegion('brisbane')" id="btn-brisbane">
+      Brisbane & SEQ <span class="count" id="cnt-brisbane">50</span>
+    </button>
+    <button class="region-btn" onclick="showRegion('sunshine')" id="btn-sunshine">
+      Sunshine Coast <span class="count" id="cnt-sunshine">9</span>
+    </button>
+    <div class="divider"></div>
+    <div class="sidebar-title">Darling Downs</div>
+    <button class="region-btn" onclick="showRegion('toowoomba')" id="btn-toowoomba">
+      Toowoomba & Dalby <span class="count" id="cnt-toowoomba">10</span>
+    </button>
+    <button class="region-btn" onclick="showRegion('roma')" id="btn-roma">
+      Roma & Surat Basin <span class="count" id="cnt-roma">22</span>
+    </button>
+    <div class="divider"></div>
+    <div class="sidebar-title">Central QLD</div>
+    <button class="region-btn" onclick="showRegion('gladstone')" id="btn-gladstone">
+      Gladstone & Biloela <span class="mine-count">3⛏</span><span class="count" id="cnt-gladstone">22</span>
+    </button>
+    <button class="region-btn" onclick="showRegion('rocky')" id="btn-rocky">
+      Rockhampton & Yeppoon <span class="count" id="cnt-rocky">13</span>
+    </button>
+    <button class="region-btn" onclick="showRegion('emerald')" id="btn-emerald">
+      Emerald & Highlands <span class="mine-count">7⛏</span><span class="count" id="cnt-emerald">20</span>
+    </button>
+    <div class="divider"></div>
+    <div class="sidebar-title">Bowen Basin / North</div>
+    <button class="region-btn" onclick="showRegion('mackay')" id="btn-mackay">
+      Mackay & Bowen Basin <span class="mine-count">9⛏</span><span class="count" id="cnt-mackay">41</span>
+    </button>
+    <div class="divider"></div>
+    <button class="region-btn" onclick="showRegion('unknown')" id="btn-unknown">
+      Unassigned <span class="count" id="cnt-unknown">15</span>
+    </button>
+  </div>
+
+  <div class="content" id="content">
+    <!-- Loaded dynamically -->
+  </div>
+</div>
+
+<script>
+const ACCOUNTS = [{"revenue":"","city":"Hemmant","lastActivity":"11/03/2026","name":"Harrap Marine Industries-HMI","state":"QLD","street":"45 Barku Court"},{"revenue":"","city":"Brisbane City","lastActivity":"26/02/2026","name":"Tri-Star Petroleum","state":"QLD","street":"123 Eagle Street"},{"revenue":"","city":"Chinchilla","lastActivity":"","name":"Nat Schmeider","state":"QLD","street":"13 Bell Street"},{"revenue":"","city":"Roma","lastActivity":"18/03/2026","name":"Tasman Oil Tools Roma","state":"QLD","street":"26-30 Linton Street"},{"revenue":"","city":"Roma","lastActivity":"3/11/2025","name":"Rayham Engineering Roma","state":"QLD","street":"76 Spencer Street South"},{"revenue":"","city":"Roma","lastActivity":"3/11/2025","name":"Sharpe Engineering Roma","state":"QLD","street":"76/82 Duke Street"},{"revenue":"","city":"Roma","lastActivity":"4/11/2025","name":"Exo Drill Roma","state":"QLD","street":"Duke Street South"},{"revenue":"","city":"Roma","lastActivity":"17/03/2026","name":"Wellpro Services Roma","state":"QLD","street":"49 Spencer Street South"},{"revenue":"","city":"Roma","lastActivity":"13/01/2026","name":"Vertech Group Roma","state":"QLD","street":"92 Spencer Street South"},{"revenue":"","city":"Roma","lastActivity":"9/12/2025","name":"Unico Australia - Roma","state":"QLD","street":"121 Raglan Street"},{"revenue":"","city":"Roma","lastActivity":"11/02/2026","name":"Hofco Oilfield Services Pty Ltd - Roma","state":"QLD","street":"44 Linton Street"},{"revenue":"","city":"Roma","lastActivity":"11/02/2026","name":"Iron360 Oilfield Engineering","state":"QLD","street":"10-12 Walsh Street"},{"revenue":"","city":"Helensvale","lastActivity":"30/03/2026","name":"See Group","state":"QLD","street":"108 Siganto Drive"},{"revenue":"","city":"Brisbane City","lastActivity":"","name":"Omega Oil and Gas","state":"QLD","street":"11A/410 Queen Street"},{"revenue":0,"city":"Coolum Beach","lastActivity":"30/03/2026","name":"Weir Minerals - Coolum Beach","state":"QLD","street":"15-25 Dacmar Road"},{"revenue":"","city":"Brisbane","lastActivity":"1/12/2025","name":"Glencore Australia Headquarters - Brisbane","state":"QLD","street":"Level 10, 160 Ann St"},{"revenue":"","city":"North Mackay","lastActivity":"1/04/2026","name":"PCR Polyweld","state":"QLD","street":"Unit C02, Harbour City Central"},{"revenue":"","city":"Winchester","lastActivity":"12/02/2026","name":"South 32 Eagle Downs","state":"QLD","street":"Peak Downs Mine Road"},{"revenue":"","city":"Yatala","lastActivity":"26/03/2025","name":"Mill Reline Technology","state":"QLD","street":"48 Business Street"},{"revenue":"","city":"Paget","lastActivity":"1/04/2026","name":"Control Systems Technology","state":"QLD","street":"7 Success Street"},{"revenue":"","city":"Paget","lastActivity":"23/05/2025","name":"NQ Cranes","state":"QLD","street":"26-28 Enterprise Street"},{"revenue":"","city":"Brisbane City","lastActivity":"26/02/2026","name":"Anglo American","state":"QLD","street":"Level 11/201 Charlotte Street"},{"revenue":"","city":"Brisbane City","lastActivity":"2/04/2025","name":"SOJITZ BLUE PTY LTD","state":"QLD","street":"Level 27, 345 Queen Street"},{"revenue":"","city":"Red Hill","lastActivity":"18/02/2026","name":"Brynes & Co- /Western Auger Drilling","state":"QLD","street":"352 Lithgows Road"},{"revenue":"","city":"Milton","lastActivity":"11/03/2026","name":"GR Engineering - Qld","state":"QLD","street":"Level 3 - 42 McDougall Street"},{"revenue":"","city":"Brisbane City","lastActivity":"26/02/2026","name":"Idemitsu","state":"QLD","street":"175 Eagle Street"},{"revenue":"","city":"Biloela","lastActivity":"16/02/2026","name":"AMA Maintenance Alliance","state":"QLD","street":"160 Callide Street"},{"revenue":"","city":"Noosaville","lastActivity":"30/03/2026","name":"Allianz Drilling","state":"QLD","street":"PO Box 1759"},{"revenue":"","city":"Fortitude Valley","lastActivity":"10/03/2026","name":"Aeris Resources Limited","state":"QLD","street":"Level 2, 520 Wickham Street"},{"revenue":"","city":"Cracow","lastActivity":"16/02/2026","name":"Aeris Resources Cracow Mine","state":"QLD","street":"Eidsvold Theodore Road"},{"revenue":"","city":"Kunda Park","lastActivity":"19/06/2025","name":"QLD Civil & General Constructions","state":"QLD","street":"6-10 Enterprise Street"},{"revenue":"","city":"Emerald","lastActivity":"16/02/2026","name":"ABM Contractors - Emerald","state":"QLD","street":"69-71 Industrial Drive"},{"revenue":"","city":"Rockhampton","lastActivity":"28/04/2025","name":"Walton Mine services Pty Ltd","state":"QLD","street":"220 Kent Street"},{"revenue":"","city":"North Mackay","lastActivity":"24/03/2026","name":"Golding Mackay","state":"QLD","street":"C01, 216 Harbour Road"},{"revenue":"","city":"Biloela","lastActivity":"5/03/2025","name":"FGCM","state":"QLD","street":"41395 Burnett Highway"},{"revenue":"","city":"Yarwun","lastActivity":"9/03/2026","name":"Alpha HPA Gladstone","state":"QLD","street":"53 Reid Road"},{"revenue":"","city":"Moranbah","lastActivity":"7/10/2025","name":"Durack Civil PTY LTD - Moranbah","state":"QLD","street":"182 Goonyella Road"},{"revenue":"","city":"Clermont","lastActivity":"13/01/2026","name":"Walagullaby Welding Works - Clermont","state":"QLD","street":"188 Alpha Bypass Road"},{"revenue":"","city":"Clermont","lastActivity":"14/01/2026","name":"Harms Pipe Welding - Clermont","state":"QLD","street":""},{"revenue":"","city":"Brisbane","lastActivity":"24/02/2026","name":"PEABODY ENERGY AUSTRALIA COAL","state":"QLD","street":"GPO Box 164"},{"revenue":"","city":"Bundaberg","lastActivity":"18/02/2026","name":"Caneland Engineering","state":"QLD","street":"25 Production Street"},{"revenue":"","city":"Bowen Hills","lastActivity":"1/12/2025","name":"Sitech Construction Systems Qld","state":"QLD","street":"33 Allison Street"},{"revenue":"","city":"North Rockhampton","lastActivity":"4/06/2024","name":"JEFF'S WELDING","state":"QLD","street":"33 Stenhouse Road"},{"revenue":"","city":"Slade Point","lastActivity":"17/02/2026","name":"Sirus Mining Solutions - Mackay","state":"QLD","street":"24 Lester Hansen Street"},{"revenue":"","city":"Brisbane","lastActivity":"23/02/2026","name":"Central Petroleum","state":"QLD","street":"Level 32, 400 George Street"},{"revenue":"","city":"","lastActivity":"25/03/2026","name":"ORICA GLADSTONE","state":"QLD","street":""},{"revenue":"","city":"Emerald","lastActivity":"15/01/2026","name":"MCC Group","state":"QLD","street":"4/62 Egerton Street"},{"revenue":"","city":"Capella","lastActivity":"31/03/2026","name":"Central Highland Mining Services","state":"QLD","street":"10 Nagle Road"},{"revenue":"","city":"Mount Morgan","lastActivity":"3/03/2026","name":"Heritage Minerals - Mt Morgan Mine","state":"QLD","street":"PO Box 6, Mount Morgan"},{"revenue":"","city":"","lastActivity":"1/04/2026","name":"SGS Australia - Mackay","state":"","street":""},{"revenue":"","city":"Paget","lastActivity":"2/04/2026","name":"Linkforce Queensland","state":"QLD","street":"48 Len Shield Street"},{"revenue":"","city":"Roma","lastActivity":"18/02/2026","name":"Cactus Wellhead Roma","state":"QLD","street":"89 Spencer Street South"},{"revenue":"","city":"Paget","lastActivity":"9/02/2026","name":"TS Global - Mackay","state":"QLD","street":"30 Maggiolo Drive"},{"revenue":"","city":"Mirani","lastActivity":"","name":"D & D Industries","state":"QLD","street":"205 Mount Martin Loop Road"},{"revenue":"","city":"","lastActivity":"18/02/2026","name":"Dieseltec Earthmoving & Engineering","state":"QLD","street":""},{"revenue":"","city":"Toolooa","lastActivity":"4/03/2026","name":"BH Mining & Civil","state":"QLD","street":"8 Dalrymple Drive"},{"revenue":"","city":"Callemondah","lastActivity":"25/03/2026","name":"Xtreme Engineering","state":"QLD","street":"21 Bensted Road"},{"revenue":"","city":"Gladstone","lastActivity":"23/03/2026","name":"CQ Exploration","state":"QLD","street":"6 Bentley Street"},{"revenue":"","city":"Newstead","lastActivity":"","name":"EPSA-Brisbane","state":"QLD","street":"26 Commercial Road"},{"revenue":"","city":"Domville","lastActivity":"","name":"Commodore Mine-Buma","state":"QLD","street":"466 Kooroongarra Road"},{"revenue":204.55,"city":"North Rockhampton","lastActivity":"18/02/2026","name":"Chauvel Industrial Services","state":"QLD","street":"26 Hempenstall Street"},{"revenue":258,"city":"Clermont","lastActivity":"18/02/2026","name":"Bennett Contracting and Plant Hire. - Clermont","state":"QLD","street":"15701 Gregory Developmental Road"},{"revenue":491,"city":"Lawnton","lastActivity":"21/01/2026","name":"Boral Quarries - Lawnton","state":"","street":"Lawnton Pocket Road"},{"revenue":499.2,"city":"Gladstone Central","lastActivity":"5/03/2026","name":"ICE Engineering & Construction-Gladstone","state":"","street":"shed 2/112 Hanson Road"},{"revenue":650.18,"city":"Paget","lastActivity":"1/04/2026","name":"Drillpro - Mackay","state":"","street":"9 Ginger Street"},{"revenue":658,"city":"Milton","lastActivity":"11/03/2026","name":"Harmony Gold (PNG Services) Pty Ltd","state":"","street":"Level 2, 189 Coronation Drive"},{"revenue":683.64,"city":"Emerald","lastActivity":"29/04/2025","name":"DGH Emerald","state":"","street":"44-46 Industrial Drive"},{"revenue":759.7,"city":"Rockhampton","lastActivity":"28/04/2025","name":"Coldwell Drilling","state":"","street":"495 Quay Street"},{"revenue":765.9,"city":"Wacol","lastActivity":"5/03/2025","name":"Roc-Drill Wacol HQ","state":"","street":"9A Formation Street"},{"revenue":770,"city":"Paget","lastActivity":"1/04/2026","name":"D&T Hardchrome","state":"","street":"33 Margaret Vella Drive"},{"revenue":1079.41,"city":"Emerald","lastActivity":"22/01/2026","name":"Sentinel Group -Emerald","state":"","street":"1 Ron Tucker Place"},{"revenue":1143.64,"city":"North Mackay","lastActivity":"22/01/2026","name":"High Amp Maintenance - Mackay","state":"","street":"20 McCulloch Street"},{"revenue":1248,"city":"Ravenshoe","lastActivity":"3/03/2026","name":"CBD Mining","state":"","street":""},{"revenue":1396.1,"city":"Moranbah","lastActivity":"16/02/2026","name":"Ausdrill Ltd Moranbah","state":"","street":"31 Colliery Street"},{"revenue":1440.82,"city":"Slade Point","lastActivity":"1/04/2026","name":"Colemine Industries - Mackay","state":"","street":"Shed B 29 Campbell St"},{"revenue":1563.83,"city":"Emerald","lastActivity":"15/01/2026","name":"TS Global Emerald","state":"","street":""},{"revenue":1812,"city":"Paget","lastActivity":"15/01/2026","name":"Austin Engineering - Mackay","state":"","street":"12 Progress Drive"},{"revenue":1833.63,"city":"Seventeen Mile Rocks","lastActivity":"9/02/2026","name":"X DDH1 DRILLING - BRISBANE","state":"","street":"24 Bluestone Circuit"},{"revenue":1909.6,"city":"Roma","lastActivity":"16/03/2026","name":"Halliburton- Roma","state":"","street":"132 Roma Downs Road"},{"revenue":1928,"city":"Eagle Farm","lastActivity":"10/03/2026","name":"Metso Outotec_ QLD","state":"","street":"8/10 Chapman Pl"},{"revenue":2054.8,"city":"Berrinba","lastActivity":"1/12/2025","name":"Multotec - Brisbane","state":"","street":"2 Sirett Street"},{"revenue":2339.04,"city":"Paget","lastActivity":"19/01/2026","name":"Extreme Excavators","state":"","street":"217 Boundary Road East"},{"revenue":2396.64,"city":"Eight Mile Plains","lastActivity":"10/03/2026","name":"Wenco International Mining Systems","state":"","street":"31 McKechnie Drive"},{"revenue":2493.29,"city":"Carrara","lastActivity":"15/09/2022","name":"Mineral Technologies","state":"","street":"11 Elysium Rd"},{"revenue":2552.74,"city":"Paget","lastActivity":"12/01/2026","name":"H-E Parts International - Mackay","state":"","street":"34/42 Central Park Drive"},{"revenue":2626.49,"city":"Yeppoon","lastActivity":"17/03/2026","name":"Chj Engineering","state":"","street":"50 McBean Street"},{"revenue":2727,"city":"Belyando","lastActivity":"26/03/2026","name":"Bravus Mining- ADANI coal mine","state":"","street":"Moray Carmichael Boundary Road"},{"revenue":3038.09,"city":"Bakers Creek","lastActivity":"19/01/2026","name":"All Blast & Paint Services","state":"","street":"371 Connors Road"},{"revenue":3118.69,"city":"Paget","lastActivity":"19/01/2026","name":"Hardcore Hydraulics - Mackay","state":"","street":"38 Margaret Vella Drive"},{"revenue":3233.12,"city":"Middlemount","lastActivity":"31/03/2026","name":"Middlemount Coal Mine","state":"","street":"Dysart Middlemount Road"},{"revenue":3661.62,"city":"Roma","lastActivity":"16/03/2026","name":"Coho Resources","state":"","street":"69 Beaumont Drive"},{"revenue":3725.53,"city":"Yatala","lastActivity":"26/03/2025","name":"H-E Parts - Brisbane","state":"","street":"64 Union Circuit"},{"revenue":3746.64,"city":"Coopers Plains","lastActivity":"9/03/2026","name":"Vli Conveyors Brisbane","state":"","street":"3/836 Boundary Road"},{"revenue":4170.74,"city":"Clermont","lastActivity":"20/01/2026","name":"TerraCom  Limited","state":"","street":"Blair Athol Mine Road"},{"revenue":4217.32,"city":"Callemondah","lastActivity":"4/03/2026","name":"Santos GLNG- Gladstone","state":"","street":"39 Bensted Road"},{"revenue":5592.88,"city":"Grandchester","lastActivity":"27/01/2026","name":"YABARBA QUARRY","state":"","street":"1478 Rosewood Laidley Road"},{"revenue":5612.17,"city":"Brisbane City","lastActivity":"26/02/2026","name":"Baralaba Coal Mine - Golding","state":"","street":"Level 8,10 Eagle Street"},{"revenue":5956.08,"city":"Banyo","lastActivity":"9/03/2026","name":"Rema Tip Top - Industrial","state":"","street":"52 Wentworth Place"},{"revenue":6222.91,"city":"Brisbane City","lastActivity":"24/02/2026","name":"Petros Solutions Australia Pty Ltd","state":"","street":"2 Edward Street"},{"revenue":6505.38,"city":"Tungamull","lastActivity":"27/08/2025","name":"CQ Drilling & Blasting","state":"","street":"320 Keppel Sands Road"},{"revenue":6723.72,"city":"Emerald","lastActivity":"18/02/2026","name":"Capricorn Mining","state":"","street":""},{"revenue":6852.13,"city":"Albinia","lastActivity":"20/01/2026","name":"Sojitz Meteor Downs South","state":"","street":"Dawson Highway"},{"revenue":7090.89,"city":"Paget","lastActivity":"17/02/2026","name":"D&T Hydraulics & Engineering","state":"","street":"33 Margaret Vella Drive"},{"revenue":7685.88,"city":"Yeppoon","lastActivity":"10/02/2026","name":"All Industries Group","state":"","street":"50 McBean Street"},{"revenue":7704.81,"city":"Emerald","lastActivity":"16/02/2026","name":"4T Consultants Pty Ltd","state":"","street":"15 Topaz Street"},{"revenue":7785.03,"city":"Yatala","lastActivity":"9/04/2025","name":"Mining Wear Parts- TA/ CRUSHING SERVICES INT","state":"","street":"8-10 Byte Street"},{"revenue":8398.76,"city":"Roma","lastActivity":"16/03/2026","name":"Weatherford Australia Pty Ltd","state":"","street":"142 Roma Downs Road"},{"revenue":8565.795,"city":"Middlemount","lastActivity":"12/02/2026","name":"Realm Resources (Foxleigh Mine)","state":"","street":"Foxleigh Mine, 12km south of Middlemount"},{"revenue":9085.8,"city":"Seventeen Mile Rocks","lastActivity":"1/12/2025","name":"Mitchell Services","state":"","street":"112 Bluestone Circuit"},{"revenue":9195,"city":"Paget","lastActivity":"10/02/2026","name":"Pirtek - Mackay","state":"","street":"10 Michelmore Street"},{"revenue":10670.06,"city":"Glanmire","lastActivity":"20/11/2025","name":"Pat Hogan Electrical (PHE) - Gympie","state":"","street":"2 Hall Road"},{"revenue":11277.22,"city":"Virginia","lastActivity":"27/02/2026","name":"Sandvik Mining and Rock Technology - Brisbane","state":"","street":"50 Telford Street"},{"revenue":11438.62,"city":"Middlemount","lastActivity":"12/03/2026","name":"Anglo Coal - Capcoal GTM Grass Tree","state":"","street":"Tieri Road"},{"revenue":11607.72,"city":"Orange Hill","lastActivity":"25/11/2025","name":"SunState Pipeline Plant maintenance","state":"","street":"17 Camerons Lane"},{"revenue":12392.5,"city":"Paget","lastActivity":"17/02/2026","name":"Valmar Engineering","state":"","street":"205 Boundary Road"},{"revenue":13887.84,"city":"Paget","lastActivity":"4/09/2025","name":"Sandvik Mining and Construction - Mackay","state":"","street":"37/39 Interlink Court"},{"revenue":14313.99,"city":"Mackay Harbour","lastActivity":"16/02/2026","name":"ACTION DRILL AND BLAST - Mackay","state":"","street":"C01, 216 Harbour Road"},{"revenue":14478.55,"city":"Kogan","lastActivity":"13/02/2026","name":"Kogan Creek Mine","state":"","street":"Healys Crossing Road"},{"revenue":14657.08,"city":"Harlaxton","lastActivity":"25/02/2026","name":"SFI Australia Toowoomba","state":"","street":"5 Civil Court"},{"revenue":15313.64,"city":"Yarwun","lastActivity":"9/03/2026","name":"WIGGINS ISLAND COAL TERMINAL","state":"","street":"Gladstone Mount Larcom Road"},{"revenue":15567.64,"city":"Caboolture","lastActivity":"9/03/2026","name":"Action Drill & Blast QLD Caboolture","state":"","street":"14 Wharf Street"},{"revenue":15917.52,"city":"Kawana","lastActivity":"3/03/2026","name":"Sandvik Process Rockhampton","state":"","street":"197 Richardson Road"},{"revenue":16429.08,"city":"Harristown","lastActivity":"27/01/2026","name":"Savanna Energy","state":"","street":"339 Anzac Avenue"},{"revenue":17648.23,"city":"Kawana","lastActivity":"30/03/2026","name":"JMS Group (Jet Mining Service)","state":"","street":"178 Alexandra Street"},{"revenue":17735.58,"city":"Gladstone Central","lastActivity":"3/03/2026","name":"IMIS - Industrial Mining Inspection Solutions","state":"","street":"12 Kingdon Street"},{"revenue":18025.29,"city":"South Brisbane","lastActivity":"19/01/2026","name":"SEDGMAN OPERATIONS PTY LTD -Queensland HQ","state":"","street":"level 5, 179 Grey Street"},{"revenue":18564.14,"city":"Yeppoon","lastActivity":"18/02/2026","name":"Chad Gibbons","state":"","street":"13 William Street"},{"revenue":19490.62,"city":"Paget","lastActivity":"20/02/2026","name":"P.I Technical Services - Mackay","state":"","street":"1/36 Transport Ave"},{"revenue":19518.34,"city":"Nerang","lastActivity":"10/03/2026","name":"Mineral Technologies Pty Ltd - Carrara (Head Office)","state":"","street":"PO Box 2569"},{"revenue":20324.99,"city":"South Trees","lastActivity":"9/03/2026","name":"SYNC LIFT ENGINEERING","state":"","street":"16-20 South Trees Drive"},{"revenue":20726.11,"city":"North Ipswich","lastActivity":"24/11/2025","name":"New Hope Coal Acland","state":"","street":"17 Lowry St"},{"revenue":21136.42,"city":"Emerald","lastActivity":"13/02/2026","name":"Fenner Emerald","state":"","street":""},{"revenue":21210.59,"city":"Kogan","lastActivity":"27/03/2026","name":"New Wilkie Energy Coal Mine","state":"","street":"Daandine Road"},{"revenue":22447.08,"city":"Chinchilla","lastActivity":"28/01/2026","name":"Blackform Contracting","state":"","street":"13 Bell Street"},{"revenue":24137.51,"city":"Callemondah","lastActivity":"4/03/2026","name":"KAEFER Integrated Services Pty Ltd GLADSTONE","state":"","street":"17 Garfield Street"},{"revenue":24728.98,"city":"Hookswood","lastActivity":"13/02/2026","name":"Yancoal CAMEBY DOWNS-Chinchilla","state":"","street":"Ryalls Road"},{"revenue":25786.92,"city":"Wilsonton","lastActivity":"19/02/2025","name":"ENSIGN AUSTRALIA PTY LTD -Toowoomba","state":"","street":"461 Greenwattle Street"},{"revenue":26600.07,"city":"South Brisbane","lastActivity":"26/02/2026","name":"Buma Australia","state":"","street":"Level 11, 199 Grey Street"},{"revenue":28199.26,"city":"Rockhampton","lastActivity":"3/03/2026","name":"Weir Minerals Australia - Rockhampton","state":"","street":""},{"revenue":30984.6,"city":"Paget","lastActivity":"1/04/2026","name":"AUSGROUP Industrial Services, Mackay","state":"","street":"45 Michelmore Street"},{"revenue":31474.93,"city":"Yeppoon","lastActivity":"15/01/2026","name":"FLEET INDUSTRIES","state":"","street":"6 Cassam Street"},{"revenue":31699.83,"city":"Gladstone","lastActivity":"4/03/2026","name":"Fenner - Gladstone","state":"","street":"7 Bensted Street"},{"revenue":32185.52,"city":"Paget","lastActivity":"4/09/2025","name":"MONADELPHOUS ENGINEERING PTY LTD - Mackay","state":"","street":"19-23 Merchant Street"},{"revenue":34885.55,"city":"Roma","lastActivity":"16/03/2026","name":"Wild Desert Oil & Gas","state":"","street":"239 Raglan St"},{"revenue":35944.33,"city":"Darra","lastActivity":"10/03/2026","name":"THIESS PTY LTD","state":"","street":"112 Ebbern"},{"revenue":37455.58,"city":"Pinkenba","lastActivity":"24/02/2026","name":"Viva Energy Australia - Queensland","state":"","street":"6 Marine Drive"},{"revenue":37857.23,"city":"South Brisbane","lastActivity":"19/06/2025","name":"Thiess (QLD HQ)","state":"","street":"level 5, 179 Grey Street"},{"revenue":40672.44,"city":"Coppabella","lastActivity":"19/01/2026","name":"Macmahon Mining / TMM- Lycullin","state":"","street":"Peak Downs Hwy"},{"revenue":41134.21,"city":"Mackay Harbour","lastActivity":"16/02/2026","name":"Comlek Group","state":"","street":"c06/216 Harbour Road"},{"revenue":46043.33,"city":"Gladstone","lastActivity":"14/05/2025","name":"CONOCO PHILLIPS AUST P/L APLNG","state":"","street":"84 Goondoon St"},{"revenue":48738.12,"city":"Capella","lastActivity":"18/02/2026","name":"CENTRAL HIGHLANDS FABRICATION","state":"","street":"1 Nightingale Court"},{"revenue":53189.13,"city":"Emerald","lastActivity":"4/03/2025","name":"ENSHAM RESOURCES PTY LTD -Idemitsu","state":"","street":"Duck Ponds Road"},{"revenue":54057.84,"city":"Eagle Farm","lastActivity":"10/03/2026","name":"PHE Pty Ltd- HO - Brisbane","state":"","street":"6/41 Lavarack Avenue"},{"revenue":55450.63,"city":"Brisbane","lastActivity":"26/02/2026","name":"Contract Resources-QLD","state":"","street":"37 South Street, Lytton"},{"revenue":69599.1,"city":"Roma","lastActivity":"30/03/2026","name":"Upstream Production Services - QLD","state":"","street":"No.2 - 110 Raglan Street"},{"revenue":69845.03,"city":"BILOELA","lastActivity":"16/02/2026","name":"Batchfire Callide Management - Callide Mine","state":"","street":"coal road, Biloela"},{"revenue":72880.11,"city":"Roma","lastActivity":"28/01/2026","name":"SLB OPERATIONS BASE -ROMA","state":"","street":"85 Duke Ave"},{"revenue":78609.66,"city":"Nambour","lastActivity":"30/03/2026","name":"MacKellar Group","state":"","street":"4 National Park Road"},{"revenue":79057.15,"city":"Eagle Farm","lastActivity":"19/06/2025","name":"REDPATH AUSTRALIA PTY LIMITED - QLD","state":"","street":"63 Lavarack Avenue"},{"revenue":103650.41,"city":"Roma","lastActivity":"16/03/2026","name":"SANTOS LTD- Roma","state":"","street":"80 McDowall St"},{"revenue":104548.28,"city":"Chinchilla","lastActivity":"11/02/2026","name":"MONADELPHOUS ENGINEERING PTY LTD - Chinchilla Ipipe Services","state":"","street":"19 Downes Street"},{"revenue":105651.46,"city":"Irvingdale","lastActivity":"26/02/2026","name":"Sojitz Gregory Mining - Gregory Coal Mine.","state":"","street":""},{"revenue":105969.93,"city":"Milton","lastActivity":"11/03/2026","name":"MONADELPHOUS ENGINEERING PTY LTD - Brisbane","state":"","street":"Level 9, 19 Lang Parade"},{"revenue":108874.18,"city":"Nanango","lastActivity":"18/02/2026","name":"BUMA Australia- Meandu Mine","state":"","street":"Nobby Smith Way"},{"revenue":112222.8,"city":"Northgate","lastActivity":"25/11/2025","name":"OK TEDI MINING LTD","state":"","street":"936 Nudgee Road"},{"revenue":122746.36,"city":"Emerald","lastActivity":"29/04/2025","name":"GOODLINE - EMERALD","state":"","street":"29 Industrial Dr"},{"revenue":125451.5,"city":"Eton","lastActivity":"27/10/2025","name":"DAC Mining Services - Eton","state":"","street":"2574 Blue Mountain Road"},{"revenue":146931.62,"city":"Middlemount","lastActivity":"16/02/2026","name":"Anglo Coal - Capcoal AQM Aquila","state":"","street":"Aquila, Tieri Road"},{"revenue":158621.79,"city":"Middlemount","lastActivity":"18/02/2026","name":"Anglo Coal - Capcoal GCM German Creek","state":"","street":"Tieri Road"},{"revenue":169834.83,"city":"Albinia","lastActivity":"23/03/2026","name":"Glencore Coal - Rolleston","state":"","street":"Glencore Rolleston Mine"},{"revenue":182706.98,"city":"Moura","lastActivity":"12/02/2026","name":"Anglo Coal - Dawson Mine","state":"","street":""},{"revenue":222124.85,"city":"Parkhurst","lastActivity":"18/03/2026","name":"Qmag - ROCKHAMPTON","state":"","street":"246 Boundary Road"},{"revenue":268982.03,"city":"Gladstone","lastActivity":"4/03/2026","name":"UGL OPERATIONS AND MAINTENANCE(SERVICES) - Gladstone","state":"","street":"16 South trees Drive"},{"revenue":320041.57,"city":"Lytton","lastActivity":"11/03/2026","name":"Ampol Refineries QLD","state":"","street":"37 South Street"},{"revenue":325599.27,"city":"CLERMONT","lastActivity":"23/03/2026","name":"Glencore Coal - Clermont","state":"","street":""},{"revenue":363639.27,"city":"Middlemount","lastActivity":"12/02/2026","name":"Anglo Coal - Capcoal LLM Lake Lindsay","state":"","street":"Tieri Road"},{"revenue":381506.77,"city":"Blackwater","lastActivity":"8/12/2025","name":"Coronado - Curragh Mine","state":"","street":"Curragh North Mine"},{"revenue":429496.83,"city":"Gladstone","lastActivity":"5/03/2026","name":"MONADELPHOUS ENGINEERING PTY LTD - Gladstone","state":"","street":"47 Benaraby Road"},{"revenue":487895.56,"city":"MIDDLEMOUNT","lastActivity":"16/03/2026","name":"Glencore Coal - Oaky Creek","state":"","street":"Oakey Creek Mine Access Road"},{"revenue":784301.68,"city":"Emerald","lastActivity":"20/02/2026","name":"Kestrel Coal","state":"","street":"Lilyvale Road, Emerald"},{"revenue":1207296.97,"city":"Brisbane","lastActivity":"3/03/2026","name":"DRA Operations APAC","state":"","street":"Level 4, 145 Eagle Street"}];
+
+// Region mapping
+const REGION_MAP = {
+  brisbane: ['Brisbane City','Brisbane','Hemmant','Eagle Farm','Virginia','Banyo','Northgate','Bowen Hills','Newstead','Fortitude Valley','Milton','South Brisbane','Lytton','Pinkenba','Red Hill','Yatala','Berrinba','Eight Mile Plains','Coopers Plains','Wacol','Darra','CAROLE PARK','Lawnton','Helensvale','Carrara','Nerang','North Ipswich','Seventeen Mile Rocks','Grandchester'],
+  sunshine: ['Coolum Beach','Noosaville','Kunda Park','Kawana','Kawana Waters','Nambour','Sunshine coast','Caboolture'],
+  toowoomba: ['Harlaxton','Harristown','Wilsonton','Chinchilla','Kogan','Irvingdale','Nanango'],
+  roma: ['Roma','Albinia','Domville','Orange Hill','Hookswood'],
+  gladstone: ['Bundaberg','Gladstone','Gladstone Central','Callemondah','Yarwun','South Trees','Toolooa','Biloela','BILOELA','Kianga','Cracow','Moura','Blackwater'],
+  rocky: ['Rockhampton','North Rockhampton','Parkhurst','Yeppoon','Mount Morgan','Tungamull','Glanmire'],
+  emerald: ['Emerald','Capella','Clermont','CLERMONT','Belyando','Winchester'],
+  mackay: ['Paget','North Mackay','Mackay Harbour','Slade Point','SLADE POINT','mackay','Eton','Mirani','Bakers Creek','Coppabella','Moranbah','Middlemount','MIDDLEMOUNT','Ravenshoe'],
+};
+
+// Mine keywords
+const MINE_KEYWORDS = ['mine','coal','colliery','resources','energy coal','petroleum','oilfield','drilling','oil tools','wellhead','wellpro','gas','orica','santos','halliburton','slb','weatherford','bravus','kestrel','glencore coal','coronado','realm resources','batchfire','ensham','sojitz meteor','sojitz gregory','new hope','new wilkie','yancoal','baralaba','bowen coking','peabody','idemitsu'];
+
+function isMine(name) {
+  const n = name.toLowerCase();
+  return MINE_KEYWORDS.some(k => n.includes(k));
+}
+
+function getRegion(city) {
+  const c = (city||'').trim().toLowerCase();
+  for (const [region, cities] of Object.entries(REGION_MAP)) {
+    if (cities.map(x=>x.toLowerCase()).includes(c)) return region;
+  }
+  return 'unknown';
+}
+
+function getTier(acc) {
+  const rev = parseFloat(acc.revenue) || 0;
+  const mine = isMine(acc.name);
+  if (mine || rev >= 50000) return 'T1';
+  if (rev >= 5000) return 'T2';
+  return 'T3';
+}
+
+function activityClass(date) {
+  if (!date) return 'never';
+  const parts = date.split('/');
+  if (parts.length < 3) return 'never';
+  const d = new Date(parts[2], parts[1]-1, parts[0]);
+  const now = new Date('2026-03-26');
+  const diff = (now - d) / (1000*60*60*24);
+  if (diff <= 30) return 'hot';
+  if (diff <= 90) return 'warm';
+  return 'cold';
+}
+
+function fmtRev(r) {
+  const v = parseFloat(r) || 0;
+  if (v >= 1000000) return '$' + (v/1000000).toFixed(1) + 'M';
+  if (v >= 1000) return '$' + (v/1000).toFixed(0) + 'k';
+  if (v > 0) return '$' + v.toFixed(0);
+  return '—';
+}
+
+// Assign regions to all accounts
+const accounts = ACCOUNTS.map(a => ({
+  ...a,
+  region: getRegion(a.city),
+  tier: getTier(a),
+  mine: isMine(a.name),
+  actClass: activityClass(a.lastActivity)
+}));
+
+let currentRegion = 'all';
+let tierFilter = 'all';
+let searchQ = '';
+
+function getFilteredAccounts() {
+  return accounts.filter(a => {
+    if (currentRegion !== 'all' && a.region !== currentRegion) return false;
+    if (tierFilter !== 'all' && a.tier !== tierFilter) return false;
+    if (searchQ && !a.name.toLowerCase().includes(searchQ.toLowerCase()) && !a.city.toLowerCase().includes(searchQ.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function showRegion(region) {
+  currentRegion = region;
+  tierFilter = 'all';
+  searchQ = '';
+  // Update sidebar
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + region);
+  if (btn) btn.classList.add('active');
+  // Hide overview controls
+  document.getElementById('content').innerHTML = '';
+  renderContent();
+}
+
+function showOverview() {
+  currentRegion = 'overview';
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.controls .btn').classList.add('active');
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  renderOverview();
+}
+
+function showBowenBasin() {
+  currentRegion = 'bowen';
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.controls .btn')[1].classList.add('active');
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  renderBowenBasin();
+}
+
+function filterSearch(q) {
+  searchQ = q;
+  if (currentRegion === 'overview' || currentRegion === 'bowen') {
+    currentRegion = 'all';
+    document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-all').classList.add('active');
+  }
+  renderContent();
+}
+
+function setTierFilter(t) {
+  tierFilter = tierFilter === t ? 'all' : t;
+  renderContent();
+}
+
+const REGION_INFO = {
+  all: { label: 'All QLD Accounts', cycle: 'Variable by tier', cities: 'All 202 accounts across QLD' },
+  brisbane: { label: 'Brisbane & SEQ', cycle: 'T1 Monthly | T2 Bi-monthly | T3 Quarterly', cities: 'Brisbane CBD, Hemmant, Eagle Farm, Virginia, Yatala, Gold Coast metro' },
+  sunshine: { label: 'Sunshine Coast', cycle: 'T1 Monthly | T2 Quarterly | T3 6-monthly', cities: 'Coolum Beach, Noosaville, Kawana, Nambour, Caboolture' },
+  toowoomba: { label: 'Toowoomba & Darling Downs', cycle: 'T1 Monthly | T2 Quarterly | T3 Bi-annual', cities: 'Toowoomba, Chinchilla, Kogan, Nanango, Irvingdale' },
+  roma: { label: 'Roma & Surat Basin', cycle: 'T1 Monthly | T2 6-weekly | T3 Quarterly', cities: 'Roma, Albinia, Domville, Orange Hill — Surat Basin oil & gas hub' },
+  gladstone: { label: 'Gladstone & Biloela', cycle: 'T1 Monthly | T2 Bi-monthly | T3 Quarterly', cities: 'Gladstone, Biloela, Yarwun, Moura, Blackwater, Bundaberg, Cracow' },
+  rocky: { label: 'Rockhampton & Yeppoon', cycle: 'T1 Monthly | T2 Quarterly | T3 Bi-annual', cities: 'Rockhampton, Parkhurst, Yeppoon, Mt Morgan, Glanmire' },
+  emerald: { label: 'Emerald & Central Highlands', cycle: 'T1 Monthly | T2 6-weekly | T3 Quarterly', cities: 'Emerald, Capella, Clermont, Belyando, Winchester — Bowen Basin mines cluster' },
+  mackay: { label: 'Mackay & Bowen Basin', cycle: 'T1 Monthly | T2 6-weekly | T3 Quarterly', cities: 'Paget, North Mackay, Middlemount, Moranbah, Coppabella, Eton — major mine hub' },
+  unknown: { label: 'Unassigned / Interstate', cycle: 'Review & reassign', cities: 'Missing city or interstate/international accounts' },
+};
+
+function renderContent() {
+  const filtered = getFilteredAccounts();
+  const info = REGION_INFO[currentRegion] || REGION_INFO.all;
+  const t1 = filtered.filter(a => a.tier === 'T1');
+  const t2 = filtered.filter(a => a.tier === 'T2');
+  const t3 = filtered.filter(a => a.tier === 'T3');
+  const mines = filtered.filter(a => a.mine);
+
+  let html = `
+  <div class="region-header">
+    <h2>${info.label}</h2>
+    <div class="meta">
+      <span>📍 ${info.cities}</span>
+      <span>🔄 ${info.cycle}</span>
+    </div>
+  </div>`;
+
+  if (mines.length > 0 && currentRegion !== 'all') {
+    html += `<div class="bowen-panel">
+      <h3>⛏ Mine Sites & Resource Companies (${mines.length})</h3>
+      <div class="bowen-mines">
+        ${mines.map(m => `<span class="mine-chip" title="${m.city}">${m.name}</span>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  html += `<div class="cycle-grid">
+    <div class="cycle-card t1">
+      <h4>Tier 1 — A Accounts</h4>
+      <div class="acnt">${t1.length}</div>
+      <div class="freq">Monthly visits</div>
+      <div class="desc">Mine sites, major contractors, high-revenue. Never let these go cold.</div>
+    </div>
+    <div class="cycle-card t2">
+      <h4>Tier 2 — B Accounts</h4>
+      <div class="acnt">${t2.length}</div>
+      <div class="freq">Every 6 weeks</div>
+      <div class="desc">Mid-revenue, active accounts with real spend. Keep warm.</div>
+    </div>
+    <div class="cycle-card t3">
+      <h4>Tier 3 — C Accounts</h4>
+      <div class="acnt">${t3.length}</div>
+      <div class="freq">Quarterly</div>
+      <div class="desc">Low activity or new contacts. Nurture & develop.</div>
+    </div>
+  </div>`;
+
+  // Table
+  const display = filtered.sort((a,b) => {
+    const to = {T1:0,T2:1,T3:2};
+    if (to[a.tier] !== to[b.tier]) return to[a.tier] - to[b.tier];
+    return (parseFloat(b.revenue)||0) - (parseFloat(a.revenue)||0);
+  });
+
+  html += `<div class="table-wrap">
+    <div class="table-toolbar">
+      <h3>${filtered.length} accounts</h3>
+      <div class="tier-filter">
+        <button class="tf-btn t1 ${tierFilter==='T1'?'active':''}" onclick="setTierFilter('T1')">T1 (${t1.length})</button>
+        <button class="tf-btn t2 ${tierFilter==='T2'?'active':''}" onclick="setTierFilter('T2')">T2 (${t2.length})</button>
+        <button class="tf-btn t3 ${tierFilter==='T3'?'active':''}" onclick="setTierFilter('T3')">T3 (${t3.length})</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>City</th>
+          <th>Tier</th>
+          <th>Last Activity</th>
+          <th>Cycle</th>
+          <th style="text-align:right">Revenue</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+  const tierDisplay = filtered.filter(a => tierFilter === 'all' || a.tier === tierFilter)
+    .sort((a,b) => {
+      const to = {T1:0,T2:1,T3:2};
+      if (to[a.tier] !== to[b.tier]) return to[a.tier] - to[b.tier];
+      return (parseFloat(b.revenue)||0) - (parseFloat(a.revenue)||0);
+    });
+
+  const cycleText = {T1:'Monthly',T2:'6-weekly',T3:'Quarterly'};
+
+  tierDisplay.forEach(a => {
+    const revClass = parseFloat(a.revenue) >= 50000 ? 'high' : '';
+    html += `<tr>
+      <td>
+        <div class="acct-name ${a.mine?'mine':''}">${a.name}${a.mine?'<span class="mine-badge">⛏ MINE</span>':''}</div>
+      </td>
+      <td><div class="acct-city">${a.city||'—'}</div></td>
+      <td><span class="tier-badge ${a.tier.toLowerCase()}">${a.tier}</span></td>
+      <td><span class="activity ${a.actClass}">${a.lastActivity||'Never visited'}</span></td>
+      <td><span style="font-size:11px;color:#666">${cycleText[a.tier]}</span></td>
+      <td><div class="revenue ${revClass}">${fmtRev(a.revenue)}</div></td>
+    </tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderOverview() {
+  const regionKeys = ['brisbane','sunshine','toowoomba','roma','gladstone','rocky','emerald','mackay'];
+  let html = `<div class="region-header">
+    <h2>QLD Territory Overview</h2>
+    <div class="meta"><span>202 accounts across 8 regions</span><span>26 Mar 2026</span></div>
+  </div>
+  <div class="overview-grid">`;
+
+  regionKeys.forEach(rk => {
+    const accs = accounts.filter(a => a.region === rk);
+    const t1 = accs.filter(a=>a.tier==='T1').length;
+    const t2 = accs.filter(a=>a.tier==='T2').length;
+    const t3 = accs.filter(a=>a.tier==='T3').length;
+    const mines = accs.filter(a=>a.mine);
+    const info = REGION_INFO[rk];
+    html += `<div class="ov-card" onclick="showRegion('${rk}')">
+      <h3>${info.label} <span style="font-size:12px;color:#555;font-weight:400">${accs.length}</span></h3>
+      <div class="stats">
+        <div class="stat-item"><div class="stat-num" style="color:#27ae60">${t1}</div><div class="stat-lbl">T1</div></div>
+        <div class="stat-item"><div class="stat-num" style="color:#f39c12">${t2}</div><div class="stat-lbl">T2</div></div>
+        <div class="stat-item"><div class="stat-num" style="color:#4f6ef7">${t3}</div><div class="stat-lbl">T3</div></div>
+        ${mines.length ? `<div class="stat-item"><div class="stat-num" style="color:#c8102e">${mines.length}</div><div class="stat-lbl">Mines</div></div>` : ''}
+      </div>
+      ${mines.length ? `<div class="mine-list">⛏ ${mines.slice(0,3).map(m=>m.name.split(' ').slice(0,3).join(' ')).join(' · ')}${mines.length>3?` +${mines.length-3} more`:''}</div>` : ''}
+      <div class="cycle-hint">🔄 ${info.cycle}</div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderBowenBasin() {
+  const bowenMines = [
+    { cluster: 'Middlemount / Capcoal', location: 'Middlemount area', mines: [
+      { name: 'Anglo Coal - Capcoal GTM Grass Tree', rev: 11438.62, last: '12/03/2026' },
+      { name: 'Anglo Coal - Capcoal AQM Aquila', rev: 146931.62, last: '16/02/2026' },
+      { name: 'Anglo Coal - Capcoal GCM German Creek', rev: 158621.79, last: '18/02/2026' },
+      { name: 'Anglo Coal - Capcoal LLM Lake Lindsay', rev: 363639.27, last: '12/02/2026' },
+      { name: 'Glencore Coal - Oaky Creek', rev: 487895.56, last: '16/03/2026' },
+      { name: 'Middlemount Coal Mine', rev: 3233.12, last: '31/03/2026' },
+      { name: 'Realm Resources (Foxleigh Mine)', rev: 8565.80, last: '12/02/2026' },
+    ]},
+    { cluster: 'Moranbah / Goonyella', location: 'Moranbah + Coppabella', mines: [
+      { name: 'Ausdrill Ltd Moranbah', rev: 1396.1, last: '16/02/2026' },
+      { name: 'Durack Civil PTY LTD - Moranbah', rev: 0, last: '7/10/2025' },
+      { name: 'Macmahon Mining / TMM- Lycullin', rev: 40672.44, last: '19/01/2026' },
+    ]},
+    { cluster: 'Emerald / Capella / Kestrel', location: 'Central Highlands', mines: [
+      { name: 'Kestrel Coal', rev: 784301.68, last: '20/02/2026' },
+      { name: 'ENSHAM RESOURCES PTY LTD -Idemitsu', rev: 53189.13, last: '4/03/2025' },
+      { name: 'Glencore Coal - Clermont', rev: 325599.27, last: '23/03/2026' },
+      { name: 'TerraCom Limited (Blair Athol)', rev: 4170.74, last: '20/01/2026' },
+      { name: 'Central Highland Mining Services', rev: 48738.12, last: '31/03/2026' },
+    ]},
+    { cluster: 'Belyando / Carmichael', location: 'Belyando area', mines: [
+      { name: 'Bravus Mining - ADANI coal mine', rev: 2727, last: '26/03/2026' },
+      { name: 'South 32 Eagle Downs', rev: 0, last: '12/02/2026' },
+    ]},
+    { cluster: 'Blackwater / Dawson', location: 'Blackwater + Moura', mines: [
+      { name: 'Coronado - Curragh Mine', rev: 381506.77, last: '8/12/2025' },
+      { name: 'Anglo Coal - Dawson Mine', rev: 182706.98, last: '12/02/2026' },
+      { name: 'Glencore Coal - Rolleston', rev: 169834.83, last: '23/03/2026' },
+    ]},
+    { cluster: 'Callide / Biloela', location: 'Biloela area', mines: [
+      { name: 'Batchfire Callide Management - Callide Mine', rev: 69845.03, last: '16/02/2026' },
+    ]},
+    { cluster: 'Toowoomba / Kogan / Darling Downs', location: 'Darling Downs coalfields', mines: [
+      { name: 'Kogan Creek Mine', rev: 14478.55, last: '13/02/2026' },
+      { name: 'New Wilkie Energy Coal Mine', rev: 21210.59, last: '27/03/2026' },
+      { name: 'Yancoal CAMEBY DOWNS-Chinchilla', rev: 24728.98, last: '13/02/2026' },
+      { name: 'Sojitz Gregory Mining - Gregory Coal Mine', rev: 105651.46, last: '26/02/2026' },
+      { name: 'BUMA Australia - Meandu Mine', rev: 108874.18, last: '18/02/2026' },
+      { name: 'Commodore Mine-Buma', rev: 0, last: 'Never' },
+    ]},
+    { cluster: 'Gladstone / Port', location: 'Gladstone coal port & ops', mines: [
+      { name: 'WIGGINS ISLAND COAL TERMINAL', rev: 15313.64, last: '9/03/2026' },
+      { name: 'Aeris Resources Cracow Mine', rev: 0, last: '16/02/2026' },
+    ]},
+  ];
+
+  const totalMineRev = bowenMines.flatMap(c=>c.mines).reduce((s,m)=>s+(m.rev||0),0);
+
+  let html = `<div class="region-header">
+    <h2>Bowen Basin & QLD Coalfields</h2>
+    <div class="meta">
+      <span>⛏ ${bowenMines.flatMap(c=>c.mines).length} mine-site accounts</span>
+      <span>💰 Total revenue: ${fmtRev(totalMineRev)}</span>
+      <span>🔄 Recommended cycle: Monthly visits to all T1 mine sites</span>
+    </div>
+  </div>
+  <div class="bowen-panel" style="margin-bottom:20px">
+    <h3>PRIORITY NOTE — BOWEN BASIN STRATEGY</h3>
+    <p style="color:#e0e0e0;font-size:12px;line-height:1.6">
+      The Bowen Basin is QLD's primary coking & thermal coal region.
+      Your mine accounts here are T1 by default — they carry maintenance and capital spend regardless of commodity cycle.
+      <strong style="color:#ff8080">Middlemount alone has 7 mine-site accounts worth $1.16M+ in combined revenue.</strong>
+      These should be visited every single run cycle — do not let them slip to "warm" or worse.
+    </p>
+  </div>
+  <div class="bb-clusters">`;
+
+  bowenMines.forEach(cluster => {
+    html += `<div class="bb-cluster">
+      <h4>⛏ ${cluster.cluster} <span style="font-size:10px;color:#888;font-weight:400">— ${cluster.location}</span></h4>
+      <ul>`;
+    cluster.mines.forEach(m => {
+      const ac = activityClass(m.last);
+      html += `<li>
+        <span style="flex:1;padding-right:8px">${m.name}</span>
+        <span class="activity ${ac}" style="min-width:60px;text-align:right">${m.last||'Never'}</span>
+      </li>`;
+    });
+    html += `</ul></div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+// SALES CYCLE LOGIC — build suggested cycle
+const CYCLE_WEEKS = { T1: 4, T2: 6, T3: 13 };
+
+// Init
+showOverview();
+</script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Tracker — Cara</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header-left h1 { font-size: 20px; font-weight: 700; color: #fff; }
+  .header-left .sub { font-size: 12px; color: #555; margin-top: 3px; }
+  .header-right { display: flex; gap: 10px; align-items: center; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+  /* Stats */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .stat { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 20px; flex: 1; min-width: 100px; }
+  .stat-num { font-size: 26px; font-weight: 800; }
+  .stat-label { font-size: 11px; color: #555; margin-top: 2px; }
+  .n-white { color: #fff; } .n-blue { color: #4f6ef7; } .n-yellow { color: #f1c40f; }
+  .n-green { color: #27ae60; } .n-red { color: #e74c3c; } .n-purple { color: #9b59b6; }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .btn { padding: 9px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #4f6ef7; color: #fff; }
+  .btn-primary:hover { background: #3d5ce0; }
+  .btn-ghost { background: transparent; border: 1px solid #2a2d3a; color: #888; }
+  .btn-ghost:hover { border-color: #4f6ef7; color: #4f6ef7; }
+  .btn-ghost.active { border-color: #4f6ef7; color: #4f6ef7; background: #1e2135; }
+  .search-box { flex: 1; min-width: 180px; background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 9px 14px; color: #e8e8e8; font-size: 13px; }
+  .search-box:focus { outline: none; border-color: #4f6ef7; }
+
+  /* Table */
+  .table-wrap { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: #13151f; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid #2a2d3a; }
+  tbody tr { border-bottom: 1px solid #1e2130; cursor: pointer; transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #1e2135; }
+  tbody td { padding: 14px 16px; font-size: 13px; vertical-align: middle; }
+
+  .company-name { font-weight: 700; color: #fff; font-size: 14px; }
+  .role-name { color: #888; font-size: 12px; margin-top: 2px; }
+
+  /* Status badges */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-research { background: #1a1a2e; color: #9b59b6; border: 1px solid #4a2070; }
+  .badge-applied { background: #1a2035; color: #4f6ef7; border: 1px solid #2a3a7a; }
+  .badge-followup { background: #2a1f10; color: #f39c12; border: 1px solid #6a4f20; }
+  .badge-screen { background: #1a2a35; color: #3498db; border: 1px solid #1a4a6a; }
+  .badge-interview { background: #1a2a20; color: #2ecc71; border: 1px solid #1a5a30; }
+  .badge-offer { background: #1a3020; color: #27ae60; border: 1px solid #0a5020; }
+  .badge-declined { background: #2a1a1a; color: #e74c3c; border: 1px solid #6a2020; }
+  .badge-rejected { background: #2a1a1a; color: #c0392b; border: 1px solid #5a1a1a; }
+
+  /* Days badge */
+  .days-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+  .days-ok { background: #1a2a20; color: #27ae60; }
+  .days-warn { background: #2a2010; color: #f39c12; }
+  .days-overdue { background: #2a1a1a; color: #e74c3c; }
+  .days-none { color: #444; font-size: 11px; }
+
+  /* Priority */
+  .priority-high { color: #e74c3c; font-weight: 700; }
+  .priority-med { color: #f39c12; }
+  .priority-low { color: #555; }
+
+  /* Resume version tag */
+  .resume-tag { display: inline-block; background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 4px; padding: 2px 7px; font-size: 10px; color: #666; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 60px 20px; color: #444; }
+  .empty-icon { font-size: 48px; margin-bottom: 14px; }
+  .empty-text { font-size: 14px; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 16px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 22px 24px 16px; border-bottom: 1px solid #2a2d3a; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-size: 17px; font-weight: 700; color: #fff; }
+  .modal-close { background: none; border: none; color: #555; font-size: 20px; cursor: pointer; padding: 4px; }
+  .modal-close:hover { color: #e8e8e8; }
+  .modal-body { padding: 22px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid #2a2d3a; display: flex; gap: 10px; justify-content: flex-end; }
+
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 9px 12px; color: #e8e8e8; font-size: 13px; font-family: inherit; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { outline: none; border-color: #4f6ef7; }
+  .form-row textarea { resize: vertical; min-height: 80px; }
+  .form-row select option { background: #1a1d27; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .btn-danger { background: #c0392b; color: #fff; }
+  .btn-danger:hover { background: #a93226; }
+
+  /* Cara tip */
+  .cara-tip { background: #13151f; border: 1px solid #2a2d3a; border-left: 3px solid #9b59b6; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 24px; }
+  .cara-tip strong { color: #9b59b6; }
+
+  /* Detail panel */
+  .detail-panel { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 22px; margin-top: 20px; display: none; }
+  .detail-panel.open { display: block; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-field label { font-size: 10px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; display: block; }
+  .detail-field .val { font-size: 13px; color: #ccc; }
+  .detail-notes { font-size: 13px; color: #888; line-height: 1.7; white-space: pre-wrap; }
+  .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e2130; }
+  .detail-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .detail-sub { font-size: 13px; color: #666; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Job Tracker</h1>
+    <div class="sub">Cara — Career & Applications Specialist · Track every application, follow-up, and opportunity</div>
+  </div>
+  <div class="header-right">
+    <a href="home.html" style="color:#555;font-size:12px;text-decoration:none;">← Home</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="cara-tip"><strong>Cara says:</strong> Log every application the day you send it. A deal you don't track is a deal you'll forget. Follow up on anything with no response after 7 days — most hires happen because the candidate followed up when others didn't.</div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-num n-white" id="statTotal">0</div><div class="stat-label">Total Applied</div></div>
+    <div class="stat"><div class="stat-num n-blue" id="statActive">0</div><div class="stat-label">Active</div></div>
+    <div class="stat"><div class="stat-num n-yellow" id="statFollowup">0</div><div class="stat-label">Need Follow-Up</div></div>
+    <div class="stat"><div class="stat-num n-green" id="statInterview">0</div><div class="stat-label">Interviews</div></div>
+    <div class="stat"><div class="stat-num n-purple" id="statOffer">0</div><div class="stat-label">Offers</div></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openModal()">+ Add Application</button>
+    <input class="search-box" type="text" id="searchBox" placeholder="Search company or role..." oninput="render()">
+    <button class="btn btn-ghost active" id="filterAll" onclick="setFilter('all',this)">All</button>
+    <button class="btn btn-ghost" id="filterActive" onclick="setFilter('active',this)">Active</button>
+    <button class="btn btn-ghost" id="filterFollowup" onclick="setFilter('followup',this)">Follow-Up</button>
+    <button class="btn btn-ghost" id="filterInterview" onclick="setFilter('interview',this)">Interview</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Company / Role</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Applied</th>
+          <th>Days Since</th>
+          <th>Resume Used</th>
+          <th>Next Action</th>
+        </tr>
+      </thead>
+      <tbody id="jobTable">
+      </tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">No applications yet. Hit <strong>+ Add Application</strong> to get started.</div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-title" id="dpTitle"></div>
+    <div class="detail-sub" id="dpSub"></div>
+    <div class="detail-grid">
+      <div class="detail-field"><label>Status</label><div class="val" id="dpStatus"></div></div>
+      <div class="detail-field"><label>Priority</label><div class="val" id="dpPriority"></div></div>
+      <div class="detail-field"><label>Date Applied</label><div class="val" id="dpDate"></div></div>
+      <div class="detail-field"><label>Source</label><div class="val" id="dpSource"></div></div>
+      <div class="detail-field"><label>Contact Name</label><div class="val" id="dpContact"></div></div>
+      <div class="detail-field"><label>Resume Version</label><div class="val" id="dpResume"></div></div>
+      <div class="detail-field"><label>Salary Range</label><div class="val" id="dpSalary"></div></div>
+      <div class="detail-field"><label>Job URL</label><div class="val" id="dpUrl"></div></div>
+    </div>
+    <div class="detail-field" style="margin-bottom:10px"><label>Next Action</label><div class="val" id="dpNextAction"></div></div>
+    <div class="detail-field"><label>Notes</label><div class="detail-notes" id="dpNotes"></div></div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="dpEditBtn">Edit</button>
+      <button class="btn btn-ghost" id="dpStatusBtn">Update Status</button>
+      <button class="btn btn-danger" id="dpDeleteBtn">Delete</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Application</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Company *</label>
+          <input type="text" id="fCompany" placeholder="e.g. DroneShield">
+        </div>
+        <div class="form-row">
+          <label>Role *</label>
+          <input type="text" id="fRole" placeholder="e.g. BDM APAC">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Status</label>
+          <select id="fStatus">
+            <option value="research">Researching</option>
+            <option value="applied">Applied</option>
+            <option value="followup">Follow-Up Sent</option>
+            <option value="screen">Phone Screen</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="declined">Declined by Me</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Priority</label>
+          <select id="fPriority">
+            <option value="high">High</option>
+            <option value="med">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Date Applied</label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="form-row">
+          <label>Source</label>
+          <select id="fSource">
+            <option value="">— Select —</option>
+            <option value="DroneShield careers page">DroneShield careers page</option>
+            <option value="Seek">Seek</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="DailyRemote">DailyRemote</option>
+            <option value="DroneJobs.app">DroneJobs.app</option>
+            <option value="Indeed">Indeed</option>
+            <option value="Cold outreach">Cold outreach</option>
+            <option value="Referral">Referral</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Resume Version Used</label>
+          <select id="fResume">
+            <option value="">— Select —</option>
+            <option value="Version A — Drone/Defence">Version A — Drone/Defence</option>
+            <option value="Version B — Industrial/Mining">Version B — Industrial/Mining</option>
+            <option value="Version C — General Remote BD">Version C — General Remote BD</option>
+            <option value="Custom tailored">Custom tailored</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Salary Range</label>
+          <input type="text" id="fSalary" placeholder="e.g. $130–160K + commission">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Contact Name / Hiring Manager</label>
+          <input type="text" id="fContact" placeholder="e.g. Sarah Jones, Commercial Director">
+        </div>
+        <div class="form-row">
+          <label>Job URL</label>
+          <input type="text" id="fUrl" placeholder="Paste link to job listing">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Next Action</label>
+        <input type="text" id="fNextAction" placeholder="e.g. Follow up if no response by 1 April">
+      </div>
+      <div class="form-row">
+        <label>Notes</label>
+        <textarea id="fNotes" placeholder="Key notes — what you know about the company, what they said, interview feedback, anything useful..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob()">Save Application</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'caraJobs';
+let jobs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let currentFilter = 'all';
+let selectedId = null;
+
+// Pre-load seed jobs if fresh install
+if (jobs.length === 0) {
+  const t = Date.now();
+  jobs = [
+    {
+      id: t,
+      company: 'DroneShield',
+      role: 'BDM / Commercial Director — APAC',
+      status: 'research',
+      priority: 'high',
+      date: '2026-03-25',
+      source: 'DroneShield careers page',
+      resume: 'Version A — Drone/Defence',
+      salary: '$130–180K + incentives',
+      contact: '',
+      url: 'https://www.droneshield.com/open-positions',
+      nextAction: 'Submit application — resume + cover letter ready',
+      notes: 'ASX-listed counter-drone / defence tech. Growing to 550 staff by end 2026. APAC BDM open. UAV background, ADF, defence governance — perfect fit. Clearance eligible is key differentiator.\nResume: Brock\'s Inbox/Personal/Resume_Cara_DroneDefence_2026.md\nCover letter: Brock\'s Inbox/Personal/CoverLetter_DroneShield_BDM_APAC.md'
+    },
+    {
+      id: t+1,
+      company: 'Emesent',
+      role: 'BDM — AEC / Mining',
+      status: 'research',
+      priority: 'high',
+      date: '2026-03-25',
+      source: 'emesent.com/careers',
+      resume: 'Version A — Drone/Defence',
+      salary: '$124K–$140K estimated',
+      contact: '',
+      url: 'https://emesent.com/careers',
+      nextAction: 'Check careers page for live listing — apply with Version A resume',
+      notes: 'Brisbane-based LiDAR/drone inspection tech company. Hovermap product used in mining, AEC, underground. BD role growing AU/NZ revenue. Exceptional fit — UAV inspection background + mining sector knowledge. Build targeted account plan role — exactly what Brock does now at scale.'
+    },
+    {
+      id: t+2,
+      company: 'Halter',
+      role: 'Territory Manager — Central QLD (Beef)',
+      status: 'research',
+      priority: 'high',
+      date: '2026-03-25',
+      source: 'seek.com.au / ziprecruiter.com.au',
+      resume: 'Version B — Industrial/Mining',
+      salary: 'Competitive + incentives',
+      contact: '',
+      url: 'https://www.ziprecruiter.com.au/jobs/512764451-territory-manager-central-qld-beef-at-halter',
+      nextAction: 'Review role and apply — territory overlaps Brock\'s current Clusters 7–9',
+      notes: 'AgTech company — virtual fencing for cattle. Territory Manager covering Central QLD, ideally based Roma/Emerald area. Exact territory overlap with Milwaukee clusters 7-9. Field-based remote role. Tech company, value-based sales, strong growth story. Three separate QLD territories available (Central, Central South, Fitzroy).'
+    },
+    {
+      id: t+3,
+      company: 'Halter',
+      role: 'Territory Manager — Fitzroy Region (Beef)',
+      status: 'research',
+      priority: 'medium',
+      date: '2026-03-25',
+      source: 'ziprecruiter.com.au',
+      resume: 'Version B — Industrial/Mining',
+      salary: 'Competitive + incentives',
+      contact: '',
+      url: 'https://www.ziprecruiter.com.au/jobs/512764458-territory-manager-fitzroy-region-beef-at-halter',
+      nextAction: 'Review alongside Central QLD role — pick whichest territory fits better',
+      notes: 'Halter Territory Manager for Fitzroy/Rockhampton region — covers Cluster 7-8 overlap. Same company as Central QLD listing. Could apply to both, note flexibility on territory in application.'
+    },
+    {
+      id: t+4,
+      company: 'L3Harris (WESCAM)',
+      role: 'BD Director — APAC',
+      status: 'research',
+      priority: 'medium',
+      date: '2026-03-25',
+      source: 'seek.com.au/business-development-defence-jobs',
+      resume: 'Version A — Drone/Defence',
+      salary: 'Senior — $150K+',
+      contact: '',
+      url: 'https://www.seek.com.au/business-development-defence-jobs',
+      nextAction: 'Find live listing — search L3Harris WESCAM on SEEK and LinkedIn',
+      notes: 'Drive sales of WESCAM MX precision optical sensors / targeting systems across APAC. High-level defence BD. ADF background + UAV experience directly relevant. Director-level — may require more defence sector experience, but worth pursuing.'
+    },
+    {
+      id: t+5,
+      company: 'XAG Australia',
+      role: 'Sales — Agricultural Drones',
+      status: 'research',
+      priority: 'medium',
+      date: '2026-03-25',
+      source: 'seek.com.au',
+      resume: 'Version A — Drone/Defence',
+      salary: 'OTE $160,000',
+      contact: '',
+      url: 'https://www.seek.com.au/uav-jobs',
+      nextAction: 'Find XAG Australia on SEEK — confirm role is still live',
+      notes: 'Agricultural drone company entering the Australian market. High OTE at $160K. UAV sales, B2B, remote-capable. Less defence/mining aligned but strong drone sector exposure and excellent OTE. Good fallback option.'
+    }
+  ];
+  save();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+}
+
+function daysSince(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  const now = new Date('2026-03-25');
+  return Math.floor((now - d) / 86400000);
+}
+
+function daysBadge(dateStr, status) {
+  if (['declined','rejected'].includes(status)) return '<span class="days-none">—</span>';
+  const d = daysSince(dateStr);
+  if (d === null) return '<span class="days-none">—</span>';
+  const cls = d <= 5 ? 'days-ok' : d <= 10 ? 'days-warn' : 'days-overdue';
+  return `<span class="days-badge ${cls}">${d}d</span>`;
+}
+
+function statusBadge(s) {
+  const map = {
+    research: ['badge-research','Researching'],
+    applied: ['badge-applied','Applied'],
+    followup: ['badge-followup','Follow-Up Sent'],
+    screen: ['badge-screen','Phone Screen'],
+    interview: ['badge-interview','Interview'],
+    offer: ['badge-offer','Offer'],
+    declined: ['badge-declined','Declined by Me'],
+    rejected: ['badge-rejected','Rejected']
+  };
+  const [cls, label] = map[s] || ['badge-applied', s];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function priorityLabel(p) {
+  if (p === 'high') return '<span class="priority-high">● High</span>';
+  if (p === 'med') return '<span class="priority-med">● Medium</span>';
+  return '<span class="priority-low">● Low</span>';
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.toolbar .btn-ghost').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  return jobs.filter(j => {
+    const matchQ = !q || j.company.toLowerCase().includes(q) || j.role.toLowerCase().includes(q);
+    if (!matchQ) return false;
+    if (currentFilter === 'active') return !['declined','rejected'].includes(j.status);
+    if (currentFilter === 'followup') {
+      const d = daysSince(j.date);
+      return j.status === 'applied' && d !== null && d >= 7;
+    }
+    if (currentFilter === 'interview') return j.status === 'interview';
+    return true;
+  });
+}
+
+function updateStats() {
+  const total = jobs.length;
+  const active = jobs.filter(j => !['declined','rejected'].includes(j.status)).length;
+  const followup = jobs.filter(j => {
+    const d = daysSince(j.date);
+    return j.status === 'applied' && d !== null && d >= 7;
+  }).length;
+  const interview = jobs.filter(j => j.status === 'interview').length;
+  const offer = jobs.filter(j => j.status === 'offer').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statFollowup').textContent = followup;
+  document.getElementById('statInterview').textContent = interview;
+  document.getElementById('statOffer').textContent = offer;
+}
+
+function render() {
+  const filtered = getFiltered();
+  const tbody = document.getElementById('jobTable');
+  const empty = document.getElementById('emptyState');
+  updateStats();
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const sorted = [...filtered].sort((a, b) => {
+    const order = {research:0,applied:1,followup:2,screen:3,interview:4,offer:5,declined:6,rejected:7};
+    const po = {high:0,med:1,low:2};
+    if (po[a.priority] !== po[b.priority]) return po[a.priority] - po[b.priority];
+    return (order[a.status]||0) - (order[b.status]||0);
+  });
+
+  tbody.innerHTML = sorted.map(j => `
+    <tr onclick="selectJob(${j.id})" style="${selectedId === j.id ? 'background:#1e2135;' : ''}">
+      <td>
+        <div class="company-name">${j.company}</div>
+        <div class="role-name">${j.role}</div>
+      </td>
+      <td>${statusBadge(j.status)}</td>
+      <td>${priorityLabel(j.priority)}</td>
+      <td style="color:#666;font-size:12px">${j.date || '—'}</td>
+      <td>${daysBadge(j.date, j.status)}</td>
+      <td>${j.resume ? `<span class="resume-tag">${j.resume.replace('Version ','v').replace(' — ',': ')}</span>` : '<span style="color:#333">—</span>'}</td>
+      <td style="color:#666;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${j.nextAction || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+function selectJob(id) {
+  selectedId = id;
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  render();
+
+  const panel = document.getElementById('detailPanel');
+  panel.classList.add('open');
+  document.getElementById('dpTitle').textContent = j.company;
+  document.getElementById('dpSub').textContent = j.role;
+  document.getElementById('dpStatus').innerHTML = statusBadge(j.status);
+  document.getElementById('dpPriority').innerHTML = priorityLabel(j.priority);
+  document.getElementById('dpDate').textContent = j.date || '—';
+  document.getElementById('dpSource').textContent = j.source || '—';
+  document.getElementById('dpContact').textContent = j.contact || '—';
+  document.getElementById('dpResume').textContent = j.resume || '—';
+  document.getElementById('dpSalary').textContent = j.salary || '—';
+  document.getElementById('dpNextAction').textContent = j.nextAction || '—';
+  document.getElementById('dpNotes').textContent = j.notes || '—';
+
+  const urlEl = document.getElementById('dpUrl');
+  if (j.url) {
+    urlEl.innerHTML = `<a href="${j.url}" target="_blank" style="color:#4f6ef7">${j.url}</a>`;
+  } else {
+    urlEl.textContent = '—';
+  }
+
+  document.getElementById('dpEditBtn').onclick = () => openModal(id);
+  document.getElementById('dpDeleteBtn').onclick = () => deleteJob(id);
+  document.getElementById('dpStatusBtn').onclick = () => cycleStatus(id);
+}
+
+function cycleStatus(id) {
+  const order = ['research','applied','followup','screen','interview','offer','declined','rejected'];
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  const idx = order.indexOf(j.status);
+  j.status = order[(idx + 1) % order.length];
+  save();
+  render();
+  selectJob(id);
+}
+
+function deleteJob(id) {
+  if (!confirm('Delete this application?')) return;
+  jobs = jobs.filter(j => j.id !== id);
+  save();
+  selectedId = null;
+  document.getElementById('detailPanel').classList.remove('open');
+  render();
+}
+
+function openModal(id) {
+  document.getElementById('modalTitle').textContent = id ? 'Edit Application' : 'Add Application';
+  document.getElementById('editId').value = id || '';
+
+  if (id) {
+    const j = jobs.find(x => x.id === id);
+    if (j) {
+      document.getElementById('fCompany').value = j.company || '';
+      document.getElementById('fRole').value = j.role || '';
+      document.getElementById('fStatus').value = j.status || 'research';
+      document.getElementById('fPriority').value = j.priority || 'high';
+      document.getElementById('fDate').value = j.date || '';
+      document.getElementById('fSource').value = j.source || '';
+      document.getElementById('fResume').value = j.resume || '';
+      document.getElementById('fSalary').value = j.salary || '';
+      document.getElementById('fContact').value = j.contact || '';
+      document.getElementById('fUrl').value = j.url || '';
+      document.getElementById('fNextAction').value = j.nextAction || '';
+      document.getElementById('fNotes').value = j.notes || '';
+    }
+  } else {
+    document.getElementById('fCompany').value = '';
+    document.getElementById('fRole').value = '';
+    document.getElementById('fStatus').value = 'research';
+    document.getElementById('fPriority').value = 'high';
+    document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('fSource').value = '';
+    document.getElementById('fResume').value = '';
+    document.getElementById('fSalary').value = '';
+    document.getElementById('fContact').value = '';
+    document.getElementById('fUrl').value = '';
+    document.getElementById('fNextAction').value = '';
+    document.getElementById('fNotes').value = '';
+  }
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('fCompany').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveJob() {
+  const company = document.getElementById('fCompany').value.trim();
+  const role = document.getElementById('fRole').value.trim();
+  if (!company || !role) { alert('Company and Role are required.'); return; }
+
+  const editId = document.getElementById('editId').value;
+  const data = {
+    company,
+    role,
+    status: document.getElementById('fStatus').value,
+    priority: document.getElementById('fPriority').value,
+    date: document.getElementById('fDate').value,
+    source: document.getElementById('fSource').value,
+    resume: document.getElementById('fResume').value,
+    salary: document.getElementById('fSalary').value,
+    contact: document.getElementById('fContact').value,
+    url: document.getElementById('fUrl').value,
+    nextAction: document.getElementById('fNextAction').value,
+    notes: document.getElementById('fNotes').value
+  };
+
+  if (editId) {
+    const idx = jobs.findIndex(j => j.id === Number(editId));
+    if (idx !== -1) jobs[idx] = { ...jobs[idx], ...data };
+  } else {
+    jobs.push({ id: Date.now(), ...data });
+  }
+
+  save();
+  closeModal();
+  render();
+  if (editId) selectJob(Number(editId));
+}
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+render();
+</script>
+</body>
+</html>

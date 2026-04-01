@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounts — Intelligence Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* HEADER */
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 18px 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; flex-shrink: 0; }
+  .header-left { display: flex; align-items: baseline; gap: 10px; }
+  header h1 { font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .header-count { font-size: 13px; color: #555; }
+  .header-controls { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 340px; }
+  .search-wrap input { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 8px 12px 8px 34px; color: #e8e8e8; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .search-wrap input:focus { border-color: #4f6ef7; }
+  .search-wrap input::placeholder { color: #444; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #444; font-size: 14px; pointer-events: none; }
+  .sort-btn { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 8px 14px; color: #aaa; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.2s, color 0.2s; }
+  .sort-btn:hover { border-color: #4f6ef7; color: #fff; }
+  .sort-btn.active { border-color: #4f6ef7; color: #4f6ef7; }
+
+  /* STATS BAR */
+  .stats-bar { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 12px 24px; display: flex; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+  .stat-pill { display: flex; align-items: center; gap: 7px; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 20px; padding: 5px 12px; cursor: pointer; transition: border-color 0.2s; user-select: none; }
+  .stat-pill:hover { border-color: #3a3d4a; }
+  .stat-pill.active { border-color: currentColor; }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stat-label { font-size: 12px; color: #888; white-space: nowrap; }
+  .stat-count { font-size: 12px; font-weight: 700; }
+  .stat-never .stat-dot { background: #e74c3c; }
+  .stat-never .stat-count { color: #e74c3c; }
+  .stat-critical .stat-dot { background: #c0392b; }
+  .stat-critical .stat-count { color: #c0392b; }
+  .stat-overdue .stat-dot { background: #f39c12; }
+  .stat-overdue .stat-count { color: #f39c12; }
+  .stat-due .stat-dot { background: #f1c40f; }
+  .stat-due .stat-count { color: #f1c40f; }
+  .stat-healthy .stat-dot { background: #27ae60; }
+  .stat-healthy .stat-count { color: #27ae60; }
+
+  /* CLUSTER FILTER */
+  .cluster-bar { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 10px 24px; display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .cluster-btn { background: transparent; border: 1px solid #2a2d3a; border-radius: 6px; padding: 5px 10px; color: #888; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .cluster-btn:hover { border-color: #4f6ef7; color: #ccc; }
+  .cluster-btn.active { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+  /* LEFT PANEL */
+  .list-panel { width: 420px; min-width: 280px; flex-shrink: 0; background: #0f1117; border-right: 1px solid #2a2d3a; display: flex; flex-direction: column; overflow: hidden; }
+  .list-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+  .list-scroll::-webkit-scrollbar { width: 5px; }
+  .list-scroll::-webkit-scrollbar-track { background: transparent; }
+  .list-scroll::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+  .list-count-label { font-size: 11px; color: #444; padding: 4px 4px 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* ACCOUNT CARD */
+  .acct-card { background: #1a1d27; border: 1px solid #2a2d3a; border-left: 3px solid #2a2d3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s, background 0.15s; position: relative; }
+  .acct-card:hover { background: #1e2135; border-color: #3a3d4a; border-left-color: inherit; }
+  .acct-card.selected { background: #1e2135; border-color: #4f6ef7; border-left-color: inherit !important; }
+  .acct-card.selected { box-shadow: inset 0 0 0 1px #4f6ef730; }
+  .acct-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .acct-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; flex: 1; }
+  .acct-badge { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .days-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .badge-never { background: #e74c3c22; color: #e74c3c; border: 1px solid #e74c3c44; }
+  .badge-critical { background: #e74c3c22; color: #e74c3c; border: 1px solid #e74c3c44; }
+  .badge-overdue { background: #f39c1222; color: #f39c12; border: 1px solid #f39c1244; }
+  .badge-due { background: #f1c40f22; color: #d4ac0d; border: 1px solid #f1c40f44; }
+  .badge-healthy { background: #27ae6022; color: #27ae60; border: 1px solid #27ae6044; }
+  .action-icon { font-size: 12px; opacity: 0.8; }
+  .acct-meta { font-size: 11px; color: #555; margin-top: 4px; }
+
+  /* BORDER COLORS */
+  .border-never { border-left-color: #e74c3c !important; }
+  .border-critical { border-left-color: #e74c3c !important; }
+  .border-overdue { border-left-color: #f39c12 !important; }
+  .border-due { border-left-color: #f1c40f !important; }
+  .border-healthy { border-left-color: #27ae60 !important; }
+
+  /* RIGHT PANEL */
+  .detail-panel { flex: 1; overflow-y: auto; background: #0f1117; }
+  .detail-panel::-webkit-scrollbar { width: 5px; }
+  .detail-panel::-webkit-scrollbar-track { background: transparent; }
+  .detail-panel::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+
+  /* EMPTY STATE */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 400px; color: #333; gap: 12px; }
+  .empty-state .empty-icon { font-size: 48px; opacity: 0.3; }
+  .empty-state .empty-text { font-size: 14px; color: #444; }
+
+  /* DETAIL CONTENT */
+  .detail-content { padding: 24px; max-width: 800px; }
+
+  /* ACCOUNT HEADER */
+  .acct-header { margin-bottom: 24px; }
+  .acct-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .acct-title { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .acct-header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .cluster-badge { background: #4f6ef720; border: 1px solid #4f6ef740; color: #4f6ef7; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+  .city-tag { font-size: 13px; color: #666; }
+  .last-activity { font-size: 13px; }
+  .last-activity span { font-weight: 600; }
+
+  /* SECTION */
+  .section { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .section-title { font-size: 11px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-title-icon { font-size: 14px; }
+
+  /* FORM ELEMENTS */
+  input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="tel"], textarea, select {
+    background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #e8e8e8;
+    font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, input[type="email"]:focus,
+  input[type="tel"]:focus, textarea:focus, select:focus { border-color: #4f6ef7; }
+  input[type="text"]::placeholder, textarea::placeholder { color: #444; }
+  input[type="date"] { color-scheme: dark; }
+
+  .form-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 120px; }
+  .form-label { font-size: 11px; color: #555; font-weight: 600; }
+  .form-group input[type="text"], .form-group input[type="number"], .form-group input[type="email"], .form-group input[type="tel"], .form-group input[type="date"] { padding: 8px 10px; width: 100%; }
+  .form-group select { padding: 8px 10px; width: 100%; }
+  .form-group textarea { padding: 8px 10px; width: 100%; resize: vertical; min-height: 70px; }
+
+  .full-input { width: 100%; padding: 8px 10px; }
+  .date-input { padding: 8px 10px; width: 160px; }
+
+  .btn { background: #4f6ef7; border: none; border-radius: 8px; padding: 8px 16px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s, opacity 0.15s; white-space: nowrap; }
+  .btn:hover { background: #3d5ae0; }
+  .btn-sm { padding: 5px 12px; font-size: 11px; }
+  .btn-danger { background: #e74c3c22; border: 1px solid #e74c3c44; color: #e74c3c; }
+  .btn-danger:hover { background: #e74c3c33; }
+  .btn-ghost { background: transparent; border: 1px solid #2a2d3a; color: #888; }
+  .btn-ghost:hover { border-color: #4f6ef7; color: #fff; }
+  .btn-amber { background: #f39c1222; border: 1px solid #f39c1244; color: #f39c12; padding: 5px 12px; font-size: 11px; font-weight: 700; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.15s; }
+  .btn-amber:hover { background: #f39c1233; }
+  .li-badge { background: #8b5cf622; border: 1px solid #8b5cf644; color: #8b5cf6; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px; margin-left: 6px; white-space: nowrap; }
+
+  /* NEXT ACTION */
+  .next-action-display { margin-top: 12px; padding: 12px 14px; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .next-action-text { font-size: 13px; color: #ccc; flex: 1; line-height: 1.4; }
+  .next-action-date { font-size: 11px; font-weight: 700; margin-top: 4px; }
+  .date-overdue { color: #e74c3c; }
+  .date-today { color: #f39c12; }
+  .date-upcoming { color: #4f6ef7; }
+
+  /* CONTACTS */
+  .contact-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .contact-item { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 10px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .contact-info { flex: 1; }
+  .contact-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .contact-title { font-size: 11px; color: #666; margin-top: 2px; }
+  .contact-detail { font-size: 12px; color: #888; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .contact-detail a { color: #4f6ef7; text-decoration: none; }
+  .contact-detail a:hover { text-decoration: underline; }
+  .add-contact-form { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px; }
+  .add-contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+  /* VISIT LOG */
+  .visit-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .visit-item { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 10px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .visit-body { flex: 1; }
+  .visit-date { font-size: 11px; font-weight: 700; color: #4f6ef7; margin-bottom: 4px; }
+  .visit-note { font-size: 13px; color: #ccc; line-height: 1.4; white-space: pre-wrap; }
+
+  /* NOTES */
+  .notes-textarea { width: 100%; min-height: 100px; padding: 10px 12px; resize: vertical; }
+  .autosave-hint { font-size: 11px; color: #444; margin-top: 6px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid #2a2d3a; margin: 4px 0 14px; }
+
+  /* NO RESULTS */
+  .no-results { text-align: center; padding: 40px 20px; color: #444; font-size: 13px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .main { flex-direction: column; overflow: auto; }
+    .list-panel { width: 100%; height: 50vh; border-right: none; border-bottom: 1px solid #2a2d3a; }
+    .detail-panel { min-height: 50vh; }
+    .add-contact-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Accounts</h1>
+    <span class="header-count" id="headerCount">— 199</span>
+  </div>
+  <div class="header-controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search accounts..." oninput="applyFilters()">
+    </div>
+    <button class="sort-btn" id="sortBtn" onclick="toggleSort()">Sort: Overdue First</button>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-pill stat-never" id="pill-never" onclick="toggleStatFilter('never')">
+    <div class="stat-dot"></div>
+    <span class="stat-label">Never Visited</span>
+    <span class="stat-count" id="cnt-never">0</span>
+  </div>
+  <div class="stat-pill stat-critical" id="pill-critical" onclick="toggleStatFilter('critical')">
+    <div class="stat-dot"></div>
+    <span class="stat-label">Critical 365d+</span>
+    <span class="stat-count" id="cnt-critical">0</span>
+  </div>
+  <div class="stat-pill stat-overdue" id="pill-overdue" onclick="toggleStatFilter('overdue')">
+    <div class="stat-dot"></div>
+    <span class="stat-label">Overdue 180d+</span>
+    <span class="stat-count" id="cnt-overdue">0</span>
+  </div>
+  <div class="stat-pill stat-due" id="pill-due" onclick="toggleStatFilter('due')">
+    <div class="stat-dot"></div>
+    <span class="stat-label">Due 90d+</span>
+    <span class="stat-count" id="cnt-due">0</span>
+  </div>
+  <div class="stat-pill stat-healthy" id="pill-healthy" onclick="toggleStatFilter('healthy')">
+    <div class="stat-dot"></div>
+    <span class="stat-label">Healthy &lt;90d</span>
+    <span class="stat-count" id="cnt-healthy">0</span>
+  </div>
+</div>
+
+<div class="cluster-bar" id="clusterBar"></div>
+
+<div class="main">
+  <div class="list-panel">
+    <div class="list-scroll" id="accountList">
+      <div class="list-count-label" id="listLabel">Loading...</div>
+    </div>
+  </div>
+  <div class="detail-panel" id="detailPanel">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">Select an account to view details</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const ACCOUNTS_BASE = [{"name":"Harrap Marine Industries-HMI","city":"Hemmant","state":"QLD","lastActivity":"11/03/2026","cluster":1,"address":"45 Barku Court, Hemmant QLD"},{"name":"Tri-Star Petroleum","city":"Brisbane City","state":"QLD","lastActivity":"26/02/2026","cluster":1,"address":"123 Eagle Street, Brisbane City QLD"},{"name":"ORICA GLADSTONE","city":"Gladstone","state":"QLD","lastActivity":"","cluster":6},{"name":"Nat Schmeider","city":"Chinchilla","state":"QLD","lastActivity":"","cluster":4,"address":"13 Bell Street, Chinchilla QLD"},{"name":"Tasman Oil Tools Roma","city":"Roma","state":"QLD","lastActivity":"18/03/2026","cluster":5,"address":"26-30 Linton Street, Roma QLD"},{"name":"Rayham Engineering Roma","city":"Roma","state":"QLD","lastActivity":"3/11/2025","cluster":5,"address":"76 Spencer Street South, Roma QLD"},{"name":"Sharpe Engineering Roma","city":"Roma","state":"QLD","lastActivity":"3/11/2025","cluster":5,"address":"76/82 Duke Street, Roma QLD"},{"name":"Exo Drill Roma","city":"Roma","state":"QLD","lastActivity":"4/11/2025","cluster":5,"address":"Duke Street South, Roma QLD"},{"name":"Wellpro Services Roma","city":"Roma","state":"QLD","lastActivity":"17/03/2026","cluster":5,"address":"49 Spencer Street South, Roma QLD"},{"name":"Vertech Group Roma","city":"Roma","state":"QLD","lastActivity":"13/01/2026","cluster":5,"address":"92 Spencer Street South, Roma QLD"},{"name":"Unico Australia - Roma","city":"Roma","state":"QLD","lastActivity":"9/12/2025","cluster":5,"address":"121 Raglan Street, Roma QLD"},{"name":"Hofco Oilfield Services Pty Ltd - Roma","city":"Roma","state":"QLD","lastActivity":"11/02/2026","cluster":5,"address":"44 Linton Street, Roma QLD"},{"name":"Iron360 Oilfield Engineering","city":"Roma","state":"QLD","lastActivity":"11/02/2026","cluster":5,"address":"10-12 Walsh Street, Roma QLD"},{"name":"Omega Oil and Gas","city":"Brisbane City","state":"QLD","lastActivity":"","cluster":1,"address":"11A/410 Queen Street, Brisbane City QLD"},{"name":"Weir Minerals - Coolum Beach","city":"Coolum Beach","state":"QLD","lastActivity":"30/03/2026","cluster":3,"address":"15-25 Dacmar Road, Coolum Beach QLD"},{"name":"Glencore Australia Headquarters - Brisbane","city":"Brisbane","state":"QLD","lastActivity":"1/12/2025","cluster":1,"address":"Level 10, 160 Ann St, Brisbane QLD"},{"name":"PCR Polyweld","city":"North Mackay","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"Unit C02, Harbour City Central, Harbour Road, North Mackay Qld"},{"name":"South 32 Eagle Downs","city":"Winchester","state":"QLD","lastActivity":"12/02/2026","cluster":11,"address":"Peak Downs Mine Road, Winchester QLD"},{"name":"Mill Reline Technology","city":"Yatala","state":"QLD","lastActivity":"26/03/2025","cluster":2,"address":"48 Business Street, Yatala QLD"},{"name":"Control Systems Technology","city":"Paget","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"7 Success Street, Paget Qld"},{"name":"NQ Cranes","city":"Paget","state":"QLD","lastActivity":"23/05/2025","cluster":10,"address":"26-28 Enterprise Street, Paget QLD"},{"name":"Anglo American","city":"Brisbane City","state":"QLD","lastActivity":"26/02/2026","cluster":1,"address":"Level 11/ 201 Charlotte Street, Brisbane City QLD"},{"name":"SOJITZ BLUE PTY LTD","city":"Brisbane City","state":"QLD","lastActivity":"2/04/2025","cluster":1,"address":"Level 27, 345 Queen Street, Brisbane City QLD"},{"name":"Brynes & Co- /Western Auger Drilling","city":"Red Hill","state":"QLD","lastActivity":"18/02/2026","cluster":1,"address":"352 Lithgows Road, Red Hill QLD"},{"name":"GR Engineering - Qld","city":"Milton","state":"QLD","lastActivity":"11/03/2026","cluster":1,"address":"Level 3 - 42 McDougall Street, Milton QLD"},{"name":"Idemitsu","city":"Brisbane City","state":"QLD","lastActivity":"26/02/2026","cluster":1,"address":"175 Eagle Street, Brisbane City QLD"},{"name":"AMA Maintenance Alliance","city":"Biloela","state":"QLD","lastActivity":"16/02/2026","cluster":6,"address":"160 Callide Street, Biloela QLD"},{"name":"Allianz Drilling","city":"Noosaville","state":"QLD","lastActivity":"30/03/2026","cluster":3,"address":"PO Box 1759, Noosaville QLD"},{"name":"Aeris Resources Limited","city":"Fortitude Valley","state":"QLD","lastActivity":"10/03/2026","cluster":1,"address":"Level 2, 520 Wickham Street, Fortitude Valley QLD"},{"name":"Aeris Resources Cracow Mine","city":"Cracow","state":"QLD","lastActivity":"16/02/2026","cluster":6,"address":"Eidsvold Theodore Road, Cracow QLD"},{"name":"QLD Civil & General Constructions","city":"Kunda Park","state":"QLD","lastActivity":"19/06/2025","cluster":3,"address":"6-10 Enterprise Street, Kunda Park QLD"},{"name":"ABM Contractors - Emerald","city":"Emerald","state":"QLD","lastActivity":"16/02/2026","cluster":8,"address":"69-71 Industrial Drive, Emerald QLD"},{"name":"Walton Mine services Pty Ltd","city":"Rockhampton","state":"QLD","lastActivity":"28/04/2025","cluster":7,"address":"220 Kent Street, Rockhampton QLD"},{"name":"Golding Mackay","city":"North Mackay","state":"QLD","lastActivity":"24/03/2026","cluster":10,"address":"C01, 216 Harbour Road, North Mackay QLD"},{"name":"FGCM","city":"Biloela","state":"QLD","lastActivity":"5/03/2025","cluster":6,"address":"41395 Burnett Highway, Biloela QLD"},{"name":"Alpha HPA Gladstone","city":"Yarwun","state":"QLD","lastActivity":"9/03/2026","cluster":6,"address":"53 Reid Road, Yarwun QLD"},{"name":"Durack Civil PTY LTD - Moranbah","city":"Moranbah","state":"QLD","lastActivity":"7/10/2025","cluster":11,"address":"182 Goonyella Road, Moranbah QLD"},{"name":"Walagullaby Welding Works - Clermont","city":"Clermont","state":"QLD","lastActivity":"13/01/2026","cluster":8,"address":"188 Alpha Bypass Road, Clermont QLD"},{"name":"Harms Pipe Welding - Clermont","city":"Clermont","state":"QLD","lastActivity":"14/01/2026","cluster":8},{"name":"PEABODY ENERGY AUSTRALIA COAL","city":"Brisbane","state":"QLD","lastActivity":"24/02/2026","cluster":1,"address":"GPO Box 164, Brisbane QLD"},{"name":"Caneland Engineering","city":"Bundaberg","state":"QLD","lastActivity":"18/02/2026","cluster":6,"address":"25 Production Street, Bundaberg Queensland"},{"name":"Sitech Construction Systems Qld","city":"Bowen Hills","state":"QLD","lastActivity":"1/12/2025","cluster":1,"address":"33 Allison Street, Bowen Hills Queensland"},{"name":"JEFF'S WELDING","city":"North Rockhampton","state":"QLD","lastActivity":"4/06/2024","cluster":7,"address":"33 Stenhouse Road, Nerimbera, North Rockhampton QLD"},{"name":"Sirus Mining Solutions - Mackay","city":"Slade Point","state":"QLD","lastActivity":"17/02/2026","cluster":10,"address":"24 Lester Hansen Street, Slade Point Queensland"},{"name":"Central Petroleum","city":"Brisbane","state":"QLD","lastActivity":"23/02/2026","cluster":1,"address":"Level 32, 400 George Street, Brisbane QLD"},{"name":"MCC Group","city":"Emerald","state":"QLD","lastActivity":"15/01/2026","cluster":8,"address":"4/62 Egerton Street, Emerald QLD"},{"name":"Central Highland Mining Services","city":"Capella","state":"QLD","lastActivity":"31/03/2026","cluster":8,"address":"10 Nagle Road, Capella QLD"},{"name":"Heritage Minerals - Mt Morgan Mine","city":"Mount Morgan","state":"QLD","lastActivity":"3/03/2026","cluster":7,"address":"PO Box 6, Mount Morgan, Mount Morgan QLD"},{"name":"SGS Australia - Mackay","city":"Mackay","state":"QLD","lastActivity":"1/04/2026","cluster":10},{"name":"Linkforce Queensland","city":"Paget","state":"QLD","lastActivity":"2/04/2026","cluster":10,"address":"48 Len Shield Street, Paget QLD"},{"name":"Cactus Wellhead Roma","city":"Roma","state":"QLD","lastActivity":"18/02/2026","cluster":5,"address":"89 Spencer Street South, Roma QLD"},{"name":"TS Global - Mackay","city":"Paget","state":"QLD","lastActivity":"9/02/2026","cluster":10,"address":"30 Maggiolo Drive, Paget QLD"},{"name":"D & D Industries","city":"Mirani","state":"QLD","lastActivity":"","cluster":10,"address":"205 Mount Martin Loop Road, Mirani QLD"},{"name":"BH Mining & Civil","city":"Toolooa","state":"QLD","lastActivity":"4/03/2026","cluster":6,"address":"8 Dalrymple Drive, Toolooa QLD"},{"name":"Xtreme Engineering","city":"Callemondah","state":"QLD","lastActivity":"5/03/2026","cluster":6,"address":"21 Bensted Road, Callemondah QLD"},{"name":"Chauvel Industrial Services","city":"North Rockhampton","state":"QLD","lastActivity":"18/02/2026","cluster":7,"address":"26 Hempenstall Street, North Rockhampton Queensland"},{"name":"Bennett Contracting and Plant Hire. - Clermont","city":"Clermont","state":"QLD","lastActivity":"18/02/2026","cluster":8,"address":"15701 Gregory Developmental Road, Clermont QLD"},{"name":"Boral Quarries - Lawnton","city":"Lawnton","state":"QLD","lastActivity":"21/01/2026","cluster":4,"address":"Lawnton Pocket Road, Lawnton QLD"},{"name":"ICE Engineering & Construction-Gladstone","city":"Gladstone Central","state":"QLD","lastActivity":"5/03/2026","cluster":6,"address":"shed 2/112 Hanson Road, Gladstone Central QLD"},{"name":"Drillpro - Mackay","city":"Paget","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"9 Ginger Street, Paget QLD"},{"name":"Harmony Gold (PNG Services) Pty Ltd","city":"Milton","state":"QLD","lastActivity":"11/03/2026","cluster":1,"address":"Level 2, 189 Coronation Drive, Milton QLD 4064"},{"name":"Pirtek - Mackay","city":"Paget","state":"QLD","lastActivity":"10/02/2026","cluster":10,"address":"10 Michelmore Street, Paget QLD"},{"name":"DGH Emerald","city":"Emerald","state":"QLD","lastActivity":"29/04/2025","cluster":8,"address":"44-46 Industrial Drive, Emerald QLD"},{"name":"Coldwell Drilling","city":"Rockhampton","state":"QLD","lastActivity":"28/04/2025","cluster":7,"address":"495 Quay Street, Rockhampton Queensland"},{"name":"Roc-Drill Wacol HQ","city":"Wacol","state":"QLD","lastActivity":"5/03/2025","cluster":2,"address":"9A Formation Street, Wacol QLD"},{"name":"D&T Hardchrome","city":"Paget","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"33 Margaret Vella Drive, Paget QLD"},{"name":"Sentinel Group -Emerald","city":"Emerald","state":"QLD","lastActivity":"22/01/2026","cluster":8,"address":"1 Ron Tucker Place, Emerald QLD"},{"name":"High Amp Maintenance - Mackay","city":"North Mackay","state":"QLD","lastActivity":"22/01/2026","cluster":10,"address":"20 McCulloch Street, North Mackay QLD"},{"name":"CBD Mining","city":"Ravenshoe","state":"QLD","lastActivity":"2/04/2026","cluster":12},{"name":"Ausdrill Ltd Moranbah","city":"Moranbah","state":"QLD","lastActivity":"16/02/2026","cluster":11,"address":"31 Colliery Street, Moranbah QLD"},{"name":"Colemine Industries - Mackay","city":"Slade Point","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"Shed B 29 Campbell St, Slade Point Queensland"},{"name":"TS Global Emerald","city":"Emerald","state":"QLD","lastActivity":"15/01/2026","cluster":8},{"name":"Austin Engineering - Mackay","city":"Paget","state":"QLD","lastActivity":"15/01/2026","cluster":10,"address":"12 Progress Drive, Paget QLD"},{"name":"X DDH1 DRILLING - BRISBANE","city":"Seventeen Mile Rocks","state":"QLD","lastActivity":"9/02/2026","cluster":1,"address":"24 Bluestone Circuit, Seventeen Mile Rocks QLD"},{"name":"Halliburton- Roma","city":"Roma","state":"QLD","lastActivity":"16/03/2026","cluster":5,"address":"132 Roma Downs Road, Roma QLD"},{"name":"Metso Outotec_ QLD","city":"Eagle Farm","state":"QLD","lastActivity":"10/03/2026","cluster":1,"address":"8/10 Chapman Pl, Eagle Farm QLD 4009, Eagle Farm Queensland"},{"name":"Multotec - Brisbane","city":"Berrinba","state":"QLD","lastActivity":"1/12/2025","cluster":1,"address":"2 Sirett Street, Berrinba Queensland"},{"name":"Extreme Excavators","city":"Paget","state":"QLD","lastActivity":"19/01/2026","cluster":10,"address":"217 Boundary Road East, Paget QLD"},{"name":"Wenco International Mining Systems","city":"Eight Mile Plains","state":"QLD","lastActivity":"10/03/2026","cluster":1,"address":"31 McKechnie Drive, Eight Mile Plains QLD"},{"name":"Mineral Technologies","city":"Carrara","state":"QLD","lastActivity":"15/09/2022","cluster":2,"address":"11 Elysium Rd, Carrara Queensland"},{"name":"H-E Parts International - Mackay","city":"Paget","state":"QLD","lastActivity":"12/01/2026","cluster":10,"address":"34/42 Central Park Drive, Paget QLD"},{"name":"Chj Engineering","city":"Yeppoon","state":"QLD","lastActivity":"17/03/2026","cluster":7,"address":"50 McBean Street, Yeppoon Queensland"},{"name":"QNP - Queensland Nitrates PTY LTD","city":"Kianga","state":"QLD","lastActivity":"6/02/2025","cluster":6,"address":"Three Chain Road, Kianga QLD"},{"name":"Bravus Mining- ADANI coal mine","city":"Belyando","state":"QLD","lastActivity":"26/03/2026","cluster":11,"address":"Moray Carmichael Boundary Road, Belyando QLD"},{"name":"All Blast & Paint Services","city":"Bakers Creek","state":"QLD","lastActivity":"19/01/2026","cluster":10,"address":"371 Connors Road, Bakers Creek QLD"},{"name":"Hardcore Hydraulics - Mackay","city":"Paget","state":"QLD","lastActivity":"19/01/2026","cluster":10,"address":"38 Margaret Vella Drive, Paget QLD"},{"name":"Middlemount Coal Mine","city":"Middlemount","state":"QLD","lastActivity":"31/03/2026","cluster":9,"address":"Dysart Middlemount Road, Middlemount QLD"},{"name":"Diggers and Dirt Auto Electrical","city":"Sunshine Coast","state":"QLD","lastActivity":"5/03/2025","cluster":3},{"name":"Coho Resources","city":"Roma","state":"QLD","lastActivity":"16/03/2026","cluster":5,"address":"69 Beaumont Drive, Roma QLD"},{"name":"H-E Parts - Brisbane","city":"Yatala","state":"QLD","lastActivity":"26/03/2025","cluster":2,"address":"64 Union Circuit Union Circuit, Yatala QLD"},{"name":"Vli Conveyors Brisbane","city":"Coopers Plains","state":"QLD","lastActivity":"9/03/2026","cluster":1,"address":"3/836 Boundary Road, Coopers Plains Queensland"},{"name":"TerraCom Limited","city":"Clermont","state":"QLD","lastActivity":"20/01/2026","cluster":8,"address":"Blair Athol Mine Road, Clermont QLD"},{"name":"Santos GLNG- Gladstone","city":"Callemondah","state":"QLD","lastActivity":"4/03/2026","cluster":6,"address":"39 Bensted Road, Callemondah QLD"},{"name":"YABARBA QUARRY","city":"Grandchester","state":"QLD","lastActivity":"27/01/2026","cluster":2,"address":"1478 Rosewood Laidley Road, Grandchester QLD"},{"name":"Baralaba Coal Mine - Golding","city":"Brisbane City","state":"QLD","lastActivity":"26/02/2026","cluster":1,"address":"Level 8,10 Eagle Street, Brisbane City QLD"},{"name":"Statick","city":"Mackay","state":"QLD","lastActivity":"30/09/2025","cluster":10},{"name":"Rema Tip Top - Industrial","city":"Banyo","state":"QLD","lastActivity":"5/03/2026","cluster":1,"address":"52 Wentworth Place, Banyo QLD"},{"name":"Petros Solutions Australia Pty Ltd","city":"Brisbane City","state":"QLD","lastActivity":"24/02/2026","cluster":1,"address":"2 Edward Street, Brisbane City QLD"},{"name":"CQ Drilling & Blasting","city":"Tungamull","state":"QLD","lastActivity":"27/08/2025","cluster":7,"address":"320 Keppel Sands Road, Tungamull QLD"},{"name":"Capricorn Mining","city":"Emerald","state":"QLD","lastActivity":"18/02/2026","cluster":8},{"name":"Sojitz Meteor Downs South","city":"Albinia","state":"QLD","lastActivity":"20/01/2026","cluster":8,"address":"Dawson Highway, Albinia QLD"},{"name":"D&T Hydraulics & Engineering","city":"Paget","state":"QLD","lastActivity":"17/02/2026","cluster":10,"address":"33 Margaret Vella Drive, Paget Queensland"},{"name":"All Industries Group","city":"Yeppoon","state":"QLD","lastActivity":"10/02/2026","cluster":7,"address":"50 McBean Street, Yeppoon QLD"},{"name":"4T Consultants Pty Ltd","city":"Emerald","state":"QLD","lastActivity":"16/02/2026","cluster":8,"address":"15 Topaz Street, Emerald QLD"},{"name":"Mining Wear Parts- TA/ CRUSHING SERVICES INT","city":"Yatala","state":"QLD","lastActivity":"9/04/2025","cluster":2,"address":"8-10 Byte Street, Yatala QLD"},{"name":"Weatherford Australia Pty Ltd","city":"Roma","state":"QLD","lastActivity":"16/03/2026","cluster":5,"address":"142 Roma Downs Road, Roma QLD"},{"name":"Realm Resources (Foxleigh Mine)","city":"Middlemount","state":"QLD","lastActivity":"12/02/2026","cluster":9,"address":"Foxleigh Mine is located in Queensland’s Bowen Basin coalfield, 12km south of Middlemount and 272km northwest of Rockhampton, Middlemount QLD"},{"name":"Mitchell Services","city":"Seventeen Mile Rocks","state":"QLD","lastActivity":"1/12/2025","cluster":1,"address":"112 Bluestone Circuit, Seventeen Mile Rocks QLD"},{"name":"Somerset International Australia - Mackay","city":"Paget","state":"QLD","lastActivity":"20/11/2025","cluster":10,"address":"Merchant St, Paget QLD"},{"name":"Pat Hogan Electrical (PHE) - Gympie","city":"Glanmire","state":"QLD","lastActivity":"20/11/2025","cluster":3,"address":"2 Hall Road, Glanmire QLD"},{"name":"Sandvik Mining and Rock Technology - Brisbane","city":"Virginia","state":"QLD","lastActivity":"27/02/2026","cluster":1,"address":"50 Telford Street, Virginia QLD"},{"name":"Anglo Coal - Capcoal GTM Grass Tree","city":"Middlemount","state":"QLD","lastActivity":"12/03/2026","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Valmar Engineering","city":"Paget","state":"QLD","lastActivity":"17/02/2026","cluster":10,"address":"205 Boundary Road, Paget QLD"},{"name":"Sandvik Mining and Construction - Mackay","city":"Paget","state":"QLD","lastActivity":"23/02/2026","cluster":10,"address":"37/39 Interlink Court, Paget QLD"},{"name":"ACTION DRILL AND BLAST - Mackay","city":"Mackay Harbour","state":"QLD","lastActivity":"16/02/2026","cluster":10,"address":"C01, 216 Harbour Road, Mackay Harbour QLD"},{"name":"Kogan Creek Mine","city":"Kogan","state":"QLD","lastActivity":"13/02/2026","cluster":4,"address":"Healys Crossing Road, Kogan QLD"},{"name":"SFI Australia Toowoomba","city":"Harlaxton","state":"QLD","lastActivity":"25/02/2026","cluster":4,"address":"5 Civil Court, Harlaxton QLD"},{"name":"WIGGINS ISLAND COAL TERMINAL","city":"Yarwun","state":"QLD","lastActivity":"9/03/2026","cluster":6,"address":"Gladstone Mount Larcom Road, Yarwun QLD"},{"name":"Action Drill & Blast QLD Caboolture","city":"Caboolture","state":"QLD","lastActivity":"9/03/2026","cluster":3,"address":"14 Wharf Street, Caboolture QLD"},{"name":"Sandvik Process Rockhampton","city":"Kawana","state":"QLD","lastActivity":"3/03/2026","cluster":7,"address":"197 Richardson Road, Kawana QLD"},{"name":"Savanna Energy","city":"Harristown","state":"QLD","lastActivity":"27/01/2026","cluster":4,"address":"339 Anzac Avenue, Harristown QLD"},{"name":"GOODLINE- Brisbane","city":"Kawana Waters","state":"QLD","lastActivity":"6/03/2025","cluster":3,"address":"Level 2, 2 Innovation Way, Kawana Waters QLD"},{"name":"JMS Group (Jet Mining Service)","city":"Kawana","state":"QLD","lastActivity":"30/03/2026","cluster":7,"address":"178 Alexandra Street, Kawana QLD"},{"name":"IMIS - Industrial Mining Inspection Solutions","city":"Gladstone Central","state":"QLD","lastActivity":"3/03/2026","cluster":6,"address":"12 Kingdon Street, Gladstone Central QLD"},{"name":"SEDGMAN OPERATIONS PTY LTD -Queensland HQ","city":"South Brisbane","state":"QLD","lastActivity":"19/01/2026","cluster":1,"address":"level 5, 179 Grey Street, South Brisbane QLD"},{"name":"Chad Gibbons","city":"Yeppoon","state":"QLD","lastActivity":"18/02/2026","cluster":7,"address":"13 William Street, Yeppoon QLD"},{"name":"P.I Technical Services - Mackay","city":"Paget","state":"QLD","lastActivity":"20/02/2026","cluster":10,"address":"1/36 Transport Ave, Paget QLD"},{"name":"Mineral Technologies Pty Ltd - Carrara (Head Office)","city":"Nerang","state":"QLD","lastActivity":"26/02/2026","cluster":2,"address":"PO Box 2569, Nerang Queensland"},{"name":"SYNC LIFT ENGINEERING","city":"South Trees","state":"QLD","lastActivity":"9/03/2026","cluster":6,"address":"16-20 South Trees Drive, South Trees QLD"},{"name":"New Hope Coal Acland","city":"North Ipswich","state":"QLD","lastActivity":"24/11/2025","cluster":2,"address":"17 Lowry St, North Ipswich QLD"},{"name":"Fenner Emerald","city":"Emerald","state":"QLD","lastActivity":"13/02/2026","cluster":8},{"name":"New Wilkie Energy Coal Mine","city":"Kogan","state":"QLD","lastActivity":"17/03/2026","cluster":4,"address":"Daandine Road, Kogan QLD"},{"name":"Blackform Contracting","city":"Chinchilla","state":"QLD","lastActivity":"28/01/2026","cluster":4,"address":"13 Bell Street, Chinchilla QLD"},{"name":"KAEFER Integrated Services Pty Ltd GLADSTONE","city":"Callemondah","state":"QLD","lastActivity":"4/03/2026","cluster":6,"address":"17 Garfield Street, Callemondah QLD"},{"name":"Yancoal CAMEBY DOWNS-Chinchilla","city":"Hookswood","state":"QLD","lastActivity":"13/02/2026","cluster":4,"address":"Ryalls Road, Hookswood QLD"},{"name":"ENSIGN AUSTRALIA PTY LTD -Toowoomba","city":"Wilsonton","state":"QLD","lastActivity":"19/02/2025","cluster":4,"address":"461 Greenwattle Street, Wilsonton QLD"},{"name":"Buma Australia","city":"South Brisbane","state":"QLD","lastActivity":"3/04/2026","cluster":1,"address":"Level 11, 199 Grey Street, South Brisbane QLD"},{"name":"Weir Minerals Australia - Rockhampton","city":"Rockhampton","state":"QLD","lastActivity":"3/03/2026","cluster":7,"address":"Rockhampton QLD"},{"name":"AUSGROUP Industrial Services, Mackay","city":"Paget","state":"QLD","lastActivity":"1/04/2026","cluster":10,"address":"45 Michelmore Street, Paget QLD"},{"name":"FLEET INDUSTRIES","city":"Yeppoon","state":"QLD","lastActivity":"15/01/2026","cluster":7,"address":"6 Cassam Street, Yeppoon Queensland"},{"name":"Fenner - Gladstone","city":"Gladstone","state":"QLD","lastActivity":"4/03/2026","cluster":6,"address":"7 Bensted Street, Gladstone QLD"},{"name":"MONADELPHOUS ENGINEERING PTY LTD - Mackay","city":"Paget","state":"QLD","lastActivity":"15/09/2025","cluster":10,"address":"19-23 Merchant Street, Paget QLD"},{"name":"Wild Desert Oil & Gas","city":"Roma","state":"QLD","lastActivity":"16/03/2026","cluster":5,"address":"239 Raglan St, Roma QLD"},{"name":"THIESS PTY LTD","city":"Darra","state":"QLD","lastActivity":"10/03/2026","cluster":1,"address":"112 Ebbern, Darra QLD"},{"name":"Viva Energy Australia - Queensland","city":"Pinkenba","state":"QLD","lastActivity":"24/02/2026","cluster":1,"address":"6 Marine Drive, Pinkenba QLD"},{"name":"Thiess (QLD HQ)","city":"South Brisbane","state":"QLD","lastActivity":"19/06/2025","cluster":1,"address":"level 5 , 179 Grey Street, South Brisbane QLD"},{"name":"Macmahon Mining / TMM- Lycullin","city":"Coppabella","state":"QLD","lastActivity":"19/01/2026","cluster":11,"address":"Peak Downs Hwy, Coppabella QLD"},{"name":"Comlek Group","city":"Mackay Harbour","state":"QLD","lastActivity":"16/02/2026","cluster":10,"address":"c06/216 Harbour Road, Mackay Harbour QLD"},{"name":"CONOCO PHILLIPS AUST P/L APLNG","city":"Gladstone","state":"QLD","lastActivity":"14/05/2025","cluster":6,"address":"84 Goondoon St, Gladstone QLD"},{"name":"CENTRAL HIGHLANDS FABRICATION","city":"Capella","state":"QLD","lastActivity":"18/02/2026","cluster":8,"address":"1 Nightingale Court, Capella QLD"},{"name":"ENSHAM RESOURCES PTY LTD","city":"Emerald","state":"QLD","lastActivity":"4/03/2025","cluster":8,"address":"Duck Ponds Road, Emerald Queensland"},{"name":"PHE Pty Ltd- HO - Brisbane","city":"Eagle Farm","state":"QLD","lastActivity":"10/03/2026","cluster":1,"address":"6/41 Lavarack Avenue, Eagle Farm QLD"},{"name":"Contract Resources-QLD","city":"Brisbane","state":"QLD","lastActivity":"26/02/2026","cluster":1,"address":"37 South Street, Lytton QLD 4178"},{"name":"Upstream Production Services - QLD","city":"Roma","state":"QLD","lastActivity":"30/03/2026","cluster":5,"address":"No.2 - 110 Raglan Street, Roma QLD"},{"name":"Batchfire Callide Management - Callide Mine","city":"Biloela","state":"QLD","lastActivity":"16/02/2026","cluster":6,"address":"coal road, Biloela, BILOELA QLD"},{"name":"SLB OPERATIONS BASE -ROMA","city":"Roma","state":"QLD","lastActivity":"28/01/2026","cluster":5,"address":"85 Duke Ave, Roma QLD"},{"name":"MacKellar Group","city":"Nambour","state":"QLD","lastActivity":"30/03/2026","cluster":3,"address":"4 National Park Road, Nambour QLD"},{"name":"SANTOS LTD- Roma","city":"Roma","state":"QLD","lastActivity":"16/03/2026","cluster":5,"address":"80 McDowall St, Roma QLD"},{"name":"MONADELPHOUS ENGINEERING PTY LTD - Chinchilla","city":"Chinchilla","state":"QLD","lastActivity":"11/02/2026","cluster":4,"address":"47 Benaraby Road, Gladstone QLD"},{"name":"Sojitz Gregory Mining - Gregory Coal Mine","city":"Irvingdale","state":"QLD","lastActivity":"26/02/2026","cluster":4,"address":"Irvingdale QLD"},{"name":"MONADELPHOUS ENGINEERING PTY LTD - Brisbane","city":"Milton","state":"QLD","lastActivity":"11/03/2026","cluster":1,"address":"Level 9, 19 Lang Parade, Milton QLD"},{"name":"BUMA Australia- Meandu Mine","city":"Nanango","state":"QLD","lastActivity":"18/02/2026","cluster":4,"address":"Nobby Smith Way, Nanango Queensland"},{"name":"GOODLINE - EMERALD","city":"Emerald","state":"QLD","lastActivity":"29/04/2025","cluster":8,"address":"29 Industrial Drive, Emerald QLD"},{"name":"DAC Mining Services - Eton","city":"Eton","state":"QLD","lastActivity":"27/10/2025","cluster":10,"address":"2574 Blue Mountain Road, Eton Queensland"},{"name":"Anglo Coal - Capcoal AQM Aquila","city":"Middlemount","state":"QLD","lastActivity":"16/02/2026","cluster":9,"address":"Aquila, Tieri Road, Middlemount QLD"},{"name":"Anglo Coal - Capcoal GCM German Creek","city":"Middlemount","state":"QLD","lastActivity":"18/02/2026","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Glencore Coal - Rolleston","city":"Albinia","state":"QLD","lastActivity":"23/03/2026","cluster":8,"address":"Glencore Rolleston Mine, Albinia QLD"},{"name":"Anglo Coal - Dawson Mine","city":"Moura","state":"QLD","lastActivity":"12/02/2026","cluster":9,"address":"Moura QLD"},{"name":"Qmag - ROCKHAMPTON","city":"Parkhurst","state":"QLD","lastActivity":"12/03/2026","cluster":7,"address":"246 Boundary Road, Parkhurst QLD"},{"name":"UGL OPERATIONS AND MAINTENANCE - Gladstone","city":"Gladstone","state":"QLD","lastActivity":"4/03/2026","cluster":6,"address":"16 South trees Drive, Gladstone Queensland"},{"name":"Ampol Refineries QLD","city":"Lytton","state":"QLD","lastActivity":"11/03/2026","cluster":1,"address":"37 South Street, Lytton Queensland"},{"name":"Glencore Coal - Clermont","city":"Clermont","state":"QLD","lastActivity":"23/03/2026","cluster":8,"address":"Clermont QLD"},{"name":"Anglo Coal - Capcoal LLM Lake Lindsay","city":"Middlemount","state":"QLD","lastActivity":"12/02/2026","cluster":9,"address":"Tieri Road, Middlemount QLD"},{"name":"Coronado - Curragh Mine","city":"Blackwater","state":"QLD","lastActivity":"8/12/2025","cluster":9,"address":"Curragh North Mine, Blackwater QLD"},{"name":"MONADELPHOUS ENGINEERING PTY LTD - Gladstone","city":"Gladstone","state":"QLD","lastActivity":"5/03/2026","cluster":6,"address":"47 Benaraby Road, Gladstone QLD"},{"name":"Glencore Coal - Oaky Creek","city":"Middlemount","state":"QLD","lastActivity":"11/03/2026","cluster":9,"address":"Oakey Creek Mine Access Road, Lilyvale QLD, MIDDLEMOUNT QLD"},{"name":"Kestrel Coal","city":"Emerald","state":"QLD","lastActivity":"20/02/2026","cluster":8,"address":"Lilyvale Road, Emerald QLD 4720"},{"name":"DRA Operations APAC","city":"Brisbane","state":"QLD","lastActivity":"3/03/2026","cluster":1,"address":"Level 4, 145 Eagle Street, Brisbane Queensland"},{"name":"Coalroc Contractors","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"41 Michelmore Street, Paget QLD 4740","phone":"07 4944 5700"},{"name":"CQMS Razer","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"36 Enterprise Street, Paget QLD 4740","phone":"07 4963 9800"},{"name":"Epiroc Australia - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"24 Dozer Drive, Paget QLD 4740","phone":"07 4968 1300"},{"name":"Force Equipment","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"31 Caterpillar Drive, Paget QLD 4740","phone":"07 4952 1000"},{"name":"Wisely Group","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"2 Interlink Court, Paget QLD 4740","phone":"1300 947 359"},{"name":"Downer Group - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"17 Southgate Drive, Paget QLD 4740","phone":"1800 369 637"},{"name":"BTP Parts","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"191 Connors Road, Paget QLD 4740","phone":"07 4952 9600"},{"name":"Nepean Longwall","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"Cnr Southgate Dr & Maggiolo Dr, Paget QLD 4740","phone":"07 4944 5500"},{"name":"3D Engineering Services","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"49-57 Commercial Avenue, Paget QLD 4740","phone":"07 4998 5484"},{"name":"DGH Engineering - Paget","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"14-18 Boundary Road, Paget QLD 4740","phone":"07 4968 2900"},{"name":"All Metal Solutions","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"7-9 Southgate Drive, Paget QLD 4740","phone":"07 4952 2255"},{"name":"Forge Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"19b John Vella Drive, Paget QLD 4740","phone":"07 4952 6888"},{"name":"Origin Group","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"38-40 Centurion Drive, Paget QLD 4740","phone":"07 4959 3100"},{"name":"Paget Welding & Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"83 Connors Road, Paget QLD 4740","phone":"07 4952 1011"},{"name":"ABC Heavy Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"35 Commercial Avenue, Paget QLD 4740","phone":"07 4952 3444"},{"name":"Mackay Harbour Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"11 Iridium Drive, Paget QLD 4740","phone":"07 4951 1422"},{"name":"Central Qld Production & Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"12 John Vella Drive, Paget QLD 4740","phone":"07 4952 5101"},{"name":"MADD Industries","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"7 Ginger Street, Paget QLD 4740","phone":"07 4952 6012"},{"name":"Sacca Heavy Repairs","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"87-93 Boundary Road East, Paget QLD 4740","phone":"07 4952 3251"},{"name":"Absolute Enterprises","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"22-30 Transport Avenue, Paget QLD 4740","phone":"07 4952 5022"},{"name":"Stegrah Mobile Maintenance","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"4 Elvin Street, Paget QLD 4740","phone":"07 4960 1639"},{"name":"Haynes Mechanical","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"51-53 Southgate Drive, Paget QLD 4740","phone":"07 4952 9700"},{"name":"Torque Enterprises","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"6 Dozer Drive, Paget QLD 4740","phone":"07 4952 5081"},{"name":"AJ Flamecontrol","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"6/25 Transport Avenue, Paget QLD 4740","phone":"07 4955 4054"},{"name":"CQ Hydraulics","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"15 Ginger Street, Paget QLD 4740","phone":"07 4952 5621"},{"name":"Sammut Harvester & Hydraulics","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"48 Central Park Drive, Paget QLD 4740","phone":"07 4952 4450"},{"name":"Tincone Industrial Services","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"247 Boundary Road East, Paget QLD 4740","phone":"07 4998 5290"},{"name":"Bridgestone Mining Solutions - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"127-131 Connors Road, Paget QLD 4740","phone":"07 4963 9200"},{"name":"ESS Engineering - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"1 Progress Street, Paget QLD 4740","phone":"07 4952 2994"},{"name":"BlastOne - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"17 Success Street, Paget QLD 4740","phone":"07 4968 4000"},{"name":"Universal Cranes NQ","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"135-139 Diesel Drive, Paget QLD 4740","phone":"07 4952 6998"},{"name":"NQ Group Heavy Haulage","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"263 Connors Road, Paget QLD 4740","phone":"07 4952 3450"},{"name":"Rapid Electrical - Paget","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"58 Elvin Street, Paget QLD 4740","phone":"07 4951 4799"},{"name":"Southern Cross Industrial Group","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"24-32 Interlink Court, Paget QLD 4740","phone":"07 4842 9800"},{"name":"NB Industries","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"24 Iridium Drive, Paget QLD 4740","phone":"07 4952 3931"},{"name":"D.A.C Mining Services","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"Unit 5, 20 Caterpillar Drive, Paget QLD 4740","phone":"07 4863 4760"},{"name":"CQ Field Mining Services","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"19 Connors Road, Paget QLD 4740","phone":"07 4952 6557"},{"name":"Independent Mining Services","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"33 Diesel Drive, Paget QLD 4740","phone":"07 4952 3310"},{"name":"Anything Earthmoving","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"19 Interlink Court, Paget QLD 4740","phone":"07 4952 6866"},{"name":"BDS Mechanical Repairs","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"17 Southgate Drive, Paget QLD 4740","phone":"07 4952 3667"},{"name":"Cove Engineering","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"1/8 Iridium Drive, Paget QLD 4740","phone":"07 4952 5242"},{"name":"HMA Greenbank","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"22-30 Southgate Drive, Paget QLD 4740","phone":"07 4998 6900"},{"name":"SIMCO Mining Products","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"2 Platinum Court, Paget QLD 4740","phone":"07 4952 5855"},{"name":"Interlloy - Mackay","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"20 John Vella Drive, Paget QLD 4740","phone":"07 4952 5000"},{"name":"Complete Tyre Management","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"27-29 Connors Road, Paget QLD 4740","phone":"07 4952 3014"},{"name":"Precise Corporation (PTC)","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"Cnr Success St & Boundary Rd, Paget QLD 4740","phone":"07 4998 5555"},{"name":"Field Engineers","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"Unit 8, 38-42 Margaret Vella Drive, Paget QLD 4740","phone":"1300 854 782"},{"name":"PBC Compliancing","city":"Paget","state":"QLD","lastActivity":"","cluster":10,"address":"17 Ginger Street, Paget QLD 4740","phone":"0438 590 038"}];
+
+const CLUSTER_NAMES = {
+  0: 'Unassigned', 1: 'Brisbane Metro', 2: 'Brisbane South/Gold Coast',
+  3: 'Sunshine Coast/Noosa', 4: 'Darling Downs/Toowoomba', 5: 'Roma/Surat Basin',
+  6: 'Bundaberg/Biloela/Gladstone', 7: 'Rockhampton/Yeppoon', 8: 'Emerald/Capella/Clermont',
+  9: 'Middlemount/Moura/Blackwater', 10: 'Mackay/Paget', 11: 'Moranbah/Isaac', 12: 'Ravenshoe'
+};
+
+const TODAY = new Date();
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let sortAZ = false;
+let activeCluster = 'all';
+let activeStatFilter = null;
+let selectedAccount = null;
+let accountData = {};
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function loadData() {
+  try { accountData = JSON.parse(localStorage.getItem('accountData') || '{}'); } catch(e) { accountData = {}; }
+}
+function saveData() {
+  localStorage.setItem('accountData', JSON.stringify(accountData));
+}
+function getAcctData(name) {
+  if (!accountData[name]) accountData[name] = { address: '', nextAction: '', nextActionDate: '', contacts: [], visits: [], notes: '', industry: '', commodity: '', fleetSize: '' };
+  // Ensure mining fields exist on older records
+  const d = accountData[name];
+  if (d.industry === undefined) d.industry = '';
+  if (d.commodity === undefined) d.commodity = '';
+  if (d.fleetSize === undefined) d.fleetSize = '';
+  return d;
+}
+
+// ── LINKEDIN CROSS-REFERENCE ─────────────────────────────────────────────────
+function getLinkedInCountForAccount(accountName) {
+  let liData = [];
+  try { liData = JSON.parse(localStorage.getItem('liConnected') || '[]'); } catch(e) {}
+  // liConnected may be an array of names (strings) or objects with linkedAccount
+  // Also cross-reference the built-in contacts list by company name
+  let count = 0;
+  const nameLower = accountName.toLowerCase();
+  // Check if liConnected stores objects with linkedAccount field
+  if (liData.length > 0 && typeof liData[0] === 'object' && liData[0] !== null) {
+    count = liData.filter(c => c.linkedAccount && c.linkedAccount.toLowerCase() === nameLower).length;
+  }
+  return count;
+}
+
+// ── DATE UTILS ────────────────────────────────────────────────────────────────
+function parseDMY(str) {
+  if (!str || str.trim() === '') return null;
+  const parts = str.trim().split('/');
+  if (parts.length !== 3) return null;
+  const d = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, y = parseInt(parts[2], 10);
+  if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+  return new Date(y, m, d);
+}
+function daysSince(dateStr) {
+  const d = parseDMY(dateStr);
+  if (!d) return null;
+  return Math.floor((TODAY - d) / 86400000);
+}
+function formatDate(dateStr) {
+  const d = parseDMY(dateStr);
+  if (!d) return '';
+  return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function isoToDisplay(isoStr) {
+  if (!isoStr) return '';
+  const [y, m, day] = isoStr.split('-');
+  return `${parseInt(day)}/${parseInt(m)}/${y}`;
+}
+function todayISO() {
+  // Use TODAY reference
+  return `${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(TODAY.getDate()).padStart(2,'0')}`;
+}
+function parseISO(str) {
+  if (!str) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// ── BADGE UTILS ───────────────────────────────────────────────────────────────
+function getBadgeClass(days) {
+  if (days === null) return 'badge-never';
+  if (days >= 365) return 'badge-critical';
+  if (days >= 180) return 'badge-overdue';
+  if (days >= 90) return 'badge-due';
+  return 'badge-healthy';
+}
+function getBorderClass(days) {
+  if (days === null) return 'border-never';
+  if (days >= 365) return 'border-critical';
+  if (days >= 180) return 'border-overdue';
+  if (days >= 90) return 'border-due';
+  return 'border-healthy';
+}
+function getBadgeText(days) {
+  if (days === null) return 'Never';
+  if (days === 0) return 'Today';
+  if (days < 0) return `In ${Math.abs(days)}d`;
+  return `${days}d ago`;
+}
+function getStatusKey(days) {
+  if (days === null) return 'never';
+  if (days >= 365) return 'critical';
+  if (days >= 180) return 'overdue';
+  if (days >= 90) return 'due';
+  return 'healthy';
+}
+
+// ── EFFECTIVE LAST ACTIVITY ───────────────────────────────────────────────────
+// If a visit has been logged, use the most recent logged visit date
+function effectiveLastActivity(acct) {
+  const data = accountData[acct.name];
+  if (data && data.visits && data.visits.length > 0) {
+    // visits stored as {date: 'YYYY-MM-DD', note: '...'}
+    const sorted = [...data.visits].sort((a, b) => b.date.localeCompare(a.date));
+    // convert ISO to DMY for display and daysSince
+    return isoToDisplay(sorted[0].date);
+  }
+  return acct.lastActivity;
+}
+
+// ── BUILD ACCOUNTS WITH COMPUTED FIELDS ──────────────────────────────────────
+function buildAccounts() {
+  return ACCOUNTS_BASE.map(a => {
+    const effDate = effectiveLastActivity(a);
+    const days = daysSince(effDate);
+    return { ...a, effectiveDate: effDate, days };
+  });
+}
+
+// ── SORT ──────────────────────────────────────────────────────────────────────
+function sortAccounts(list) {
+  if (sortAZ) {
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  // Most overdue first: null (never) first, then highest days
+  return [...list].sort((a, b) => {
+    if (a.days === null && b.days === null) return a.name.localeCompare(b.name);
+    if (a.days === null) return -1;
+    if (b.days === null) return 1;
+    return b.days - a.days;
+  });
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let list = buildAccounts();
+
+  if (activeCluster !== 'all') {
+    list = list.filter(a => a.cluster === activeCluster);
+  }
+  if (activeStatFilter) {
+    list = list.filter(a => getStatusKey(a.days) === activeStatFilter);
+  }
+  if (q) {
+    list = list.filter(a =>
+      a.name.toLowerCase().includes(q) ||
+      a.city.toLowerCase().includes(q) ||
+      (CLUSTER_NAMES[a.cluster] || '').toLowerCase().includes(q)
+    );
+  }
+  renderList(sortAccounts(list));
+  updateStats();
+}
+
+function toggleSort() {
+  sortAZ = !sortAZ;
+  const btn = document.getElementById('sortBtn');
+  btn.textContent = sortAZ ? 'Sort: A–Z' : 'Sort: Overdue First';
+  btn.classList.toggle('active', sortAZ);
+  applyFilters();
+}
+
+function toggleStatFilter(key) {
+  activeStatFilter = (activeStatFilter === key) ? null : key;
+  document.querySelectorAll('.stat-pill').forEach(p => p.classList.remove('active'));
+  if (activeStatFilter) document.getElementById('pill-' + activeStatFilter).classList.add('active');
+  applyFilters();
+}
+
+function setCluster(val) {
+  activeCluster = val;
+  document.querySelectorAll('.cluster-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.cluster-btn[data-cluster="${val}"]`).classList.add('active');
+  applyFilters();
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const all = buildAccounts();
+  const counts = { never: 0, critical: 0, overdue: 0, due: 0, healthy: 0 };
+  all.forEach(a => counts[getStatusKey(a.days)]++);
+  document.getElementById('cnt-never').textContent = counts.never;
+  document.getElementById('cnt-critical').textContent = counts.critical;
+  document.getElementById('cnt-overdue').textContent = counts.overdue;
+  document.getElementById('cnt-due').textContent = counts.due;
+  document.getElementById('cnt-healthy').textContent = counts.healthy;
+}
+
+// ── CLUSTER BUTTONS ───────────────────────────────────────────────────────────
+function buildClusterBar() {
+  const usedClusters = [...new Set(ACCOUNTS_BASE.map(a => a.cluster))].sort((a, b) => a - b);
+  const bar = document.getElementById('clusterBar');
+  bar.innerHTML = `<button class="cluster-btn active" data-cluster="all" onclick="setCluster('all')">All (${ACCOUNTS_BASE.length})</button>`;
+  usedClusters.forEach(c => {
+    const count = ACCOUNTS_BASE.filter(a => a.cluster === c).length;
+    const btn = document.createElement('button');
+    btn.className = 'cluster-btn';
+    btn.dataset.cluster = c;
+    btn.onclick = () => setCluster(c);
+    btn.textContent = `${CLUSTER_NAMES[c] || 'Cluster ' + c} (${count})`;
+    bar.appendChild(btn);
+  });
+}
+
+// ── RENDER LIST ───────────────────────────────────────────────────────────────
+function renderList(list) {
+  const container = document.getElementById('accountList');
+  const label = document.createElement('div');
+  label.className = 'list-count-label';
+  label.textContent = `${list.length} account${list.length !== 1 ? 's' : ''}`;
+
+  let html = '';
+  list.forEach(acct => {
+    const days = acct.days;
+    const badgeClass = getBadgeClass(days);
+    const borderClass = getBorderClass(days);
+    const badgeText = getBadgeText(days);
+    const clusterName = CLUSTER_NAMES[acct.cluster] || 'Unknown';
+    const data = accountData[acct.name];
+    const hasAction = data && data.nextAction && data.nextAction.trim() !== '';
+    const isSelected = selectedAccount && selectedAccount.name === acct.name;
+    const liCount = getLinkedInCountForAccount(acct.name);
+
+    html += `<div class="acct-card ${borderClass}${isSelected ? ' selected' : ''}" onclick="selectAccount('${escQ(acct.name)}')">
+      <div class="acct-card-top">
+        <div class="acct-name">${escH(acct.name)}${liCount > 0 ? `<span class="li-badge" title="${liCount} LinkedIn contact${liCount>1?'s':''}">🔗 ${liCount}</span>` : ''}</div>
+        <div class="acct-badge">
+          ${hasAction ? '<span class="action-icon" title="Has next action">⚡</span>' : ''}
+          <span class="days-badge ${badgeClass}">${badgeText}</span>
+        </div>
+      </div>
+      <div class="acct-meta">${escH(acct.city)} · ${escH(clusterName)}${acct.sfId ? ` · <a href="https://ttibrandsanz.lightning.force.com/lightning/r/Account/${escH(acct.sfId)}/view" target="_blank" onclick="event.stopPropagation()" style="color:#4f6ef7;text-decoration:none;font-size:10px;">☁️ SF</a>` : ''}</div>
+    </div>`;
+  });
+
+  if (list.length === 0) {
+    html = '<div class="no-results">No accounts match your filters.</div>';
+  }
+
+  container.innerHTML = '';
+  container.appendChild(label);
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function escQ(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── SELECT ACCOUNT ────────────────────────────────────────────────────────────
+function selectAccount(name) {
+  const accts = buildAccounts();
+  selectedAccount = accts.find(a => a.name === name) || null;
+  applyFilters(); // re-render list with selection highlight
+  renderDetail();
+  // Scroll selected card into view
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.acct-card');
+    cards.forEach(c => {
+      if (c.querySelector('.acct-name') && c.querySelector('.acct-name').textContent === name) {
+        c.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }, 50);
+}
+
+// ── RENDER DETAIL ─────────────────────────────────────────────────────────────
+function renderDetail() {
+  const panel = document.getElementById('detailPanel');
+  if (!selectedAccount) {
+    panel.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Select an account to view details</div></div>`;
+    return;
+  }
+  const acct = selectedAccount;
+  const data = getAcctData(acct.name);
+  const clusterName = CLUSTER_NAMES[acct.cluster] || 'Unknown';
+  const days = acct.days;
+  const badgeClass = getBadgeClass(days);
+  const badgeText = getBadgeText(days);
+
+  // Last activity display
+  const effDate = acct.effectiveDate;
+  const lastDisplay = effDate ? formatDate(effDate) : 'No visits recorded';
+  const lastColor = days === null ? '#e74c3c' : days >= 365 ? '#e74c3c' : days >= 180 ? '#f39c12' : days >= 90 ? '#f1c40f' : '#27ae60';
+
+  // Next action display
+  let nextActionHTML = '';
+  if (data.nextAction && data.nextAction.trim()) {
+    let dateDisplay = '';
+    let dateClass = 'date-upcoming';
+    if (data.nextActionDate) {
+      const naDate = parseISO(data.nextActionDate);
+      const diffDays = Math.floor((naDate - TODAY) / 86400000);
+      if (diffDays < 0) { dateClass = 'date-overdue'; dateDisplay = `Overdue — ${naDate.toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'})}`; }
+      else if (diffDays === 0) { dateClass = 'date-today'; dateDisplay = 'Due Today'; }
+      else { dateClass = 'date-upcoming'; dateDisplay = naDate.toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'}); }
+    }
+    nextActionHTML = `<div class="next-action-display">
+      <div>
+        <div class="next-action-text">${escH(data.nextAction)}</div>
+        ${dateDisplay ? `<div class="next-action-date ${dateClass}">${dateDisplay}</div>` : ''}
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="clearNextAction()">Clear</button>
+    </div>`;
+  }
+
+  // Contacts
+  let contactsHTML = '';
+  if (data.contacts && data.contacts.length > 0) {
+    contactsHTML = '<div class="contact-list">';
+    data.contacts.forEach((c, i) => {
+      contactsHTML += `<div class="contact-item">
+        <div class="contact-info">
+          <div class="contact-name">${escH(c.name)}</div>
+          ${c.title ? `<div class="contact-title">${escH(c.title)}</div>` : ''}
+          <div class="contact-detail">
+            ${c.phone ? `<span>📞 <a href="tel:${escH(c.phone)}">${escH(c.phone)}</a></span>` : ''}
+            ${c.email ? `<span>✉ <a href="mailto:${escH(c.email)}">${escH(c.email)}</a></span>` : ''}
+          </div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteContact(${i})">✕</button>
+      </div>`;
+    });
+    contactsHTML += '</div>';
+  }
+
+  // Visits
+  let visitsHTML = '';
+  if (data.visits && data.visits.length > 0) {
+    const sorted = [...data.visits].map((v, i) => ({...v, origIdx: i})).sort((a, b) => b.date.localeCompare(a.date));
+    visitsHTML = '<div class="visit-list">';
+    sorted.forEach(v => {
+      const dispDate = parseISO(v.date);
+      const dateStr = dispDate ? dispDate.toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'}) : v.date;
+      visitsHTML += `<div class="visit-item">
+        <div class="visit-body">
+          <div class="visit-date">${dateStr}</div>
+          <div class="visit-note">${escH(v.note)}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteVisit(${v.origIdx})">✕</button>
+      </div>`;
+    });
+    visitsHTML += '</div>';
+  }
+
+  panel.innerHTML = `<div class="detail-content">
+    <!-- ACCOUNT HEADER -->
+    <div class="acct-header">
+      <div class="acct-header-top">
+        <div class="acct-title">${escH(acct.name)}</div>
+        <span class="days-badge ${badgeClass}" style="font-size:13px;padding:4px 12px;">${badgeText}</span>
+      </div>
+      <div class="acct-header-meta">
+        <span class="cluster-badge">${escH(clusterName)}</span>
+        <span class="city-tag">📍 ${escH(acct.city)}, ${escH(acct.state)}</span>
+        <span class="last-activity" style="color:#555;">Last Activity: <span style="color:${lastColor}">${lastDisplay}</span></span>
+        <a class="btn-amber" href="account_intel.html?id=${encodeURIComponent(acct.name)}" target="_blank">🔍 Enrich</a>
+        ${acct.sfId ? `<a href="https://ttibrandsanz.lightning.force.com/lightning/r/Account/${escH(acct.sfId)}/view" target="_blank" style="background:#4f6ef720;border:1px solid #4f6ef740;color:#4f6ef7;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;text-decoration:none;">☁️ View in Salesforce</a>` : ''}
+      </div>
+    </div>
+
+    <!-- ADDRESS -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">📍</span>Address</div>
+      <div class="form-row" style="align-items:flex-end;">
+        <input type="text" id="acctAddress" class="full-input" style="flex:1;" placeholder="Street address, suburb, postcode..." value="${escH(data.address || '')}">
+      </div>
+      <div class="autosave-hint">Auto-saves on change</div>
+    </div>
+
+    <!-- MINING / INDUSTRY FIELDS -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">⛏️</span>Industry Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Industry</label>
+          <select id="acctIndustry" onchange="saveMiningFields()">
+            <option value="">— Select —</option>
+            <option value="Mining"${data.industry==='Mining'?' selected':''}>Mining</option>
+            <option value="Industrial"${data.industry==='Industrial'?' selected':''}>Industrial</option>
+            <option value="Trade"${data.industry==='Trade'?' selected':''}>Trade</option>
+            <option value="Construction"${data.industry==='Construction'?' selected':''}>Construction</option>
+            <option value="Government"${data.industry==='Government'?' selected':''}>Government</option>
+            <option value="Other"${data.industry==='Other'?' selected':''}>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commodity</label>
+          <input type="text" id="acctCommodity" placeholder="e.g. Coal, Gold" value="${escH(data.commodity || '')}" oninput="saveMiningFields()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fleet Size</label>
+          <input type="number" id="acctFleetSize" placeholder="0" value="${data.fleetSize || ''}" oninput="saveMiningFields()" min="0" style="padding:8px 10px;">
+        </div>
+      </div>
+      <div class="autosave-hint">Auto-saves on change</div>
+    </div>
+
+    <!-- NEXT ACTION -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">⚡</span>Next Action</div>
+      <div class="form-row" style="align-items:flex-end;">
+        <input type="text" id="naText" class="full-input" style="flex:1;" placeholder="Next action..." value="${escH(data.nextAction || '')}">
+        <input type="date" id="naDate" class="date-input" value="${data.nextActionDate || ''}">
+        <button class="btn" onclick="saveNextAction()">Save</button>
+      </div>
+      ${nextActionHTML}
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">👤</span>Contacts</div>
+      ${contactsHTML}
+      <div class="add-contact-form">
+        <div class="add-contact-grid">
+          <div class="form-group"><label class="form-label">Name</label><input type="text" id="cName" placeholder="Full name"></div>
+          <div class="form-group"><label class="form-label">Title / Role</label><input type="text" id="cTitle" placeholder="e.g. Site Manager"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="cPhone" placeholder="04xx xxx xxx"></div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" id="cEmail" placeholder="name@company.com"></div>
+        </div>
+        <button class="btn btn-sm" onclick="addContact()">+ Add Contact</button>
+      </div>
+    </div>
+
+    <!-- VISIT LOG -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">📅</span>Visit Log</div>
+      <div class="form-row" style="align-items:flex-end;margin-bottom:0;">
+        <div class="form-group" style="flex:1;"><label class="form-label">Visit Note</label><textarea id="vNote" placeholder="Log a visit note..." style="min-height:60px;width:100%;padding:8px 10px;"></textarea></div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <label class="form-label">Date</label>
+          <input type="date" id="vDate" class="date-input" value="${todayISO()}">
+          <button class="btn" onclick="logVisit()">Log Visit</button>
+        </div>
+      </div>
+      ${visitsHTML}
+    </div>
+
+    <!-- NOTES -->
+    <div class="section">
+      <div class="section-title"><span class="section-title-icon">📝</span>Account Notes</div>
+      <textarea class="notes-textarea" id="acctNotes" placeholder="General notes about this account...">${escH(data.notes || '')}</textarea>
+      <div class="autosave-hint">Auto-saves on change</div>
+    </div>
+  </div>`;
+
+  // Auto-save address
+  document.getElementById('acctAddress').addEventListener('input', () => {
+    const d = getAcctData(selectedAccount.name);
+    d.address = document.getElementById('acctAddress').value;
+    saveData();
+  });
+
+  // Auto-save notes
+  document.getElementById('acctNotes').addEventListener('input', () => {
+    const d = getAcctData(selectedAccount.name);
+    d.notes = document.getElementById('acctNotes').value;
+    saveData();
+  });
+}
+
+// ── NEXT ACTION ───────────────────────────────────────────────────────────────
+function saveNextAction() {
+  if (!selectedAccount) return;
+  const text = document.getElementById('naText').value.trim();
+  const date = document.getElementById('naDate').value;
+  const d = getAcctData(selectedAccount.name);
+  d.nextAction = text;
+  d.nextActionDate = date;
+  saveData();
+  applyFilters();
+  renderDetail();
+}
+function clearNextAction() {
+  if (!selectedAccount) return;
+  const d = getAcctData(selectedAccount.name);
+  d.nextAction = '';
+  d.nextActionDate = '';
+  saveData();
+  applyFilters();
+  renderDetail();
+}
+
+// ── CONTACTS ──────────────────────────────────────────────────────────────────
+function addContact() {
+  if (!selectedAccount) return;
+  const name = document.getElementById('cName').value.trim();
+  if (!name) { alert('Contact name is required.'); return; }
+  const d = getAcctData(selectedAccount.name);
+  if (!d.contacts) d.contacts = [];
+  d.contacts.push({
+    name,
+    title: document.getElementById('cTitle').value.trim(),
+    phone: document.getElementById('cPhone').value.trim(),
+    email: document.getElementById('cEmail').value.trim()
+  });
+  saveData();
+  renderDetail();
+}
+function deleteContact(idx) {
+  if (!selectedAccount) return;
+  const d = getAcctData(selectedAccount.name);
+  d.contacts.splice(idx, 1);
+  saveData();
+  renderDetail();
+}
+
+// ── VISIT LOG ─────────────────────────────────────────────────────────────────
+function logVisit() {
+  if (!selectedAccount) return;
+  const note = document.getElementById('vNote').value.trim();
+  const date = document.getElementById('vDate').value;
+  if (!note) { alert('Please enter a visit note.'); return; }
+  if (!date) { alert('Please select a date.'); return; }
+  const d = getAcctData(selectedAccount.name);
+  if (!d.visits) d.visits = [];
+  d.visits.push({ date, note });
+  saveData();
+  // Refresh selectedAccount with new effective date
+  const accts = buildAccounts();
+  selectedAccount = accts.find(a => a.name === selectedAccount.name) || selectedAccount;
+  applyFilters();
+  renderDetail();
+}
+function deleteVisit(idx) {
+  if (!selectedAccount) return;
+  const d = getAcctData(selectedAccount.name);
+  d.visits.splice(idx, 1);
+  saveData();
+  const accts = buildAccounts();
+  selectedAccount = accts.find(a => a.name === selectedAccount.name) || selectedAccount;
+  applyFilters();
+  renderDetail();
+}
+
+// ── MINING FIELDS ────────────────────────────────────────────────────────
+function saveMiningFields() {
+  if (!selectedAccount) return;
+  const d = getAcctData(selectedAccount.name);
+  d.industry = document.getElementById('acctIndustry').value;
+  d.commodity = document.getElementById('acctCommodity').value;
+  d.fleetSize = document.getElementById('acctFleetSize').value;
+  saveData();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadData();
+buildClusterBar();
+updateStats();
+applyFilters();
+</script>
+</body>
+</html>

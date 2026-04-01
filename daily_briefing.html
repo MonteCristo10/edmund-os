@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edmund — Morning Briefing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; }
+  header .title-block h1 { font-size: 22px; font-weight: 700; color: #fff; }
+  header .title-block .sub { font-size: 13px; color: #666; margin-top: 2px; }
+  header .date-block { text-align: right; }
+  header .date-block .day { font-size: 28px; font-weight: 700; color: #4f6ef7; }
+  header .date-block .full-date { font-size: 13px; color: #888; margin-top: 2px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 22px; }
+  .card.full-width { grid-column: 1 / -1; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .card-icon { font-size: 18px; }
+  .card-title { font-size: 14px; font-weight: 700; color: #ccc; text-transform: uppercase; letter-spacing: 0.8px; }
+  .card-count { margin-left: auto; font-size: 12px; color: #555; }
+
+  /* Alert cards */
+  .card.alert-red { border-left: 3px solid #e74c3c; }
+  .card.alert-orange { border-left: 3px solid #f39c12; }
+  .card.alert-blue { border-left: 3px solid #4f6ef7; }
+  .card.alert-green { border-left: 3px solid #27ae60; }
+
+  /* Reminder rows */
+  .remind-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1e2130; }
+  .remind-row:last-child { border-bottom: none; }
+  .remind-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .dot-red { background: #e74c3c; }
+  .dot-orange { background: #f39c12; }
+  .dot-blue { background: #4f6ef7; }
+  .dot-green { background: #27ae60; }
+  .dot-purple { background: #9b59b6; }
+  .dot-gray { background: #555; }
+  .remind-body { flex: 1; }
+  .remind-text { font-size: 14px; color: #e8e8e8; line-height: 1.4; }
+  .remind-meta { font-size: 11px; color: #666; margin-top: 3px; }
+  .badge { padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; margin-right: 6px; }
+  .badge-milwaukee { background: #1a3a5c; color: #5b9bd5; }
+  .badge-drone { background: #1a3a2a; color: #5bc45b; }
+  .badge-jw { background: #3a2a1a; color: #d5955b; }
+  .badge-personal { background: #2a1a3a; color: #a55bd5; }
+  .badge-general { background: #2a2a2a; color: #888; }
+
+  .empty-state { color: #444; font-size: 13px; padding: 10px 0; }
+
+  /* Run schedule */
+  .run-item { padding: 12px 0; border-bottom: 1px solid #1e2130; }
+  .run-item:last-child { border-bottom: none; }
+  .run-week { font-size: 11px; color: #555; margin-bottom: 3px; }
+  .run-name { font-size: 14px; color: #e8e8e8; font-weight: 600; }
+  .run-note { font-size: 12px; color: #666; margin-top: 3px; }
+  .run-tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; margin-top: 5px; }
+  .tag-now { background: #1a3a1a; color: #27ae60; }
+  .tag-next { background: #1a2a3a; color: #4f6ef7; }
+  .tag-upcoming { background: #2a2a2a; color: #666; }
+
+  /* Stats row */
+  .stats-row { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 18px; flex: 1; min-width: 110px; text-align: center; }
+  .stat-num { font-size: 32px; font-weight: 800; }
+  .stat-label { font-size: 11px; color: #666; margin-top: 2px; }
+  .num-red { color: #e74c3c; }
+  .num-orange { color: #f39c12; }
+  .num-blue { color: #4f6ef7; }
+  .num-white { color: #fff; }
+
+  /* Quick links */
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .link-btn { padding: 9px 18px; border-radius: 8px; border: 1px solid #2a2d3a; background: transparent; color: #888; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+  .link-btn:hover { border-color: #4f6ef7; color: #4f6ef7; }
+  .link-btn.primary { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+  .link-btn.primary:hover { background: #3d5ce8; }
+
+  /* Focus block */
+  .focus-text { font-size: 16px; color: #e8e8e8; line-height: 1.6; }
+  .focus-text strong { color: #4f6ef7; }
+
+  /* Quote */
+  .quote { font-size: 14px; color: #888; font-style: italic; line-height: 1.6; padding: 12px 0; border-left: 3px solid #2a2d3a; padding-left: 16px; }
+
+  /* Agenda */
+  .agenda-row { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #1e2130; }
+  .agenda-row:last-child { border-bottom: none; }
+  .agenda-time { font-size: 12px; color: #555; width: 70px; flex-shrink: 0; font-weight: 600; padding-top: 2px; }
+  .agenda-item { font-size: 14px; color: #ccc; line-height: 1.4; }
+  .agenda-item .tag { font-size: 10px; padding: 1px 7px; border-radius: 10px; margin-left: 6px; font-weight: 600; }
+
+  .section-divider { border: none; border-top: 1px solid #1e2130; margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Good morning, Brock.</h1>
+    <div class="sub">Edmund — Daily Briefing</div>
+  </div>
+  <div class="date-block">
+    <div class="day" id="dayName"></div>
+    <div class="full-date" id="fullDate"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num num-red" id="statOverdue">0</div><div class="stat-label">Overdue</div></div>
+    <div class="stat"><div class="stat-num num-orange" id="statToday">0</div><div class="stat-label">Due Today</div></div>
+    <div class="stat"><div class="stat-num num-blue" id="statUpcoming">0</div><div class="stat-label">Upcoming</div></div>
+    <div class="stat"><div class="stat-num num-white" id="statDeals">0</div><div class="stat-label">Open Deals</div></div>
+    <div class="stat"><div class="stat-num num-white" id="statNotes">0</div><div class="stat-label">Notes</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Overdue -->
+    <div class="card alert-red">
+      <div class="card-header">
+        <span class="card-icon">⚠️</span>
+        <span class="card-title">Overdue</span>
+        <span class="card-count" id="overdueCount"></span>
+      </div>
+      <div id="overdueList"><div class="empty-state">Nothing overdue. Good work.</div></div>
+    </div>
+
+    <!-- Due Today -->
+    <div class="card alert-orange">
+      <div class="card-header">
+        <span class="card-icon">📅</span>
+        <span class="card-title">Due Today</span>
+        <span class="card-count" id="todayCount"></span>
+      </div>
+      <div id="todayList"><div class="empty-state">Nothing due today.</div></div>
+    </div>
+
+    <!-- Next 7 days -->
+    <div class="card alert-blue">
+      <div class="card-header">
+        <span class="card-icon">🗓️</span>
+        <span class="card-title">Next 7 Days</span>
+        <span class="card-count" id="upcomingCount"></span>
+      </div>
+      <div id="upcomingList"><div class="empty-state">Nothing in the next 7 days.</div></div>
+    </div>
+
+    <!-- Call Cycle — Next Runs -->
+    <div class="card alert-green">
+      <div class="card-header">
+        <span class="card-icon">🚗</span>
+        <span class="card-title">Milwaukee — Next Runs</span>
+      </div>
+      <div id="runSchedule"></div>
+    </div>
+
+    <!-- Open Deals -->
+    <div class="card full-width" style="border-left:3px solid #9b59b6">
+      <div class="card-header">
+        <span class="card-icon">💰</span>
+        <span class="card-title">Open Deals — Pipeline</span>
+        <span class="card-count" id="dealsCount"></span>
+      </div>
+      <div id="dealsList"><div class="empty-state">No open deals. Add one in Pipeline.</div></div>
+    </div>
+
+    <!-- Daily Agenda -->
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-icon">☀️</span>
+        <span class="card-title">Daily Structure</span>
+      </div>
+      <div class="agenda-row"><div class="agenda-time">Morning</div><div class="agenda-item">Open this briefing. Review overdue and today's reminders. Set your 3 priorities for the day.</div></div>
+      <div class="agenda-row"><div class="agenda-time">Before calls</div><div class="agenda-item">Check the call cycle. Who am I seeing today? Any prep notes needed? <span class="tag badge-milwaukee">Milwaukee</span></div></div>
+      <div class="agenda-row"><div class="agenda-time">In field</div><div class="agenda-item">Log visit notes into Edmund. Add any follow-up reminders immediately after each call.</div></div>
+      <div class="agenda-row"><div class="agenda-time">End of day</div><div class="agenda-item">Tick off completed items. Add any new actions. Review tomorrow's agenda.</div></div>
+      <div class="agenda-row"><div class="agenda-time">Weekly</div><div class="agenda-item">Sunday evening: review the run calendar. Confirm next week's cluster. Flag any prep needed.</div></div>
+    </div>
+
+    <!-- Focus for the week -->
+    <div class="card alert-blue full-width" id="weekFocusCard">
+      <div class="card-header">
+        <span class="card-icon">🎯</span>
+        <span class="card-title">This Week's Focus</span>
+      </div>
+      <div class="focus-text" id="weekFocus"></div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-icon">📝</span>
+        <span class="card-title">Pinned Notes</span>
+      </div>
+      <div id="notesList"><div class="empty-state">No notes saved yet. Add one in reminders.html.</div></div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- Quick Links -->
+  <div class="card-header" style="margin-bottom:10px">
+    <span class="card-title" style="color:#555">QUICK LINKS</span>
+  </div>
+  <div class="links">
+    <a class="link-btn primary" href="reminders.html">+ Add Reminder</a>
+    <a class="link-btn" href="reminders.html">All Reminders</a>
+    <a class="link-btn" href="sales_cycle.html">Call Cycle Plan</a>
+    <a class="link-btn" href="../Brock's Inbox/Milwaukee/Maps & Routes/How_To_Import_Google_Maps.txt">Google Maps Guide</a>
+  </div>
+
+</div>
+
+<script>
+// ─── Date Setup ───────────────────────────────────────────────────────────────
+const now = new Date();
+const today = new Date(); today.setHours(0,0,0,0);
+
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+document.getElementById('dayName').textContent = days[now.getDay()];
+document.getElementById('fullDate').textContent = now.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// ─── Load reminders from localStorage ────────────────────────────────────────
+const items = JSON.parse(localStorage.getItem('edmundItems') || '[]');
+
+function getDayStatus(dateStr) {
+  if (!dateStr) return 'none';
+  const d = new Date(dateStr); d.setHours(0,0,0,0);
+  if (d < today) return 'overdue';
+  if (d.getTime() === today.getTime()) return 'today';
+  const diff = (d - today) / 86400000;
+  if (diff <= 7) return 'week';
+  return 'upcoming';
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function catLabel(c) {
+  if (c === 'drone') return 'Elevated Imagery';
+  if (c === 'jw') return 'JW';
+  return c.charAt(0).toUpperCase() + c.slice(1);
+}
+
+function renderRow(item, dotClass) {
+  const badge = `badge badge-${item.category}`;
+  return `<div class="remind-row">
+    <div class="remind-dot ${dotClass}"></div>
+    <div class="remind-body">
+      <div class="remind-text">${item.text}</div>
+      <div class="remind-meta">
+        <span class="${badge}">${catLabel(item.category)}</span>
+        ${item.date ? formatDate(item.date) : ''}
+        ${item.note ? ' · ' + item.note.substring(0,60) + (item.note.length > 60 ? '…' : '') : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+const active = items.filter(i => !i.done && i.type === 'reminder');
+const overdueItems = active.filter(i => getDayStatus(i.date) === 'overdue');
+const todayItems   = active.filter(i => getDayStatus(i.date) === 'today');
+const weekItems    = active.filter(i => getDayStatus(i.date) === 'week');
+const noteItems    = items.filter(i => !i.done && i.type === 'note');
+
+// Stats
+document.getElementById('statOverdue').textContent  = overdueItems.length;
+document.getElementById('statToday').textContent    = todayItems.length;
+document.getElementById('statUpcoming').textContent = weekItems.length + active.filter(i => getDayStatus(i.date) === 'upcoming').length;
+document.getElementById('statNotes').textContent    = noteItems.length;
+
+// Lists
+function fillList(id, arr, dotClass, emptyMsg) {
+  const el = document.getElementById(id);
+  if (!arr.length) { el.innerHTML = `<div class="empty-state">${emptyMsg}</div>`; return; }
+  el.innerHTML = arr.map(i => renderRow(i, dotClass)).join('');
+}
+
+fillList('overdueList', overdueItems, 'dot-red', 'Nothing overdue. Good work.');
+fillList('todayList', todayItems, 'dot-orange', 'Nothing due today. Enjoy the day.');
+fillList('upcomingList', weekItems, 'dot-blue', 'Clear for the next 7 days.');
+fillList('notesList', noteItems, 'dot-gray', 'No notes yet. Add one in reminders.html.');
+
+// Count labels
+if (overdueItems.length) document.getElementById('overdueCount').textContent = overdueItems.length + ' items';
+if (todayItems.length)   document.getElementById('todayCount').textContent   = todayItems.length + ' items';
+if (weekItems.length)    document.getElementById('upcomingCount').textContent = weekItems.length + ' items';
+
+// ─── Call Cycle Schedule ─────────────────────────────────────────────────────
+const runs = [
+  { week: '6–10 Apr', name: 'Run 1 — Darling Downs / Toowoomba', note: 'Toowoomba Mon, Kogan/Chinchilla Wed–Thu, position for Roma', cluster: 4 },
+  { week: '13–17 Apr', name: 'Run 2 — Roma ⭐ HARD DATE 13 APR', note: 'Full 2 days Roma, return via Surat Basin Thu–Fri', cluster: 5 },
+  { week: '20–24 Apr', name: 'Run 3 — Sunshine Coast / Noosa', note: 'Caboolture → Kawana → Coolum → Noosa → Gympie', cluster: 3 },
+  { week: '4–8 May', name: 'Run 4 — Bundaberg / Biloela / Gladstone', note: 'Bundaberg Mon, Biloela Tue, Cracow Wed, Gladstone Thu–Fri', cluster: 6 },
+  { week: '11–15 May', name: 'Run 5 — Rockhampton / Yeppoon', note: 'Rocky Mon–Tue, Yeppoon Wed, Mt Morgan Thu', cluster: 7 },
+  { week: '1–5 Jun', name: 'Run 6 — Emerald / Capella / Clermont', note: 'Emerald Mon–Tue, Capella Wed, Clermont Thu, Rolleston Fri', cluster: 8 },
+  { week: '8–12 Jun', name: 'Run 7 — Middlemount / Moura / Blackwater', note: 'Blackwater Mon, Moura Tue, Middlemount Wed–Thu', cluster: 9 },
+  { week: '15–19 Jun', name: 'Run 8 — Mackay / Paget', note: 'Bakers Creek/Eton Mon, North Mackay Tue, Paget Wed–Thu, Slade Point/Mirani Fri', cluster: 10 },
+  { week: '6–10 Jul', name: 'Run 9 — Moranbah / Isaac', note: 'Belyando Mon, Moranbah Tue–Wed, Coppabella/Winchester Thu', cluster: 11 },
+  { week: '13–17 Jul', name: 'Run 10 — Brisbane Metro + South', note: 'Metro Mon–Wed, South Thu, Gold Coast Fri (Carrara URGENT)', cluster: '1+2' },
+];
+
+function parseRunDate(weekStr) {
+  const months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+  const parts = weekStr.split(' ');
+  const startDay = parseInt(parts[0].split('–')[0]);
+  const month = months[parts[1]];
+  return new Date(2026, month, startDay);
+}
+
+const runsEl = document.getElementById('runSchedule');
+let runHtml = '';
+let shownCount = 0;
+for (const run of runs) {
+  if (shownCount >= 4) break;
+  const runStart = parseRunDate(run.week);
+  const runEnd = new Date(runStart); runEnd.setDate(runEnd.getDate() + 6);
+  let tag = '';
+  if (today >= runStart && today <= runEnd) {
+    tag = '<span class="run-tag tag-now">THIS WEEK</span>';
+  } else if (runStart > today) {
+    tag = shownCount === 0 || (shownCount === 1 && !runHtml.includes('THIS WEEK'))
+      ? '<span class="run-tag tag-next">NEXT</span>'
+      : '<span class="run-tag tag-upcoming">UPCOMING</span>';
+  } else {
+    continue; // past run, skip
+  }
+  runHtml += `<div class="run-item">
+    <div class="run-week">${run.week}</div>
+    <div class="run-name">${run.name}</div>
+    <div class="run-note">${run.note}</div>
+    ${tag}
+  </div>`;
+  shownCount++;
+}
+if (!runHtml) runHtml = '<div class="empty-state" style="color:#444">No upcoming runs in calendar.</div>';
+runsEl.innerHTML = runHtml;
+
+// ─── Open Deals ───────────────────────────────────────────────────────────────
+const deals = JSON.parse(localStorage.getItem('felixDeals') || '[]');
+const stageLabel = { prospect:'Prospect', demo:'Demo / Loan', quoted:'Quoted', verbal:'Verbal Yes', closed:'Closed Won', lost:'Lost' };
+const stageColour = { prospect:'#f39c12', demo:'#9b59b6', quoted:'#4f6ef7', verbal:'#27ae60', closed:'#2ecc71', lost:'#e74c3c' };
+const openDeals = deals.filter(d => d.stage !== 'lost' && d.stage !== 'closed');
+document.getElementById('statDeals').textContent = openDeals.length;
+if (openDeals.length) document.getElementById('dealsCount').textContent = openDeals.length + ' active';
+
+if (openDeals.length) {
+  const sorted = [...openDeals].sort((a,b) => {
+    const order = { verbal:0, quoted:1, demo:2, prospect:3 };
+    return (order[a.stage]||9) - (order[b.stage]||9);
+  });
+  const today30 = new Date(); today30.setDate(today30.getDate() - 30);
+  document.getElementById('dealsList').innerHTML = sorted.map(d => {
+    const stale = d.date && new Date(d.date) < today30;
+    const staleBadge = stale ? '<span style="background:#3a1a1a;color:#e74c3c;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px">STALE</span>' : '';
+    const val = d.value ? ' · $' + Number(d.value).toLocaleString('en-AU') : '';
+    const co = d.company ? ` <span style="color:#555">— ${d.company}</span>` : '';
+    return `<div class="remind-row">
+      <div class="remind-dot" style="background:${stageColour[d.stage]||'#888'};margin-top:5px;width:8px;height:8px;border-radius:50%;flex-shrink:0"></div>
+      <div class="remind-body">
+        <div class="remind-text">${d.name}${co}${staleBadge}</div>
+        <div class="remind-meta"><span style="background:#1e2135;color:${stageColour[d.stage]||'#888'};padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700">${stageLabel[d.stage]||d.stage}</span>${val}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Week Focus ───────────────────────────────────────────────────────────────
+function getWeekFocus() {
+  const todayNum = today.getTime();
+  const runDates = runs.map(r => ({ ...r, start: parseRunDate(r.week).getTime() }));
+  const daysToRoma = Math.ceil((new Date(2026,3,13).getTime() - todayNum) / 86400000);
+
+  for (const run of runs) {
+    const start = parseRunDate(run.week);
+    const end = new Date(start); end.setDate(end.getDate() + 6);
+    if (today >= start && today <= end) {
+      return `You are currently on <strong>${run.name}</strong>. ${run.note}.`;
+    }
+  }
+
+  // Find next run
+  const nextRun = runs.find(r => parseRunDate(r.week) > today);
+  if (nextRun) {
+    const daysAway = Math.ceil((parseRunDate(nextRun.week) - today) / 86400000);
+    let focus = `Next run: <strong>${nextRun.name}</strong> — ${daysAway} day${daysAway !== 1 ? 's' : ''} away.`;
+    if (daysToRoma > 0 && daysToRoma <= 21) {
+      focus += ` <strong style="color:#f39c12">⭐ Roma hard date: 13 April — ${daysToRoma} days away. Confirm prep.</strong>`;
+    }
+    return focus;
+  }
+
+  return 'Review your call cycle and plan the next run. Check the Optimised Call Cycle in Brock\'s Inbox.';
+}
+
+document.getElementById('weekFocus').innerHTML = getWeekFocus();
+</script>
+</body>
+</html>

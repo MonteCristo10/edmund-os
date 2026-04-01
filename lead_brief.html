@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Brief — Marco & Max</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+  header .sub { font-size: 12px; color: #555; margin-top: 3px; }
+
+  .layout { display: flex; height: calc(100vh - 65px); }
+
+  /* Left sidebar — lead list */
+  .sidebar { width: 320px; flex-shrink: 0; border-right: 1px solid #2a2d3a; overflow-y: auto; background: #13151f; }
+  .sidebar-header { padding: 16px; border-bottom: 1px solid #2a2d3a; }
+  .sidebar-header input { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 8px 12px; color: #e8e8e8; font-size: 13px; }
+  .sidebar-header input:focus { outline: none; border-color: #4f6ef7; }
+  .filter-tabs { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .ftab { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #2a2d3a; color: #666; background: transparent; transition: all 0.15s; }
+  .ftab:hover { border-color: #4f6ef7; color: #4f6ef7; }
+  .ftab.active { border-color: #c8102e; color: #c8102e; background: #1a0f10; }
+
+  .lead-item { padding: 14px 16px; border-bottom: 1px solid #1e2130; cursor: pointer; transition: background 0.15s; }
+  .lead-item:hover { background: #1a1d27; }
+  .lead-item.selected { background: #1e2135; border-left: 3px solid #c8102e; }
+  .lead-company { font-size: 13px; font-weight: 700; color: #fff; }
+  .lead-meta { font-size: 11px; color: #555; margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+  .urgency-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .u-red { background: #e74c3c; }
+  .u-orange { background: #f39c12; }
+  .u-yellow { background: #f1c40f; }
+  .u-purple { background: #9b59b6; }
+
+  /* Main brief panel */
+  .main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+  .no-select { display: flex; align-items: center; justify-content: center; height: 100%; color: #333; font-size: 15px; }
+
+  .brief-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .brief-company { font-size: 26px; font-weight: 800; color: #fff; }
+  .brief-cluster { font-size: 13px; color: #555; margin-top: 4px; }
+  .brief-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-red { background: #2a1010; color: #e74c3c; border: 1px solid #5a2020; }
+  .badge-orange { background: #2a1f10; color: #f39c12; border: 1px solid #6a4f20; }
+  .badge-mine { background: #1a1030; color: #9b59b6; border: 1px solid #4a2070; }
+  .badge-green { background: #0a2015; color: #27ae60; border: 1px solid #1a5030; }
+
+  .section-label { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1.2px; margin: 24px 0 12px; }
+
+  .brief-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 4px; }
+  @media (max-width: 800px) { .brief-grid { grid-template-columns: 1fr; } }
+
+  .brief-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 16px; }
+  .brief-card.accent { border-left: 3px solid #c8102e; }
+  .brief-card.blue { border-left: 3px solid #4f6ef7; }
+  .brief-card.green { border-left: 3px solid #27ae60; }
+  .brief-card.orange { border-left: 3px solid #f39c12; }
+  .brief-card.purple { border-left: 3px solid #9b59b6; }
+  .bc-title { font-size: 11px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+  .bc-body { font-size: 13px; color: #ccc; line-height: 1.7; }
+  .bc-body ul { padding-left: 16px; }
+  .bc-body ul li { margin-bottom: 4px; }
+  .bc-body strong { color: #fff; }
+
+  .pitch-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1e2130; align-items: flex-start; }
+  .pitch-row:last-child { border-bottom: none; }
+  .pitch-icon { font-size: 18px; flex-shrink: 0; width: 28px; text-align: center; }
+  .pitch-body { flex: 1; }
+  .pitch-product { font-size: 13px; font-weight: 700; color: #fff; }
+  .pitch-why { font-size: 12px; color: #666; margin-top: 2px; line-height: 1.5; }
+
+  .objection { padding: 10px 0; border-bottom: 1px solid #1e2130; }
+  .objection:last-child { border-bottom: none; }
+  .obj-q { font-size: 13px; font-weight: 700; color: #f39c12; margin-bottom: 4px; }
+  .obj-a { font-size: 12px; color: #888; line-height: 1.6; }
+
+  .checklist-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #1e2130; cursor: pointer; }
+  .checklist-item:last-child { border-bottom: none; }
+  .check-box { width: 18px; height: 18px; border: 2px solid #2a2d3a; border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.15s; }
+  .check-box.done { background: #27ae60; border-color: #27ae60; color: #fff; }
+  .check-text { font-size: 13px; color: #888; line-height: 1.5; }
+  .check-text.done { text-decoration: line-through; color: #444; }
+
+  .opener-box { background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #ccc; line-height: 1.8; font-style: italic; }
+  .opener-box strong { color: #c8102e; font-style: normal; }
+
+  .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; padding-top: 20px; border-top: 1px solid #2a2d3a; }
+  .btn { padding: 10px 20px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-red { background: #c8102e; color: #fff; }
+  .btn-red:hover { background: #a00c25; }
+  .btn-ghost { background: transparent; border: 1px solid #2a2d3a; color: #888; }
+  .btn-ghost:hover { border-color: #4f6ef7; color: #4f6ef7; }
+  .btn-blue { background: #4f6ef7; color: #fff; }
+  .btn-blue:hover { background: #3d5ce0; }
+
+  .marco-tip { background: #0a1020; border: 1px solid #1a2a4a; border-left: 3px solid #4f6ef7; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 14px; }
+  .marco-tip strong { color: #4f6ef7; }
+  .max-tip { background: #0a1510; border: 1px solid #1a3020; border-left: 3px solid #27ae60; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 14px; }
+  .max-tip strong { color: #27ae60; }
+
+  @media (max-width: 700px) { .sidebar { width: 100%; height: 240px; } .layout { flex-direction: column; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Lead Brief</h1>
+    <div class="sub">Marco & Max — Pre-call intelligence for your best Milwaukee opportunities</div>
+  </div>
+  <a href="milwaukee.html" style="color:#555;font-size:12px;text-decoration:none;">← Milwaukee OS</a>
+</header>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <input type="text" id="searchInput" placeholder="Search accounts..." oninput="renderList()">
+      <div class="filter-tabs">
+        <button class="ftab active" onclick="setFilter('all',this)">All Priority</button>
+        <button class="ftab" onclick="setFilter('never',this)">Never Visited</button>
+        <button class="ftab" onclick="setFilter('mine',this)">Mine Sites</button>
+        <button class="ftab" onclick="setFilter('overdue',this)">Overdue 90d+</button>
+      </div>
+    </div>
+    <div id="leadList"></div>
+  </div>
+
+  <!-- Main panel -->
+  <div class="main" id="mainPanel">
+    <div class="no-select">← Select an account to generate a pre-call brief</div>
+  </div>
+
+</div>
+
+<script>
+
+// ── LEAD DATABASE ─────────────────────────────────────────────────────────────
+// Top priority accounts with full pre-call intelligence
+const LEADS = [
+  {
+    company: "ORICA GLADSTONE",
+    city: "Gladstone", cluster: "Bundaberg/Biloela/Gladstone", clusterNum: 6,
+    lastActivity: null,
+    isMine: false,
+    sector: "Mining Chemicals & Explosives",
+    size: "Global company — one of the world's largest mining explosives and chemical services providers",
+    whatTheyDo: "Orica manufactures and supplies explosives, blasting systems, and ground support for mining and infrastructure. Their Gladstone operation supports the entire Central QLD coal and resources sector. They run large workshops, maintenance crews, and engineering teams on site.",
+    whyNow: "Never been visited. Zero relationship established. This is a clean opportunity — no existing supplier loyalty to Milwaukee in this account. Gladstone visit is on the run schedule and the account is enormous.",
+    products: [
+      { icon: "⚡", product: "M18 FUEL Angle Grinder (M18FAG125X)", why: "Workshop maintenance and repair of equipment. Explosive manufacturing environments have strict tool requirements — M18 FUEL's brushless motor means no sparks from worn brushes. Safety sell." },
+      { icon: "🔩", product: "M18 FUEL Impact Wrench (M18FHIWF12)", why: "Heavy workshop use — flanges, pipework, equipment maintenance. MX FUEL or M18 FUEL for high-torque applications on plant equipment." },
+      { icon: "📦", product: "PACKOUT Storage System", why: "Large workshop with multiple crews. PACKOUT organises tool inventory, reduces loss, improves safety compliance. Huge footprint potential." },
+      { icon: "🔦", product: "M18 FUEL Lighting (ONELIGHT)", why: "Industrial site lighting — cordless site light for maintenance crews in confined and remote areas of the plant." },
+      { icon: "💥", product: "MX FUEL Core Drill (MXF301)", why: "Infrastructure maintenance, concrete drilling on plant and civil structures. No power cord needed — major advantage in live plant environments." }
+    ],
+    openers: [
+      "I'm Brock from Milwaukee Tools — I work with most of the mining operations across Central QLD and I haven't had a chance to get in front of your team yet. I wanted to introduce myself and understand what tools your maintenance crews are running.",
+      "We've just completed a rollout at [nearby mine site] and I was in Gladstone this week — I wanted to make sure Orica's team had visibility on what we can do for large workshop operations like yours."
+    ],
+    objections: [
+      { q: "We already have a supplier for tools.", a: "That's expected — most of our best accounts have existing relationships. What I usually find is there are specific applications where Milwaukee performs better, and once the crew tries it, it tends to displace the competitor in that application. Can I leave a few tools for a trial?" },
+      { q: "We need ATEX/Ex-rated tools for hazardous areas.", a: "Understood — for classified zones you need compliant equipment. Milwaukee's M12 and M18 FUEL range is used in the adjacent maintenance areas, not classified zones. I can help you map where Milwaukee fits versus where you need Ex-rated." },
+      { q: "Procurement goes through a national contract.", a: "I work with national accounts all the time — let's figure out who the right contact is. In the meantime, your site team can trial tools and build the internal case for inclusion." }
+    ],
+    checklist: ["Research Orica Gladstone site contacts on LinkedIn", "Check if Orica has a national Milwaukee account already (call Milwaukee national accounts)", "Prepare PACKOUT brochure + M18 FUEL workshop pack", "Book visit when next in Gladstone run (Cluster 6)", "Identify maintenance supervisor name before arriving"]
+  },
+  {
+    company: "Thiess (QLD HQ)",
+    city: "South Brisbane", cluster: "Brisbane Metro", clusterNum: 1,
+    lastActivity: "19/06/2025",
+    isMine: false,
+    sector: "Mining Contractor — Australia's largest",
+    size: "Thiess is Australia's largest mining contractor. QLD HQ manages contracts across multiple coal and resource operations. If you crack the HQ, tool approvals flow to all sites.",
+    whatTheyDo: "Mining and civil construction contractor operating coal, iron ore, and infrastructure projects across Australia. Their QLD operations cover multiple Bowen Basin mines. Site maintenance crews, supervisors, and procurement all sit across the HQ and individual project offices.",
+    whyNow: "9 months since last visit. Thiess runs enormous maintenance workshops at every mine site. A preferred supplier relationship or even an approved product list inclusion at HQ level flows to ALL their Queensland projects automatically. This is a multiplier account.",
+    products: [
+      { icon: "🔩", product: "M18 FUEL Impact Wrench Range", why: "Thiess maintenance crews work heavy equipment — haul trucks, excavators, dozers. M18 FHIWF12 and M18FMTIW2F12 are the workhorses. Every workshop needs them." },
+      { icon: "⚡", product: "M18 FUEL Angle Grinder", why: "Welding prep, equipment repair, steel cutting — the most used tool in any mining maintenance workshop." },
+      { icon: "🏗️", product: "MX FUEL Demolition Hammer (MXF449)", why: "Civil works, ground support, concrete breaking. MX FUEL removes the generator or compressor requirement. Major productivity gain for Thiess civil crews." },
+      { icon: "📦", product: "PACKOUT — Fleet Scale", why: "Thiess operates tool cribs at every site. PACKOUT at HQ recommendation flows to tool procurement at all QLD sites. One conversation, multiple projects." },
+      { icon: "🔑", product: "ONE-KEY Asset Tracking", why: "Thiess loses tools constantly across site rotations. ONE-KEY tracks every asset. This is an enterprise sell — procurement and site managers both care." }
+    ],
+    openers: [
+      "I manage the Milwaukee account across QLD mining and I'm overdue getting back in front of you. I've done some work with your teams on site and wanted to make sure HQ had visibility on what we can offer at a fleet level.",
+      "I know Thiess runs a lot of sites across the Bowen Basin and I wanted to talk about how we can get Milwaukee onto your preferred supplier list. The ONE-KEY tracking system specifically — it addresses a problem every mining contractor has with tool management at scale."
+    ],
+    objections: [
+      { q: "We have preferred suppliers already locked in.", a: "Understood — most tier-1 contractors have that. But preferred supplier lists get reviewed. I'd rather have a relationship in place before the next review than be chasing it when it opens. Can I show you what ONE-KEY does for asset management?" },
+      { q: "Decisions are made at site level, not HQ.", a: "That's helpful to know — I already visit several of your sites. HQ knowing who I am helps me get faster traction when I'm on site. Can I get the right contact names across your active QLD projects?" },
+      { q: "Our guys prefer what they know.", a: "That's the most common thing I hear — and it's fair. I always offer a structured trial. Let the crew run M18 FUEL alongside what they have for two weeks. Results talk." }
+    ],
+    checklist: ["Find Thiess QLD procurement and tool/asset manager contacts on LinkedIn", "Prepare ONE-KEY tracking presentation — enterprise angle", "Check which Thiess mine sites you currently visit and if they link back to this HQ", "Get a PACKOUT fleet proposal ready", "Book visit — Thiess HQ is Brisbane Metro, easy inclusion on next metro run"]
+  },
+  {
+    company: "Coronado - Curragh Mine",
+    city: "Blackwater", cluster: "Middlemount/Moura/Blackwater", clusterNum: 9,
+    lastActivity: "08/12/2025",
+    isMine: true,
+    sector: "Coal Mining — Open Cut & Underground",
+    size: "One of Queensland's largest coking coal mines. Curragh produces ~7 million tonnes of coal per year. Large permanent workforce, multiple contractors on site, massive maintenance operation.",
+    whatTheyDo: "Coronado Global Resources operates Curragh Mine near Blackwater — hard coking coal for export. Site operates 24/7 with large mining fleet (haul trucks, dozers, draglines), processing plant, and workshop operations. Maintenance contracts are significant.",
+    whyNow: "Nearly 4 months since last visit. Blackwater is Cluster 9 — plan that run. Curragh is one of the highest-value mine site accounts in the territory. The workshop alone justifies a dedicated visit. Any competitor that's been active there in the last 4 months has an edge.",
+    products: [
+      { icon: "🔩", product: "M18 FUEL Impact Wrench — M18FMTIW2F12 (1\" Drive)", why: "Haul truck wheel nuts and heavy equipment maintenance. The 1\" impact is the must-have tool for Curragh's workshop. Every mechanic needs one." },
+      { icon: "⚡", product: "M18 FUEL Angle Grinder — M18FAG230X (9\")", why: "Heavy-duty grinding and cutting in the maintenance workshop and on plant equipment. 9\" grinder for serious applications." },
+      { icon: "🔦", product: "M18 FUEL Rover Site Light", why: "24/7 operations mean night shifts and dark corners of workshops. Cordless site lighting is a genuine safety improvement." },
+      { icon: "📦", product: "PACKOUT Tool Management", why: "Large workshop, shift rotations, multiple crews — tool loss and accountability are constant issues at Curragh. PACKOUT addresses both." },
+      { icon: "💡", product: "M18 FUEL Pipe Threader (M18FPTR)", why: "Workshop maintenance on infrastructure — if ICE Engineering has a pipe threader loan opportunity, Curragh's maintenance team is a prime target for the same." }
+    ],
+    openers: [
+      "It's been a few months since I was last out at Curragh — I'm heading through Blackwater next run and wanted to make sure I'm seeing the right people. Is [contact name] still the right person in the workshop?",
+      "I've just had some really strong results at a few other mine sites across the Basin with the M18 FUEL 1-inch impact wrench and I wanted to bring one out for your heavy equipment team to try. When's a good time to come through?"
+    ],
+    objections: [
+      { q: "We're locked into [competitor] for the site agreement.", a: "Site agreements usually cover a category or a tool crib contract — they don't cover every purchase. Let's identify what's outside the agreement and start there. The 1\" impact is a good starting point." },
+      { q: "We had issues with battery life underground.", a: "That's worth addressing properly — can you tell me more about the application? M18 FUEL's REDLITHIUM HD batteries are built for sustained output. If it's underground production, I want to make sure we've got the right battery for the duty cycle." },
+      { q: "Budget is tight at the moment.", a: "Understood. That's actually when the ROI conversation matters most — less downtime, less replacement cost, one battery platform for multiple tools. I'd rather show you the numbers than assume it doesn't stack up." }
+    ],
+    checklist: ["Confirm run date for Cluster 9 — Blackwater/Middlemount", "Check if contact details in accounts.html are current", "Bring M18 FMTIW2F12 (1\" impact) demo unit — this is the hero product for this site", "Check current Coronado promotions on milwaukeetool.com.au/redemptions", "Review last visit notes — what was discussed 8 Dec 2025?"]
+  },
+  {
+    company: "ENSHAM RESOURCES PTY LTD",
+    city: "Emerald", cluster: "Emerald/Capella/Clermont", clusterNum: 8,
+    lastActivity: "04/03/2025",
+    isMine: true,
+    sector: "Coal Mining — Open Cut",
+    size: "ENSHAM is a long-running open cut thermal coal mine near Emerald (Comet area). Part of the J-POWER group. Operating with a permanent maintenance workforce and multiple contractors.",
+    whatTheyDo: "Open cut thermal coal mining. ENSHAM operates a large mining fleet and processing facility west of Emerald. Maintenance is done on-site with dedicated workshop crew. Regular tool consumption — angle grinders, impact wrenches, drills.",
+    whyNow: "12 months since last visit — a full year. If a competitor has been calling this account in the last 12 months, they've had it to themselves. Emerald is Cluster 8 — get back in on the next run.",
+    products: [
+      { icon: "⚡", product: "M18 FUEL Angle Grinder (M18FAG125X)", why: "Core tool for mining maintenance workshops. ENSHAM's crew will be burning through grinding discs. Lead with the grinder." },
+      { icon: "🔩", product: "M18 FUEL Heavy Impact Wrench (M18FHIWF12)", why: "Standard heavy maintenance tool. Framing the ROI: longer run time, fewer battery changes during a shift." },
+      { icon: "🔋", product: "REDLITHIUM Battery Upgrade Conversation", why: "If they have older Milwaukee on site, upgrade them to current REDLITHIUM HD. Improves performance, reduces downtime complaints." },
+      { icon: "📦", product: "PACKOUT for Workshop Organisation", why: "One-year gap means unknown state of their tool storage. PACKOUT refresh is a logical entry." }
+    ],
+    openers: [
+      "It's been way too long — I'm coming through Emerald next month and ENSHAM is top of my list. Who's the best person to see in the workshop these days?",
+      "I've been flat out across the Basin and I owe you a visit. I've got some new product I want to bring out — specifically the updated M18 FUEL angle grinder range. Can I come through when I'm in the area?"
+    ],
+    objections: [
+      { q: "We've been using [other brand] since you were last here.", a: "That's fair — I should have been back sooner. Can I do a comparison? Leave a few tools for a week and let the crew decide. If the other brand performs better, I'll acknowledge it." },
+      { q: "We don't have a big budget right now.", a: "Noted. Let's start small — what's the one tool causing the most grief at the moment? I'd rather solve one problem properly than pitch a full catalogue." }
+    ],
+    checklist: ["Schedule Emerald/Cluster 8 run — ENSHAM is a must-visit", "Bring M18 FUEL grinder and 1\" impact as primary demo tools", "Research J-POWER / ENSHAM current operations status (any expansion or cutbacks?)", "Check if any current redemptions apply to ENSHAM likely purchases", "Acknowledge the gap honestly — don't pretend it hasn't been 12 months"]
+  },
+  {
+    company: "CONOCO PHILLIPS AUST P/L APLNG",
+    city: "Gladstone", cluster: "Bundaberg/Biloela/Gladstone", clusterNum: 6,
+    lastActivity: "14/05/2025",
+    isMine: false,
+    sector: "Oil & Gas — LNG Processing",
+    size: "ConocoPhillips operates APLNG — Australia Pacific LNG — one of Australia's largest LNG export projects. The Gladstone LNG facility processes gas from the Surat Basin and exports globally. Massive permanent maintenance workforce.",
+    whatTheyDo: "APLNG's Gladstone facility is a world-scale LNG processing and export terminal. Operations run 24/7 with large instrument/electrical, mechanical, and civil maintenance teams. Significant tool consumption — especially in confined spaces, where M12 compact tools dominate.",
+    whyNow: "10 months since last visit. LNG facilities are highly specific about tool safety (spark risk, confined space) — but M12 is purpose-built for these environments. This is one of the highest-value accounts in Cluster 6.",
+    products: [
+      { icon: "🔧", product: "M12 Full Platform — Confined Space Focus", why: "LNG facilities have extensive confined space work. M12 compact tools (right angle drill, pipe cutter, multi-tool) are the ideal fit — smaller footprint, lighter weight, still full FUEL power." },
+      { icon: "⚡", product: "M12 FUEL Angle Die Grinder (M12FDGA)", why: "Instrumentation and mechanical maintenance in tight spaces. The die grinder is the tool for confined space metal work." },
+      { icon: "🔩", product: "M12 FUEL Impact Driver (M12FQID)", why: "Instrument technicians and mechanical crews — lightweight, compact, powerful. M12 platform consistency across the whole crew." },
+      { icon: "💡", product: "M12 FUEL Right Angle Drill (M12FRAD)", why: "APLNG has extensive pipework — confined space access for drilling and fastening. M12 right angle is the answer where standard drills can't fit." },
+      { icon: "📦", product: "PACKOUT — Instrument/Maintenance Tech Kits", why: "APLNG maintenance teams work from kit bags. PACKOUT custom kit setup for instrumentation vs mechanical crews — professional, organised, reduces tool loss." }
+    ],
+    openers: [
+      "I cover all the LNG and oil & gas accounts across QLD for Milwaukee Tools and I'm overdue getting back in front of your team at APLNG. The M12 platform specifically — it's built for the kind of confined space work your instrument and mechanical crews do every day.",
+      "I was talking to the team at Santos GLNG about what we do in LNG maintenance environments and your facility came up — I wanted to make sure your team had the same visibility. Is [contact] still the right person to see?"
+    ],
+    objections: [
+      { q: "We have strict tool approval requirements for our site.", a: "I'd expect nothing less for an LNG facility. The M12 platform is used extensively in LNG and petrochemical maintenance globally. I can provide full product documentation and work through your approval process — that's a one-time exercise once you're approved." },
+      { q: "We use pneumatic tools in classified areas.", a: "Correct — pneumatic for Ex-rated zones. But the majority of maintenance work at APLNG happens in non-classified areas, and that's exactly where M12 delivers. Let's map where Milwaukee fits." },
+      { q: "Our tool supply goes through a maintenance contractor.", a: "Who's the contractor? I likely already have a relationship with them. If I can get Milwaukee specified at your end, it puts pressure on the contractor to supply the right brand." }
+    ],
+    checklist: ["Identify APLNG Gladstone maintenance supervisor / instrument lead contacts", "Prepare M12 full platform brochure — confined space focus", "Research current APLNG turnaround or shutdown schedule (huge tool consumption during shutdowns)", "Check Santos GLNG visit notes — APLNG often mirrors Santos Gladstone procurement behaviour", "Book as priority for next Cluster 6 run (Gladstone)"]
+  },
+  {
+    company: "Mineral Technologies",
+    city: "Carrara", cluster: "Brisbane South/Gold Coast", clusterNum: 2,
+    lastActivity: "15/09/2022",
+    isMine: false,
+    sector: "Mineral Processing Technology",
+    size: "Global mineral processing company with QLD HQ at Carrara. They manufacture and supply equipment for mineral sands, iron ore, and processing industries globally. Engineering workshop and R&D facility on site.",
+    whatTheyDo: "Mineral Technologies designs and manufactures mineral separation equipment (spirals, magnetic separators, electrostatic separators) for mining clients worldwide. Their Carrara facility has a manufacturing workshop, engineering team, and assembly floor.",
+    whyNow: "3.5 YEARS since last visit. This account has been completely unserviced. Any competitor who visited in that time owns it. Must be corrected immediately — Cluster 2 (Brisbane South/GC) is easy to access.",
+    products: [
+      { icon: "⚡", product: "M18 FUEL Angle Grinder", why: "Manufacturing workshop — fabrication, grinding, finishing. Core tool for their production floor." },
+      { icon: "🔧", product: "M18 FUEL Drill/Driver Combo (M18FPP2A)", why: "Assembly and engineering work. Combo kits are an easy entry point for manufacturing environments." },
+      { icon: "📦", product: "PACKOUT Workshop Setup", why: "Manufacturing floor tool organisation. After 3.5 years they may have no Milwaukee at all — this is a clean-slate opportunity." },
+      { icon: "🔩", product: "M18 FUEL Impact Wrench", why: "Equipment assembly and maintenance. Large components require high-torque fastening." }
+    ],
+    openers: [
+      "I'll be honest — it's been far too long since Milwaukee has been in front of your team at Carrara. I want to fix that. Can I come through and understand what your workshop is running at the moment?",
+      "I'm reorganising how I manage this part of my territory and Mineral Technologies came up as a gap I need to address. I'd love 20 minutes with your workshop or engineering lead."
+    ],
+    objections: [
+      { q: "We haven't heard from Milwaukee in years.", a: "I know — and that's on us. I want to fix that. I'm not going to pretend the gap didn't happen. What I can do is make sure it never happens again and show you what's changed in the product range since then." }
+    ],
+    checklist: ["Visit ASAP — Cluster 2 is easy from Brisbane", "This is a recovery visit — lead with honesty about the gap, not a pitch", "Bring a full demo kit — they may have nothing Milwaukee on the floor at all", "Find the workshop manager / production manager on LinkedIn before going", "Add to monthly visit cycle after re-establishing relationship"]
+  },
+  {
+    company: "Omega Oil and Gas — Canyon Project",
+    city: "Brisbane (HQ) / Taroom Trough (site)", cluster: "Emerald/Capella/Clermont", clusterNum: 8,
+    lastActivity: null,
+    isMine: false,
+    sector: "Oil & Gas Exploration — Emerging Queensland Province",
+    size: "Small operator — 16 employees, ASX listed (OMA). Fast-moving. $54M funded. 4-well drilling campaign starting mid-May 2026 with JV partners Beach Energy and Tri-Star E&P across 750km² of new Taroom Trough acreage.",
+    whatTheyDo: "Omega is drilling what could be Australia's newest oil province in the Taroom Trough, deep south Bowen Basin — your backyard. The Canyon Project has confirmed 1.73–4.5 TCF of contingent gas resources and just completed its first horizontal well (Canyon-1H) with peak oil rates of 452 barrels/day. A 4-well expansion campaign kicks off May 2026 using an H&P FlexRig 648. With Beach Energy as a JV partner, this project has serious backing. Site infrastructure, camp builds, and drilling crew mobilisation are all happening in Central QLD right now.",
+    whyNow: "Rig mobilises mid-May 2026 — procurement decisions are being made RIGHT NOW. Omega is a startup operator with no long-term preferred tool supplier locked in. They are building their supply chain from scratch. Beach Energy (25% JV) is a major operator with existing industrial relationships — getting in front of Omega gets you adjacent to Beach's QLD procurement as well. This is a pre-mobilisation opportunity. Once a rig is on site, the tool decisions are made.",
+    products: [
+      { icon: "🔩", product: "M18 FUEL Impact Wrench (M18FHIWF12)", why: "Drilling site maintenance — wellhead assembly, casing make-up, rig maintenance. High-torque cordless is the standard for remote site crews who can't run extension cords." },
+      { icon: "⚡", product: "M18 FUEL Angle Grinder (M18FAG125X)", why: "Site fabrication, equipment prep, and repair. Every drilling operation needs grinders on site constantly. Brushless motor — no spark risk from worn brushes, important in O&G environments." },
+      { icon: "📦", product: "PACKOUT Storage System", why: "Remote site tool organisation. Drilling crews rotate in and out — PACKOUT keeps tool inventory tracked, reduces loss, and protects gear from site conditions. Huge value proposition at remote wellsite camps." },
+      { icon: "🔦", product: "M18 FUEL Site Light (ONELIGHT)", why: "24/7 drilling operations — crews work night shifts. Cordless site lighting is essential for a remote location 100km+ from the nearest town." },
+      { icon: "🏗️", product: "MX FUEL Rotary Hammer (MXF328)", why: "Site infrastructure and camp construction — anchor bolts, equipment pads, pipework. MX FUEL removes the need for a generator or compressor in remote conditions." }
+    ],
+    openers: [
+      "I've been following the Canyon Project — I cover the Bowen Basin and Central QLD for Milwaukee Tools and I know you've got rig mobilisation coming up in May. I wanted to get in front of your ops team before you're on site, because remote drilling operations are exactly where Milwaukee's cordless range performs best.",
+      "I saw Omega just signed the H&P FlexRig for Canyon and secured the new Taroom Trough block — I cover that region for Milwaukee and I'd love 20 minutes with whoever is handling your site equipment and supply chain for the campaign."
+    ],
+    objections: [
+      { q: "We're a small team — procurement is done through the drilling contractor.", a: "That's common — H&P will have their own kit on the rig. But your own ops and camp crew will have independent tool requirements for site infrastructure and maintenance. That's the Milwaukee conversation." },
+      { q: "We use whatever the rig contractor brings.", a: "Understood for the rig itself. What I'm talking about is the site crew tools — maintenance, camp infrastructure, equipment assembly. That's typically the operator's call, not the driller's." },
+      { q: "We're too early stage for this.", a: "That's exactly why I'm calling now. Once you're on site at mid-May the last thing you want is a tool supply problem 150km from the nearest hardware store. Cordless, battery-compatible, PACKOUT-organised — this is the right conversation to have before you mobilise." }
+    ],
+    checklist: [
+      "Connect with Trevor Brown (CEO) and Andrew Hackwood on LinkedIn — reference Canyon Project and Taroom Trough",
+      "Note: Beach Energy is 25% JV partner — check if you have any Beach contacts who can warm-introduce you",
+      "Omega HQ: Level 3A, 243 Edward St Brisbane — worth a drop-in if in Brisbane CBD",
+      "Rig mobilisation mid-May 2026 — time is short, make contact in April",
+      "Frame pitch around remote site reliability — no power, no hardware store, cordless matters",
+      "Site is in Cluster 8 (Taroom Trough / south Bowen Basin) — add to Central QLD run planning"
+    ]
+  }
+];
+
+// ── UTILITY ───────────────────────────────────────────────────────────────────
+const TODAY = new Date('2026-03-25');
+
+function daysSince(dateStr) {
+  if (!dateStr) return null;
+  const [d, m, y] = dateStr.split('/');
+  const date = new Date(`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`);
+  return Math.floor((TODAY - date) / 86400000);
+}
+
+function urgencyDot(lead) {
+  if (lead.isMine) return 'u-purple';
+  if (!lead.lastActivity) return 'u-red';
+  const d = daysSince(lead.lastActivity);
+  if (d > 365) return 'u-red';
+  if (d > 90) return 'u-orange';
+  return 'u-yellow';
+}
+
+function urgencyLabel(lead) {
+  if (!lead.lastActivity) return 'Never visited';
+  const d = daysSince(lead.lastActivity);
+  return `${d} days since last visit`;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let selectedIdx = null;
+let currentFilter = 'all';
+let checkStates = {};
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return LEADS.filter((l, i) => {
+    const matchQ = !q || l.company.toLowerCase().includes(q) || l.city.toLowerCase().includes(q) || l.sector.toLowerCase().includes(q);
+    if (!matchQ) return false;
+    if (currentFilter === 'never') return !l.lastActivity;
+    if (currentFilter === 'mine') return l.isMine;
+    if (currentFilter === 'overdue') {
+      const d = daysSince(l.lastActivity);
+      return d !== null && d >= 90;
+    }
+    return true;
+  }).map(l => ({ ...l, origIdx: LEADS.indexOf(l) }));
+}
+
+function renderList() {
+  const filtered = getFiltered();
+  document.getElementById('leadList').innerHTML = filtered.map(l => `
+    <div class="lead-item ${selectedIdx === l.origIdx ? 'selected' : ''}" onclick="selectLead(${l.origIdx})">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div class="urgency-dot ${urgencyDot(l)}"></div>
+        <div class="lead-company">${l.company}</div>
+      </div>
+      <div class="lead-meta">
+        <span>${l.city}</span>
+        <span>·</span>
+        <span>${urgencyLabel(l)}</span>
+      </div>
+      <div class="lead-meta" style="margin-top:3px;color:#444">${l.sector}</div>
+    </div>
+  `).join('') || '<div style="padding:20px;color:#444;font-size:13px">No accounts match</div>';
+}
+
+function toggleCheck(company, idx) {
+  const key = `${company}_${idx}`;
+  checkStates[key] = !checkStates[key];
+  // Update UI
+  const box = document.querySelector(`[data-check="${key}"] .check-box`);
+  const txt = document.querySelector(`[data-check="${key}"] .check-text`);
+  if (box) { box.classList.toggle('done', checkStates[key]); box.textContent = checkStates[key] ? '✓' : ''; }
+  if (txt) txt.classList.toggle('done', checkStates[key]);
+}
+
+function selectLead(idx) {
+  selectedIdx = idx;
+  renderList();
+  const l = LEADS[idx];
+
+  // ── Merge live data from accounts.html (accountData) ──────────────────────
+  const accountData = JSON.parse(localStorage.getItem('accountData') || '{}');
+  const needle = l.company.toLowerCase().replace(/[^a-z0-9]/g,' ').trim();
+  let liveKey = null;
+  for (const key of Object.keys(accountData)) {
+    const hay = key.toLowerCase().replace(/[^a-z0-9]/g,' ').trim();
+    if (hay.includes(needle) || needle.includes(hay)) { liveKey = key; break; }
+  }
+  const live = liveKey ? accountData[liveKey] : null;
+
+  // Determine last visit — prefer live accountData over hardcoded
+  let lastActivityStr = l.lastActivity;
+  if (live && live.visits && live.visits.length) {
+    const sorted = [...live.visits].sort((a,b) => new Date(b.date) - new Date(a.date));
+    const raw = sorted[0].date; // e.g. "2025-12-08" or "08/12/2025"
+    lastActivityStr = raw;
+  }
+
+  const days = lastActivityStr ? daysSince(lastActivityStr) : null;
+  const lastVisitLabel = lastActivityStr
+    ? `Last visit: ${lastActivityStr} (${days} days ago)`
+    : 'Never visited';
+
+  const badges = [];
+  if (!lastActivityStr) badges.push('<span class="badge badge-red">⚠ Never Visited</span>');
+  else if (days > 365) badges.push(`<span class="badge badge-red">⚠ ${days}d Overdue</span>`);
+  else if (days > 90) badges.push(`<span class="badge badge-orange">⏰ ${days}d Since Last Visit</span>`);
+  if (l.isMine) badges.push('<span class="badge badge-mine">⛏ Mine Site</span>');
+  if (live) badges.push('<span class="badge" style="background:#1a2a1a;color:#27ae60">✓ In Accounts</span>');
+
+  // Build live data panel
+  let livePanel = '';
+  if (live) {
+    const contacts = (live.contacts||[]).map(c => `<span style="background:#1e2135;color:#ccc;padding:2px 10px;border-radius:12px;font-size:12px;margin:2px;display:inline-block">${c.name}${c.role ? ' · ' + c.role : ''}${c.phone ? ' · ' + c.phone : ''}</span>`).join('');
+    const recentVisits = (live.visits||[]).slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,3).map(v=>`<div style="padding:6px 0;border-bottom:1px solid #1e2130;font-size:12px;color:#888"><span style="color:#ccc">${v.date}</span> — ${v.note||'Visit logged'}</div>`).join('');
+    const nextAction = live.nextAction ? `<div style="margin-top:10px;font-size:13px;color:#f39c12">⏭ Next action: ${live.nextAction}${live.nextActionDate ? ' · Due: '+live.nextActionDate : ''}</div>` : '';
+    livePanel = `
+      <div style="background:#101820;border:1px solid #1e3a20;border-radius:10px;padding:16px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;color:#27ae60;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Live Account Data — from Accounts</div>
+        ${contacts ? `<div style="margin-bottom:10px"><div style="font-size:11px;color:#555;margin-bottom:6px">CONTACTS</div>${contacts}</div>` : '<div style="font-size:12px;color:#444;margin-bottom:10px">No contacts saved yet</div>'}
+        ${recentVisits ? `<div style="margin-bottom:6px"><div style="font-size:11px;color:#555;margin-bottom:4px">RECENT VISITS</div>${recentVisits}</div>` : ''}
+        ${nextAction}
+        ${live.notes ? `<div style="margin-top:10px;font-size:12px;color:#666;border-top:1px solid #1e2130;padding-top:8px">${live.notes}</div>` : ''}
+      </div>`;
+  } else {
+    livePanel = `<div style="background:#1a1410;border:1px solid #3a2a10;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:#665530">No account record found in Accounts. After your first visit, log it in <a href="accounts.html" style="color:#f39c12">accounts.html</a> and it will appear here.</div>`;
+  }
+
+  const productsHTML = l.products.map(p => `
+    <div class="pitch-row">
+      <div class="pitch-icon">${p.icon}</div>
+      <div class="pitch-body">
+        <div class="pitch-product">${p.product}</div>
+        <div class="pitch-why">${p.why}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const objectionsHTML = l.objections.map(o => `
+    <div class="objection">
+      <div class="obj-q">"${o.q}"</div>
+      <div class="obj-a">${o.a}</div>
+    </div>
+  `).join('');
+
+  const checklistHTML = l.checklist.map((item, ci) => {
+    const key = `${l.company}_${ci}`;
+    const done = checkStates[key] || false;
+    return `
+      <div class="checklist-item" data-check="${key}" onclick="toggleCheck('${l.company}',${ci})">
+        <div class="check-box ${done ? 'done' : ''}">${done ? '✓' : ''}</div>
+        <div class="check-text ${done ? 'done' : ''}">${item}</div>
+      </div>
+    `;
+  }).join('');
+
+  const opener1 = l.openers[0] || '';
+  const opener2 = l.openers[1] || '';
+
+  document.getElementById('mainPanel').innerHTML = `
+    <div class="brief-header">
+      <div>
+        <div class="brief-company">${l.company}</div>
+        <div class="brief-cluster">${l.city} · Cluster ${l.clusterNum}: ${l.cluster}</div>
+        <div class="brief-badges">${badges.join('')}</div>
+      </div>
+    </div>
+
+    <div class="marco-tip"><strong>Marco says:</strong> ${lastVisitLabel}. ${!lastActivityStr ? 'Zero relationship history — this is a cold intro, approach with curiosity not a pitch.' : days > 180 ? 'Long gap — acknowledge it directly. Honesty builds more trust than pretending you\'ve been around.' : 'Good time to re-engage — long enough since last visit that something will have changed.'}</div>
+
+    ${livePanel}
+
+    <div class="section-label">Account Intelligence</div>
+    <div class="brief-grid">
+      <div class="brief-card blue">
+        <div class="bc-title">What They Do</div>
+        <div class="bc-body">${l.whatTheyDo}</div>
+      </div>
+      <div class="brief-card orange">
+        <div class="bc-title">Why Visit Now</div>
+        <div class="bc-body">${l.whyNow}</div>
+      </div>
+    </div>
+    <div class="brief-card" style="margin-top:14px">
+      <div class="bc-title">Company Size & Context</div>
+      <div class="bc-body">${l.size}</div>
+    </div>
+
+    <div class="section-label">What to Pitch — Max's Recommendations</div>
+    <div class="max-tip"><strong>Max says:</strong> Lead with one hero product relevant to their application — don't show up with a catalogue. Get the tool in their hands first.</div>
+    <div class="brief-card green">
+      <div class="bc-title">Priority Products for ${l.sector}</div>
+      <div class="bc-body">${productsHTML}</div>
+    </div>
+
+    <div class="section-label">Conversation Openers</div>
+    <div class="opener-box">
+      <div style="margin-bottom:12px"><strong>Option 1:</strong> "${opener1}"</div>
+      ${opener2 ? `<div><strong>Option 2:</strong> "${opener2}"</div>` : ''}
+    </div>
+
+    <div class="section-label">Objection Handling</div>
+    <div class="brief-card accent">
+      <div class="bc-title">Likely Objections & Responses</div>
+      <div class="bc-body">${objectionsHTML}</div>
+    </div>
+
+    <div class="section-label">Pre-Visit Checklist</div>
+    <div class="brief-card">
+      <div class="bc-title">Do This Before You Go</div>
+      <div class="bc-body">${checklistHTML}</div>
+    </div>
+
+    <div class="action-bar">
+      <a class="btn btn-red" href="accounts.html" target="_blank">Open in Accounts</a>
+      <a class="btn btn-blue" href="territory_map.html" target="_blank">Find on Map</a>
+      <a class="btn btn-ghost" href="milwaukee.html">← Milwaukee OS</a>
+    </div>
+  `;
+}
+
+// Initial render
+renderList();
+// Auto-select first lead
+selectLead(0);
+</script>
+</body>
+</html>

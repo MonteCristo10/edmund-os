@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redemption Tracker — Zara</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f1117;color:#e8e8e8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+a{color:#c8102e;text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+/* Header */
+.header{margin-bottom:24px}
+.header .back{font-size:14px;color:#666;margin-bottom:8px;display:inline-block}
+.header .back:hover{color:#e8e8e8}
+.badge{display:inline-block;background:#c8102e;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:1px;margin-bottom:8px}
+.header h1{font-size:28px;font-weight:700;margin-bottom:4px}
+.header .subtitle{color:#666;font-size:14px;margin-bottom:8px}
+.header .ext-link{font-size:13px;color:#c8102e}
+.top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;padding:16px;text-align:center}
+.stat-card .val{font-size:28px;font-weight:700}
+.stat-card .lbl{font-size:12px;color:#666;margin-top:4px}
+.stat-card.green .val{color:#27ae60}
+.stat-card.orange .val{color:#f39c12}
+.stat-card.gray .val{color:#666}
+.stat-card.blue .val{color:#4f6ef7}
+/* Grid */
+.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.promo-card{background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:.2s}
+.promo-card:hover{border-color:#c8102e}
+.promo-card h3{font-size:20px;font-weight:700}
+.promo-status{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.promo-status.active{background:rgba(39,174,96,.15);color:#27ae60}
+.promo-status.ending-soon{background:rgba(243,156,18,.15);color:#f39c12;animation:pulse 2s infinite}
+.promo-status.expired{background:rgba(102,102,102,.15);color:#666}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.promo-dates{font-size:13px;color:#666}
+.promo-countdown{font-size:15px;font-weight:600;color:#c8102e}
+.promo-countdown.expired{color:#666}
+.promo-value{font-size:22px;font-weight:700;color:#c8102e}
+.promo-qualifying{font-size:13px;color:#e8e8e8;background:#0f1117;padding:8px 12px;border-radius:8px}
+.promo-skus{font-size:12px;color:#666}
+.promo-skus span{background:#2a2d3a;padding:2px 8px;border-radius:4px;margin-right:4px;font-family:monospace;color:#e8e8e8;display:inline-block;margin-bottom:2px}
+.promo-tp{list-style:none;padding:0}
+.promo-tp li{font-size:13px;padding:6px 10px;background:#0f1117;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:.15s}
+.promo-tp li:hover{background:#252838}
+.promo-tp .copy-icon{color:#666;font-size:12px;flex-shrink:0;margin-left:8px}
+.promo-tp li:hover .copy-icon{color:#c8102e}
+.tp-label{font-size:11px;color:#666;font-weight:600;margin-bottom:4px}
+.promo-actions{display:flex;gap:8px;margin-top:auto}
+.btn{padding:10px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#c8102e;color:#fff}
+.btn-primary:hover{background:#a00d24}
+.btn-secondary{background:#2a2d3a;color:#e8e8e8}
+.btn-secondary:hover{background:#3a3d4a}
+.btn-danger{background:transparent;border:1px solid #e74c3c;color:#e74c3c;padding:9px 17px}
+.btn-danger:hover{background:#e74c3c;color:#fff}
+.btn-add{background:#c8102e;color:#fff;padding:10px 20px}
+.btn-add:hover{background:#a00d24}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#1a1d27;border:1px solid #2a2d3a;border-radius:12px;padding:28px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:20px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-group label{font-size:12px;color:#666;font-weight:600}
+.form-group input,.form-group textarea{background:#0f1117;border:1px solid #2a2d3a;color:#e8e8e8;padding:8px 12px;border-radius:8px;font-size:14px;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:#c8102e}
+.form-group textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:#27ae60;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;z-index:200}
+.toast.show{opacity:1;transform:translateY(0)}
+.empty-state{text-align:center;color:#666;padding:60px 20px;font-size:15px;grid-column:1/-1}
+@media(max-width:800px){
+.promo-grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,1fr)}
+.form-row{grid-template-columns:1fr}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0f1117}
+::-webkit-scrollbar-thumb{background:#2a2d3a;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <a href="home.html" class="back">&larr; Back to Home</a>
+    <div class="badge">MILWAUKEE TOOLS SQUAD</div>
+    <h1>Redemption Tracker &mdash; Zara</h1>
+    <p class="subtitle">Track all active Milwaukee promotions &amp; redemptions</p>
+    <a class="ext-link" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank" rel="noopener">View Milwaukee Redemptions &rarr;</a>
+  </div>
+
+  <div class="top-row">
+    <div></div>
+    <button class="btn btn-add" onclick="openModal()">+ Add Promotion</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="promo-grid" id="promoGrid"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add Promotion</h2>
+    <input type="hidden" id="editId">
+    <div class="form-group"><label>Promotion Name</label><input id="m_name"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Start Date</label><input type="date" id="m_start"></div>
+      <div class="form-group"><label>End Date</label><input type="date" id="m_end"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Redemption Value ($)</label><input type="number" id="m_value" step="0.01"></div>
+      <div class="form-group"><label>Qualifying Purchase</label><input id="m_qualifying"></div>
+    </div>
+    <div class="form-group"><label>SKUs (comma separated)</label><input id="m_skus" placeholder="e.g. M18FPD3-502C, M18FID3-502C"></div>
+    <div class="form-group"><label>Talking Points (one per line)</label><textarea id="m_tp" rows="4" placeholder="Stack with trade-in&#10;Perfect for apprentice kits"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="savePromo()">Save</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='redemptionData';
+const TODAY=new Date('2026-03-29');
+const SEED=[
+  {id:uid(),name:'FUEL Battery Bonus',startDate:'2026-03-01',endDate:'2026-04-30',skus:'M18FPD3-502C, M18FID3-502C',value:199,qualifyingPurchase:'Buy any M18 FUEL kit, get free 6.0Ah battery',talkingPoints:['Stack with trade-in','Perfect for apprentice kits']},
+  {id:uid(),name:'ONE-KEY Upgrade',startDate:'2026-03-01',endDate:'2026-05-15',skus:'M18ONEKEY-KIT',value:150,qualifyingPurchase:'Trade in any tool tracker, get 30% off ONE-KEY starter kit',talkingPoints:['Asset tracking ROI','Fleet management']},
+  {id:uid(),name:'PACKOUT Starter Deal',startDate:'2026-02-15',endDate:'2026-03-31',skus:'PACKOUT-RADIO',value:299,qualifyingPurchase:'Buy 3 PACKOUT items, get free PACKOUT radio',talkingPoints:['Ending soon!','Jobsite upgrade']}
+];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+let data=JSON.parse(localStorage.getItem(STORAGE_KEY))||null;
+if(!data){data=SEED;save();}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function getStatus(p){
+  const end=new Date(p.endDate);
+  const start=new Date(p.startDate);
+  if(TODAY>end) return 'expired';
+  const daysLeft=Math.ceil((end-TODAY)/(1000*60*60*24));
+  if(daysLeft<=14) return 'ending-soon';
+  if(TODAY>=start) return 'active';
+  return 'active'; // future promos show as active
+}
+
+function daysRemaining(endDate){
+  const end=new Date(endDate);
+  const diff=Math.ceil((end-TODAY)/(1000*60*60*24));
+  return diff;
+}
+
+function statusLabel(s){return{'active':'Active','ending-soon':'Ending Soon','expired':'Expired'}[s];}
+
+function esc(s){if(!s)return '';const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function renderStats(){
+  const active=data.filter(p=>getStatus(p)==='active').length;
+  const ending=data.filter(p=>getStatus(p)==='ending-soon').length;
+  const expired=data.filter(p=>getStatus(p)==='expired').length;
+  const totalVal=data.filter(p=>getStatus(p)!=='expired').reduce((s,p)=>s+(p.value||0),0);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-card green"><div class="val">${active}</div><div class="lbl">Active Promos</div></div>
+    <div class="stat-card orange"><div class="val">${ending}</div><div class="lbl">Ending Soon</div></div>
+    <div class="stat-card gray"><div class="val">${expired}</div><div class="lbl">Expired</div></div>
+    <div class="stat-card blue"><div class="val">$${totalVal.toLocaleString()}</div><div class="lbl">Total Saved Value</div></div>`;
+}
+
+function renderGrid(){
+  const grid=document.getElementById('promoGrid');
+  if(!data.length){grid.innerHTML='<div class="empty-state">No promotions yet. Click "Add Promotion" to get started.</div>';return;}
+  // Sort: ending-soon first, then active, then expired
+  const order={'ending-soon':0,'active':1,'expired':2};
+  const sorted=[...data].sort((a,b)=>(order[getStatus(a)]||0)-(order[getStatus(b)]||0));
+  grid.innerHTML=sorted.map(p=>{
+    const s=getStatus(p);
+    const days=daysRemaining(p.endDate);
+    const skuList=(p.skus||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const tp=p.talkingPoints||[];
+    return `<div class="promo-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+        <h3>${esc(p.name)}</h3>
+        <span class="promo-status ${s}">${statusLabel(s)}</span>
+      </div>
+      <div class="promo-dates">${p.startDate} &rarr; ${p.endDate}</div>
+      <div class="promo-countdown ${s==='expired'?'expired':''}">${s==='expired'?'Expired':(days===0?'Ends today':days===1?'1 day remaining':days+' days remaining')}</div>
+      <div class="promo-value">$${(p.value||0).toLocaleString()}</div>
+      <div class="promo-qualifying">${esc(p.qualifyingPurchase)}</div>
+      <div class="promo-skus">${skuList.map(x=>'<span>'+esc(x)+'</span>').join(' ')}</div>
+      ${tp.length?`<div><div class="tp-label">TALKING POINTS</div><ul class="promo-tp">${tp.map(t=>`<li onclick="copyTP(this,'${esc(t.replace(/'/g,"\\'"))}')">${esc(t)}<span class="copy-icon">COPY</span></li>`).join('')}</ul></div>`:''}
+      <div class="promo-actions">
+        <a class="btn btn-secondary" href="https://www.milwaukeetool.com.au/redemptions/" target="_blank" rel="noopener">View on Milwaukee</a>
+        <button class="btn btn-secondary" onclick="editPromo('${p.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deletePromo('${p.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function copyTP(el,text){
+  navigator.clipboard.writeText(text).then(()=>toast('Copied: '+text)).catch(()=>{
+    // Fallback
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copied: '+text);
+  });
+}
+
+function openModal(promo){
+  document.getElementById('modalOverlay').classList.add('show');
+  if(promo){
+    document.getElementById('modalTitle').textContent='Edit Promotion';
+    document.getElementById('editId').value=promo.id;
+    document.getElementById('m_name').value=promo.name;
+    document.getElementById('m_start').value=promo.startDate;
+    document.getElementById('m_end').value=promo.endDate;
+    document.getElementById('m_value').value=promo.value;
+    document.getElementById('m_qualifying').value=promo.qualifyingPurchase;
+    document.getElementById('m_skus').value=promo.skus;
+    document.getElementById('m_tp').value=(promo.talkingPoints||[]).join('\n');
+  } else {
+    document.getElementById('modalTitle').textContent='Add Promotion';
+    document.getElementById('editId').value='';
+    document.getElementById('m_name').value='';
+    document.getElementById('m_start').value='2026-03-29';
+    document.getElementById('m_end').value='';
+    document.getElementById('m_value').value='';
+    document.getElementById('m_qualifying').value='';
+    document.getElementById('m_skus').value='';
+    document.getElementById('m_tp').value='';
+  }
+}
+
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+
+function savePromo(){
+  const name=document.getElementById('m_name').value.trim();
+  if(!name){toast('Name is required');return;}
+  const editId=document.getElementById('editId').value;
+  const obj={
+    id:editId||uid(),
+    name,
+    startDate:document.getElementById('m_start').value,
+    endDate:document.getElementById('m_end').value,
+    skus:document.getElementById('m_skus').value,
+    value:parseFloat(document.getElementById('m_value').value)||0,
+    qualifyingPurchase:document.getElementById('m_qualifying').value,
+    talkingPoints:document.getElementById('m_tp').value.split('\n').map(x=>x.trim()).filter(Boolean)
+  };
+  if(editId){
+    const idx=data.findIndex(p=>p.id===editId);
+    if(idx>=0) data[idx]=obj;
+  } else {
+    data.push(obj);
+  }
+  save();closeModal();renderStats();renderGrid();toast(editId?'Promotion updated':'Promotion added');
+}
+
+function editPromo(id){
+  const p=data.find(x=>x.id===id);
+  if(p) openModal(p);
+}
+
+function deletePromo(id){
+  if(!confirm('Delete this promotion?'))return;
+  data=data.filter(x=>x.id!==id);save();renderStats();renderGrid();toast('Promotion deleted');
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+renderStats();renderGrid();
+
+// Live countdown update every minute
+setInterval(()=>{renderStats();renderGrid();},60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce Command — Ava & Felix</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f1117;
+  color: #e8e8e8;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --sf-blue: #0070d2;
+  --sf-blue-hover: #005bb5;
+  --mil-red: #c8102e;
+  --bg: #0f1117;
+  --card: #1a1d27;
+  --border: #2a2d3a;
+  --text: #e8e8e8;
+  --muted: #666;
+  --green: #27ae60;
+  --orange: #f39c12;
+  --purple: #8b5cf6;
+  --danger: #e74c3c;
+  --radius: 12px;
+}
+
+/* ── HEADER ─────────────────────────────── */
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hdr-left { display: flex; flex-direction: column; gap: 4px; }
+.hdr-badge {
+  display: inline-block;
+  background: var(--sf-blue);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.hdr-left h1 { font-size: 20px; font-weight: 700; color: #fff; }
+.hdr-left .sub { font-size: 12px; color: var(--muted); }
+.hdr-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.hdr-back { font-size: 12px; color: var(--sf-blue); text-decoration: none; font-weight: 600; }
+.hdr-back:hover { text-decoration: underline; }
+.hdr-pills { display: flex; gap: 6px; }
+.hdr-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(0,112,210,0.15);
+  color: var(--sf-blue);
+  border: 1px solid rgba(0,112,210,0.3);
+}
+.hdr-date { font-size: 13px; color: var(--sf-blue); font-weight: 600; }
+
+/* ── LAYOUT ─────────────────────────────── */
+.layout {
+  display: flex;
+  min-height: calc(100vh - 80px);
+}
+.sidebar {
+  width: 240px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+  flex-shrink: 0;
+}
+.sidebar .nav-label {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  padding: 12px 20px 6px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #888;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.sidebar a:hover { background: rgba(0,112,210,0.06); color: var(--text); }
+.sidebar a.active {
+  color: var(--sf-blue);
+  background: rgba(0,112,210,0.08);
+  border-left-color: var(--sf-blue);
+}
+.sidebar a .nav-icon { font-size: 16px; width: 22px; text-align: center; }
+
+.main {
+  flex: 1;
+  padding: 24px 28px;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── STATS ROW ──────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+}
+.stat-card .stat-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+}
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.stat-card.blue .stat-val { color: var(--sf-blue); }
+.stat-card.green .stat-val { color: var(--green); }
+.stat-card.orange .stat-val { color: var(--orange); }
+.stat-card.red .stat-val { color: var(--danger); }
+
+/* ── CARDS ──────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h3 .icon { font-size: 16px; }
+
+/* ── TABLE ──────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+thead th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #1e2130;
+  color: var(--text);
+}
+tbody tr:hover { background: rgba(0,112,210,0.04); }
+
+/* ── STATUS BADGES ──────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  user-select: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-planned { background: rgba(102,102,102,0.2); color: #888; }
+.badge-submitted { background: rgba(0,112,210,0.2); color: var(--sf-blue); }
+.badge-confirmed { background: rgba(39,174,96,0.2); color: var(--green); }
+.badge-completed { background: rgba(139,92,246,0.2); color: var(--purple); }
+
+/* ── TABS ───────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.tab-btn {
+  padding: 10px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--sf-blue); border-bottom-color: var(--sf-blue); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── FORM ELEMENTS ──────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+.form-group input, .form-group textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--sf-blue); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+/* ── SCRIPTS CARDS ──────────────────────── */
+.script-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.script-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.script-card .script-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.script-card .code-block {
+  background: #0a0c14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.script-card .code-block code {
+  font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--sf-blue);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.script-card .code-block .copy-btn {
+  background: rgba(0,112,210,0.15);
+  border: 1px solid rgba(0,112,210,0.3);
+  color: var(--sf-blue);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.script-card .code-block .copy-btn:hover { background: rgba(0,112,210,0.3); }
+.script-card .flags {
+  font-size: 11px;
+  color: #555;
+  margin-top: 8px;
+}
+.script-card .flags code {
+  background: #0a0c14;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--orange);
+}
+.script-card .status-ready {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  margin-top: 8px;
+}
+
+/* ── QUICK LINKS GRID ──────────────────── */
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.link-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-decoration: none;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.link-card:hover { border-color: var(--sf-blue); background: rgba(0,112,210,0.04); }
+.link-card .link-icon { font-size: 22px; }
+.link-card .link-title { font-size: 14px; font-weight: 700; color: #fff; }
+.link-card .link-url { font-size: 10px; color: var(--muted); word-break: break-all; }
+.link-card.internal { border-color: rgba(139,92,246,0.3); }
+.link-card.internal:hover { border-color: var(--purple); }
+
+/* ── NOTES EDIT ─────────────────────────── */
+.editable-note {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  width: 100%;
+  min-width: 120px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.editable-note:focus { border-color: var(--sf-blue); background: var(--bg); }
+
+/* ── EMPTY STATE ────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; margin-bottom: 8px; }
+.empty-state a { color: var(--sf-blue); text-decoration: none; font-weight: 600; }
+.empty-state a:hover { text-decoration: underline; }
+
+/* ── PIPELINE SUMMARY ──────────────────── */
+.pipeline-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+/* ── ACTIVITY LIST ──────────────────────── */
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #1e2130;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sf-blue);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.activity-text { font-size: 12px; color: var(--text); }
+.activity-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media (max-width: 768px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+  }
+  .sidebar .nav-label { display: none; }
+  .sidebar a {
+    padding: 8px 14px;
+    white-space: nowrap;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    font-size: 12px;
+  }
+  .sidebar a.active { border-left-color: transparent; border-bottom-color: var(--sf-blue); }
+  .main { max-height: none; padding: 16px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  header { padding: 14px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-left">
+    <span class="hdr-badge">Salesforce Ops Squad</span>
+    <h1>Salesforce Command — Ava &amp; Felix</h1>
+    <div class="sub">Your Salesforce automation hub</div>
+  </div>
+  <div class="hdr-right">
+    <a href="home.html" class="hdr-back">&#8592; Back to Home</a>
+    <div class="hdr-pills">
+      <span class="hdr-pill">Ava</span>
+      <span class="hdr-pill">Felix</span>
+    </div>
+    <div class="hdr-date" id="headerDate"></div>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-label">Navigation</div>
+    <a class="active" data-view="dashboard"><span class="nav-icon">&#9632;</span> Dashboard</a>
+    <a data-view="runs"><span class="nav-icon">&#128197;</span> Run Scheduler</a>
+    <a data-view="objectives"><span class="nav-icon">&#127919;</span> Objectives</a>
+    <a data-view="pipeline"><span class="nav-icon">&#128200;</span> Pipeline</a>
+    <a data-view="scripts"><span class="nav-icon">&#9881;</span> Scripts &amp; Automation</a>
+    <a data-view="links"><span class="nav-icon">&#128279;</span> Quick Links</a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <div id="view-dashboard" class="view active">
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="stat-val">26</div>
+          <div class="stat-label">Total Runs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">202</div>
+          <div class="stat-label">Accounts Tracked</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-val" id="statOpenDeals">0</div>
+          <div class="stat-label">Open Deals</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-val" id="statOverdue">0</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <h3><span class="icon">&#128197;</span> Next Run</h3>
+          <div id="nextRunContent"><p style="color:var(--muted);font-size:13px;">Loading...</p></div>
+        </div>
+        <div class="card">
+          <h3><span class="icon">&#128200;</span> Pipeline Health</h3>
+          <div id="pipelineHealthContent"><p style="color:var(--muted);font-size:13px;">Loading...</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">&#128340;</span> Recent Activity</h3>
+        <div id="recentActivityContent"><p style="color:var(--muted);font-size:13px;">No recent activity recorded.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════ RUN SCHEDULER ═══════ -->
+    <div id="view-runs" class="view">
+      <h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">Run Scheduler</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px;">Manage your 26 QLD territory runs. Click a status badge to cycle through: Planned &rarr; Submitted &rarr; Confirmed &rarr; Completed. Click notes to edit.</p>
+      <div class="tbl-wrap">
+        <table id="runsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Run</th>
+              <th>Region</th>
+              <th>Accounts</th>
+              <th>Status</th>
+              <th>Salesforce</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════ OBJECTIVES ═══════ -->
+    <div id="view-objectives" class="view">
+      <h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">Quarterly Objectives</h2>
+      <div class="tabs" id="qTabs"></div>
+      <div id="qPanels"></div>
+    </div>
+
+    <!-- ═══════ PIPELINE ═══════ -->
+    <div id="view-pipeline" class="view">
+      <h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">Pipeline</h2>
+      <div id="pipelineContent"></div>
+    </div>
+
+    <!-- ═══════ SCRIPTS ═══════ -->
+    <div id="view-scripts" class="view">
+      <h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">Scripts &amp; Automation</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px;">Run these scripts from your terminal in the project folder. Each script handles a specific Salesforce automation task.</p>
+      <div id="scriptsContent"></div>
+    </div>
+
+    <!-- ═══════ QUICK LINKS ═══════ -->
+    <div id="view-links" class="view">
+      <h2 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;">Quick Links</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px;">Jump straight into Salesforce or related tools.</p>
+      <div class="links-grid" id="linksGrid"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA & STATE
+═══════════════════════════════════════════ */
+
+const STATUS_ORDER = ['Planned','Submitted','Confirmed','Completed'];
+const STATUS_CLASS = { Planned:'badge-planned', Submitted:'badge-submitted', Confirmed:'badge-confirmed', Completed:'badge-completed' };
+
+const DEFAULT_RUNS = [
+  { id:1, name:'Brisbane Metro North', region:'SEQ', accounts:12, status:'Planned', sf:'', notes:'' },
+  { id:2, name:'Brisbane Metro South', region:'SEQ', accounts:10, status:'Planned', sf:'', notes:'' },
+  { id:3, name:'Gold Coast / Logan', region:'SEQ', accounts:14, status:'Planned', sf:'', notes:'' },
+  { id:4, name:'Sunshine Coast', region:'SEQ', accounts:8, status:'Planned', sf:'', notes:'' },
+  { id:5, name:'Toowoomba / Darling Downs', region:'SEQ', accounts:11, status:'Planned', sf:'', notes:'' },
+  { id:6, name:'Roma / Surat Basin', region:'West/Central', accounts:6, status:'Planned', sf:'', notes:'' },
+  { id:7, name:'Bundaberg / Wide Bay', region:'Central QLD', accounts:7, status:'Planned', sf:'', notes:'' },
+  { id:8, name:'Biloela / Gladstone', region:'Central QLD', accounts:8, status:'Planned', sf:'', notes:'' },
+  { id:9, name:'Rockhampton / Yeppoon', region:'Central QLD', accounts:9, status:'Planned', sf:'', notes:'' },
+  { id:10, name:'Emerald / Capella / Clermont', region:'Central QLD', accounts:7, status:'Planned', sf:'', notes:'' },
+  { id:11, name:'Middlemount / Moura / Blackwater', region:'Central QLD', accounts:6, status:'Planned', sf:'', notes:'' },
+  { id:12, name:'Mackay / Paget', region:'North QLD', accounts:10, status:'Planned', sf:'', notes:'' },
+  { id:13, name:'Moranbah / Isaac', region:'North QLD', accounts:8, status:'Planned', sf:'', notes:'' },
+  { id:14, name:'Townsville', region:'North QLD', accounts:9, status:'Planned', sf:'', notes:'' },
+  { id:15, name:'Cairns / Atherton', region:'Far North QLD', accounts:8, status:'Planned', sf:'', notes:'' },
+  { id:16, name:'Ipswich / Springfield', region:'SEQ', accounts:10, status:'Planned', sf:'', notes:'' },
+  { id:17, name:'Caboolture / Morayfield', region:'SEQ', accounts:7, status:'Planned', sf:'', notes:'' },
+  { id:18, name:'Hervey Bay / Maryborough', region:'Wide Bay', accounts:6, status:'Planned', sf:'', notes:'' },
+  { id:19, name:'Mount Isa / Cloncurry', region:'North West QLD', accounts:5, status:'Planned', sf:'', notes:'' },
+  { id:20, name:'Charters Towers / Hughenden', region:'North QLD', accounts:4, status:'Planned', sf:'', notes:'' },
+  { id:21, name:'Dysart / Coppabella', region:'Central QLD', accounts:5, status:'Planned', sf:'', notes:'' },
+  { id:22, name:'Chinchilla / Miles / Dalby', region:'Darling Downs', accounts:7, status:'Planned', sf:'', notes:'' },
+  { id:23, name:'Bowen / Collinsville', region:'North QLD', accounts:5, status:'Planned', sf:'', notes:'' },
+  { id:24, name:'Mareeba / Ravenshoe', region:'Far North QLD', accounts:4, status:'Planned', sf:'', notes:'' },
+  { id:25, name:'Warwick / Stanthorpe', region:'Darling Downs', accounts:6, status:'Planned', sf:'', notes:'' },
+  { id:26, name:'Redlands / Bayside', region:'SEQ', accounts:7, status:'Planned', sf:'', notes:'' }
+];
+
+function loadRuns() {
+  try { const d = JSON.parse(localStorage.getItem('sfRuns')); if (d && d.length === 26) return d; } catch(e) {}
+  localStorage.setItem('sfRuns', JSON.stringify(DEFAULT_RUNS));
+  return JSON.parse(JSON.stringify(DEFAULT_RUNS));
+}
+function saveRuns(runs) { localStorage.setItem('sfRuns', JSON.stringify(runs)); }
+
+function loadObjectives() {
+  try { const d = JSON.parse(localStorage.getItem('sfObjectives')); if (d) return d; } catch(e) {}
+  const obj = {};
+  for (let q = 1; q <= 4; q++) {
+    obj['Q'+q] = { revenue:'', visits:'', newAccounts:'', initiatives:'', notes:'' };
+  }
+  return obj;
+}
+function saveObjectives(obj) { localStorage.setItem('sfObjectives', JSON.stringify(obj)); }
+
+function loadFelixDeals() {
+  try { return JSON.parse(localStorage.getItem('felixDeals')) || []; } catch(e) { return []; }
+}
+function loadAccountData() {
+  try { return JSON.parse(localStorage.getItem('accountData')) || {}; } catch(e) { return {}; }
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+document.querySelectorAll('.sidebar a').forEach(link => {
+  link.addEventListener('click', function() {
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    this.classList.add('active');
+    const viewId = this.getAttribute('data-view');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
+  });
+});
+
+/* ═══════════════════════════════════════════
+   HEADER DATE
+═══════════════════════════════════════════ */
+(function() {
+  const d = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('headerDate').textContent = d.toLocaleDateString('en-AU', opts);
+})();
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+function renderDashboard() {
+  const deals = loadFelixDeals();
+  const accounts = loadAccountData();
+
+  // Open deals
+  const openDeals = Array.isArray(deals) ? deals.filter(d => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost').length : 0;
+  document.getElementById('statOpenDeals').textContent = openDeals;
+
+  // Overdue
+  let overdue = 0;
+  const now = new Date();
+  if (typeof accounts === 'object') {
+    Object.values(accounts).forEach(acc => {
+      if (acc.nextAction && acc.nextActionDate) {
+        const nad = new Date(acc.nextActionDate);
+        if (nad < now) overdue++;
+      }
+    });
+  }
+  document.getElementById('statOverdue').textContent = overdue;
+
+  // Next Run — just show first planned run
+  const runs = loadRuns();
+  const planned = runs.find(r => r.status === 'Planned' || r.status === 'Submitted' || r.status === 'Confirmed');
+  const nextEl = document.getElementById('nextRunContent');
+  if (planned) {
+    nextEl.innerHTML = '<div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;">' + planned.name + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);">' + planned.region + ' &mdash; ' + planned.accounts + ' accounts</div>' +
+      '<span class="badge ' + STATUS_CLASS[planned.status] + '" style="margin-top:8px;cursor:default;">' + planned.status + '</span>';
+  } else {
+    nextEl.innerHTML = '<p style="color:var(--green);font-size:13px;font-weight:600;">All runs completed!</p>';
+  }
+
+  // Pipeline Health
+  const phEl = document.getElementById('pipelineHealthContent');
+  if (deals.length > 0) {
+    let total = 0, weighted = 0;
+    deals.forEach(d => {
+      const v = parseFloat(d.value) || 0;
+      const p = parseFloat(d.probability) || 0;
+      total += v;
+      weighted += v * (p / 100);
+    });
+    phEl.innerHTML = '<div style="display:flex;gap:24px;">' +
+      '<div><div style="font-size:22px;font-weight:800;color:var(--sf-blue);">$' + total.toLocaleString() + '</div><div style="font-size:11px;color:var(--muted);">Total Pipeline</div></div>' +
+      '<div><div style="font-size:22px;font-weight:800;color:var(--green);">$' + Math.round(weighted).toLocaleString() + '</div><div style="font-size:11px;color:var(--muted);">Weighted</div></div>' +
+      '</div>';
+  } else {
+    phEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">No pipeline data. <a href="pipeline.html" style="color:var(--sf-blue);">Add deals</a></p>';
+  }
+
+  // Recent Activity
+  const raEl = document.getElementById('recentActivityContent');
+  if (typeof accounts === 'object') {
+    const entries = [];
+    Object.entries(accounts).forEach(([key, acc]) => {
+      if (acc.lastVisit) {
+        entries.push({ name: acc.name || key, date: acc.lastVisit, note: acc.lastNote || 'Visit logged' });
+      }
+    });
+    entries.sort((a,b) => new Date(b.date) - new Date(a.date));
+    const top5 = entries.slice(0, 5);
+    if (top5.length > 0) {
+      raEl.innerHTML = top5.map(e =>
+        '<div class="activity-item"><div class="activity-dot"></div><div><div class="activity-text"><strong>' +
+        escHtml(e.name) + '</strong> &mdash; ' + escHtml(e.note) + '</div><div class="activity-time">' + escHtml(e.date) + '</div></div></div>'
+      ).join('');
+    } else {
+      raEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">No recent activity recorded.</p>';
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RUN SCHEDULER
+═══════════════════════════════════════════ */
+function renderRuns() {
+  const runs = loadRuns();
+  const tbody = document.getElementById('runsBody');
+  tbody.innerHTML = runs.map((r, i) => {
+    const sfLink = r.sf ? '<a href="' + escHtml(r.sf) + '" target="_blank" style="color:var(--sf-blue);font-size:11px;">Open</a>' : '<span style="color:var(--muted);font-size:11px;">—</span>';
+    return '<tr>' +
+      '<td style="color:var(--muted);font-weight:700;">' + r.id + '</td>' +
+      '<td style="font-weight:600;color:#fff;">' + escHtml(r.name) + '</td>' +
+      '<td style="color:var(--muted);">' + escHtml(r.region) + '</td>' +
+      '<td style="text-align:center;">' + r.accounts + '</td>' +
+      '<td><span class="badge ' + STATUS_CLASS[r.status] + '" data-run-idx="' + i + '">' + r.status + '</span></td>' +
+      '<td>' + sfLink + '</td>' +
+      '<td><input type="text" class="editable-note" value="' + escAttr(r.notes) + '" data-note-idx="' + i + '" placeholder="Add note..."></td>' +
+      '</tr>';
+  }).join('');
+
+  // Status cycling
+  tbody.querySelectorAll('.badge').forEach(badge => {
+    badge.addEventListener('click', function() {
+      const idx = parseInt(this.getAttribute('data-run-idx'));
+      const runs = loadRuns();
+      const cur = STATUS_ORDER.indexOf(runs[idx].status);
+      runs[idx].status = STATUS_ORDER[(cur + 1) % STATUS_ORDER.length];
+      saveRuns(runs);
+      renderRuns();
+      renderDashboard();
+    });
+  });
+
+  // Notes editing
+  tbody.querySelectorAll('.editable-note').forEach(input => {
+    input.addEventListener('change', function() {
+      const idx = parseInt(this.getAttribute('data-note-idx'));
+      const runs = loadRuns();
+      runs[idx].notes = this.value;
+      saveRuns(runs);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   OBJECTIVES
+═══════════════════════════════════════════ */
+function renderObjectives() {
+  const obj = loadObjectives();
+  const now = new Date();
+  const currentQ = 'Q' + (Math.floor(now.getMonth() / 3) + 1);
+
+  const tabsEl = document.getElementById('qTabs');
+  const panelsEl = document.getElementById('qPanels');
+
+  tabsEl.innerHTML = '';
+  panelsEl.innerHTML = '';
+
+  ['Q1','Q2','Q3','Q4'].forEach(q => {
+    const isActive = q === currentQ;
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (isActive ? ' active' : '');
+    btn.textContent = q;
+    btn.setAttribute('data-q', q);
+    tabsEl.appendChild(btn);
+
+    const data = obj[q] || { revenue:'', visits:'', newAccounts:'', initiatives:'', notes:'' };
+    const panel = document.createElement('div');
+    panel.className = 'tab-panel' + (isActive ? ' active' : '');
+    panel.id = 'panel-' + q;
+    panel.innerHTML =
+      '<div class="card">' +
+      '<h3>' + q + ' Objectives</h3>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">' +
+        '<div class="form-group"><label>Revenue Target ($)</label><input type="text" data-q="'+q+'" data-field="revenue" value="'+escAttr(data.revenue)+'" placeholder="e.g. 500000"></div>' +
+        '<div class="form-group"><label>Visits Target (#)</label><input type="text" data-q="'+q+'" data-field="visits" value="'+escAttr(data.visits)+'" placeholder="e.g. 80"></div>' +
+        '<div class="form-group"><label>New Accounts Target (#)</label><input type="text" data-q="'+q+'" data-field="newAccounts" value="'+escAttr(data.newAccounts)+'" placeholder="e.g. 10"></div>' +
+      '</div>' +
+      '<div class="form-group"><label>Key Initiatives</label><textarea data-q="'+q+'" data-field="initiatives" placeholder="What are the big moves this quarter?">' + escHtml(data.initiatives) + '</textarea></div>' +
+      '<div class="form-group"><label>Progress Notes</label><textarea data-q="'+q+'" data-field="notes" placeholder="Track your progress here...">' + escHtml(data.notes) + '</textarea></div>' +
+      '</div>';
+    panelsEl.appendChild(panel);
+  });
+
+  // Tab switching
+  tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      tabsEl.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      panelsEl.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById('panel-' + this.getAttribute('data-q')).classList.add('active');
+    });
+  });
+
+  // Auto-save
+  panelsEl.querySelectorAll('input, textarea').forEach(el => {
+    el.addEventListener('input', function() {
+      const obj = loadObjectives();
+      const q = this.getAttribute('data-q');
+      const field = this.getAttribute('data-field');
+      if (!obj[q]) obj[q] = {};
+      obj[q][field] = this.value;
+      saveObjectives(obj);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PIPELINE
+═══════════════════════════════════════════ */
+function renderPipeline() {
+  const deals = loadFelixDeals();
+  const el = document.getElementById('pipelineContent');
+
+  if (!deals || deals.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128200;</div><p>No pipeline data yet — add deals in Pipeline tool</p><a href="pipeline.html">Open Pipeline &rarr;</a></div>';
+    return;
+  }
+
+  let total = 0, weighted = 0;
+  const stages = {};
+  deals.forEach(d => {
+    const v = parseFloat(d.value) || 0;
+    const p = parseFloat(d.probability) || 0;
+    total += v;
+    weighted += v * (p / 100);
+    const s = d.stage || 'Unknown';
+    stages[s] = (stages[s] || 0) + 1;
+  });
+
+  let html = '<div class="pipeline-summary">' +
+    '<div class="stat-card blue"><div class="stat-val">$' + total.toLocaleString() + '</div><div class="stat-label">Total Pipeline</div></div>' +
+    '<div class="stat-card green"><div class="stat-val">$' + Math.round(weighted).toLocaleString() + '</div><div class="stat-label">Weighted Pipeline</div></div>' +
+    '<div class="stat-card"><div class="stat-val">' + deals.length + '</div><div class="stat-label">Total Deals</div></div>' +
+    '</div>';
+
+  html += '<div class="card"><h3>Deals by Stage</h3><div style="display:flex;gap:12px;flex-wrap:wrap;">';
+  Object.entries(stages).forEach(([stage, count]) => {
+    html += '<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">' +
+      '<div style="font-size:18px;font-weight:800;color:#fff;">' + count + '</div>' +
+      '<div style="font-size:10px;color:var(--muted);text-transform:uppercase;">' + escHtml(stage) + '</div></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>All Deals</h3><div class="tbl-wrap"><table><thead><tr>' +
+    '<th>Deal</th><th>Account</th><th>Value</th><th>Stage</th><th>Close Date</th><th>Probability</th>' +
+    '</tr></thead><tbody>';
+  deals.forEach(d => {
+    html += '<tr>' +
+      '<td style="font-weight:600;color:#fff;">' + escHtml(d.name || d.deal || '—') + '</td>' +
+      '<td>' + escHtml(d.account || '—') + '</td>' +
+      '<td style="color:var(--green);font-weight:600;">$' + (parseFloat(d.value) || 0).toLocaleString() + '</td>' +
+      '<td>' + escHtml(d.stage || '—') + '</td>' +
+      '<td style="color:var(--muted);">' + escHtml(d.closeDate || d.close || '—') + '</td>' +
+      '<td style="color:var(--muted);">' + (d.probability || '—') + '%</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  el.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════
+   SCRIPTS & AUTOMATION
+═══════════════════════════════════════════ */
+function renderScripts() {
+  const scripts = [
+    {
+      name: 'sf_scout.js',
+      desc: 'Browser automation for Salesforce login and data extraction',
+      cmd: 'cd Team/scripts && node sf_scout.js',
+      flags: null
+    },
+    {
+      name: 'sf_build_runs.js',
+      desc: 'Create 340+ events across 26 runs in Salesforce',
+      cmd: 'cd Team/scripts && node sf_build_runs.js',
+      flags: '<code>--dry</code> (dry run) &nbsp; <code>--run N</code> (specific run) &nbsp; <code>--fields</code> (show fields)'
+    },
+    {
+      name: 'sf_save_session.js',
+      desc: 'Save Salesforce session for API access',
+      cmd: 'cd Team/scripts && node sf_save_session.js',
+      flags: null
+    },
+    {
+      name: 'sf_get_account_ids.js',
+      desc: 'Fetch account IDs from Salesforce',
+      cmd: 'cd Team/scripts && node sf_get_account_ids.js',
+      flags: null
+    },
+    {
+      name: 'generate_ics.js',
+      desc: 'Generate ICS calendar files for Outlook',
+      cmd: 'cd Team/scripts && node generate_ics.js',
+      flags: null
+    }
+  ];
+
+  document.getElementById('scriptsContent').innerHTML = scripts.map(s => {
+    let html = '<div class="script-card">' +
+      '<h4>' + escHtml(s.name) + '</h4>' +
+      '<div class="script-desc">' + escHtml(s.desc) + '</div>' +
+      '<div class="code-block"><code>' + escHtml(s.cmd) + '</code><button class="copy-btn" data-cmd="' + escAttr(s.cmd) + '">Copy</button></div>';
+    if (s.flags) html += '<div class="flags">Flags: ' + s.flags + '</div>';
+    html += '<div class="status-ready">&#9679; Ready to Run</div></div>';
+    return html;
+  }).join('');
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const cmd = this.getAttribute('data-cmd');
+      navigator.clipboard.writeText(cmd).then(() => {
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy'; }, 1500);
+      }).catch(() => {
+        // Fallback for file:// protocol
+        const ta = document.createElement('textarea');
+        ta.value = cmd;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy'; }, 1500);
+      });
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   QUICK LINKS
+═══════════════════════════════════════════ */
+function renderLinks() {
+  const sfBase = 'https://ttibrandsanz.lightning.force.com/lightning/o/';
+  const links = [
+    { icon:'&#128202;', title:'Dashboard', url: sfBase + 'Dashboard/home', type:'sf' },
+    { icon:'&#127970;', title:'Accounts', url: sfBase + 'Account/list', type:'sf' },
+    { icon:'&#128197;', title:'Events', url: sfBase + 'Event/list', type:'sf' },
+    { icon:'&#128176;', title:'Opportunities', url: sfBase + 'Opportunity/list', type:'sf' },
+    { icon:'&#9745;', title:'Tasks', url: sfBase + 'Task/list', type:'sf' },
+    { icon:'&#128203;', title:'Reports', url: sfBase + 'Report/list', type:'sf' },
+    { icon:'&#128197;', title:'Sales Runsheet Builder', url:'salesforce_calendar.html', type:'internal' },
+    { icon:'&#128200;', title:'Pipeline — Felix', url:'pipeline.html', type:'internal' }
+  ];
+
+  document.getElementById('linksGrid').innerHTML = links.map(l => {
+    const cls = l.type === 'internal' ? 'link-card internal' : 'link-card';
+    const target = l.type === 'sf' ? ' target="_blank" rel="noopener"' : '';
+    return '<a class="' + cls + '" href="' + l.url + '"' + target + '>' +
+      '<div class="link-icon">' + l.icon + '</div>' +
+      '<div class="link-title">' + escHtml(l.title) + '</div>' +
+      '<div class="link-url">' + escHtml(l.type === 'sf' ? 'Salesforce Lightning' : l.url) + '</div>' +
+      '</a>';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function escHtml(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+renderDashboard();
+renderRuns();
+renderObjectives();
+renderPipeline();
+renderScripts();
+renderLinks();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penn — Prompt Architect</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+  header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+  header .sub { font-size: 13px; color: #555; margin-top: 3px; }
+  .back-link { font-size: 13px; color: #4f6ef7; text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 30px 20px; }
+
+  /* Category tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 8px; border: 1px solid #2a2d3a; background: #1a1d27; color: #888; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .tab:hover { border-color: #4f6ef7; color: #ccc; }
+  .tab.active { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+
+  /* Template grid */
+  .template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .template-btn { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 16px; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .template-btn:hover { border-color: #4f6ef7; background: #1e2135; }
+  .template-btn.active { border-color: #4f6ef7; background: #1e2135; }
+  .template-btn .t-icon { font-size: 18px; margin-bottom: 6px; }
+  .template-btn .t-name { font-size: 13px; font-weight: 700; color: #ccc; }
+  .template-btn .t-desc { font-size: 11px; color: #555; margin-top: 3px; line-height: 1.4; }
+
+  /* Builder form */
+  .builder { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 24px; margin-bottom: 20px; display: none; }
+  .builder.active { display: block; }
+  .builder-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 18px; }
+
+  .field-row { margin-bottom: 16px; }
+  .field-row label { display: block; font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .field-row input, .field-row textarea, .field-row select {
+    width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px;
+    padding: 10px 14px; color: #e8e8e8; font-size: 14px; font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .field-row input:focus, .field-row textarea:focus, .field-row select:focus {
+    outline: none; border-color: #4f6ef7;
+  }
+  .field-row textarea { resize: vertical; min-height: 80px; }
+  .field-row select option { background: #1a1d27; }
+
+  .field-hint { font-size: 11px; color: #444; margin-top: 4px; }
+
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .fields-grid { grid-template-columns: 1fr; } }
+
+  /* Output */
+  .output-section { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 24px; display: none; }
+  .output-section.visible { display: block; }
+  .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .output-header span { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn { padding: 8px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: #4f6ef7; color: #fff; }
+  .btn-primary:hover { background: #3d5ce0; }
+  .btn-secondary { background: #1a1d27; border: 1px solid #2a2d3a; color: #888; }
+  .btn-secondary:hover { border-color: #4f6ef7; color: #ccc; }
+  .btn-green { background: #27ae60; color: #fff; }
+  .btn-green:hover { background: #219a52; }
+  .btn-green.copied { background: #1a7a42; }
+
+  .output-box {
+    background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px;
+    padding: 16px; font-size: 13px; color: #ccc; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-word; min-height: 120px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .build-btn-wrap { margin-top: 18px; }
+
+  /* Saved prompts */
+  .saved-section { margin-top: 30px; }
+  .saved-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .saved-header span { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1px; }
+  .saved-list { display: flex; flex-direction: column; gap: 8px; }
+  .saved-item { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .saved-item-body { flex: 1; min-width: 0; }
+  .saved-item-label { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 4px; }
+  .saved-item-preview { font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saved-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: none; border: 1px solid #2a2d3a; border-radius: 6px; padding: 5px 10px; font-size: 11px; color: #666; cursor: pointer; }
+  .icon-btn:hover { border-color: #4f6ef7; color: #ccc; }
+  .icon-btn.del:hover { border-color: #e74c3c; color: #e74c3c; }
+
+  .empty-state { text-align: center; padding: 30px; color: #333; font-size: 13px; }
+
+  /* Favourites star on template cards */
+  .template-btn { position: relative; }
+  .fav-star { position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 16px; cursor: pointer; color: #333; transition: color 0.15s; z-index: 2; padding: 0; line-height: 1; }
+  .fav-star:hover { color: #f39c12; }
+  .fav-star.favourited { color: #f39c12; }
+
+  /* Character / token count */
+  .output-stats { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: #555; }
+  .output-stats span { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* History section */
+  .history-section { margin-top: 30px; }
+  .history-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .history-header span { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 1px; }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .history-item-body { flex: 1; min-width: 0; }
+  .history-item-label { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 4px; }
+  .history-item-preview { font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* Section tabs (Saved / History) */
+  .section-tabs { display: flex; gap: 8px; margin-bottom: 18px; margin-top: 30px; }
+  .section-tab { padding: 8px 18px; border-radius: 8px; border: 1px solid #2a2d3a; background: #1a1d27; color: #888; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .section-tab:hover { border-color: #4f6ef7; color: #ccc; }
+  .section-tab.active { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Penn — Prompt Architect</h1>
+    <div class="sub">Build sharp prompts for Claude, image AI, and every tool in your stack</div>
+  </div>
+  <a class="back-link" href="home.html">← Home</a>
+</header>
+
+<div class="container">
+
+  <!-- Category Tabs -->
+  <div class="tabs">
+    <div class="tab" onclick="setCategory('favourites')" id="tab-favourites">★ Favourites</div>
+    <div class="tab active" onclick="setCategory('milwaukee')">🔴 Milwaukee</div>
+    <div class="tab" onclick="setCategory('research')">🔍 Research</div>
+    <div class="tab" onclick="setCategory('writing')">✍️ Writing</div>
+    <div class="tab" onclick="setCategory('career')">🎯 Career</div>
+    <div class="tab" onclick="setCategory('image')">🖼️ Image / Visual</div>
+    <div class="tab" onclick="setCategory('salesforce')">☁️ Salesforce</div>
+    <div class="tab" onclick="setCategory('claudecode')">🤖 Claude Code</div>
+    <div class="tab" onclick="setCategory('custom')">⚡ Custom</div>
+  </div>
+
+  <!-- Template Grids (one per category) -->
+  <div id="templates-favourites" class="template-grid" style="display:none"></div>
+
+  <div id="templates-milwaukee" class="template-grid">
+    <div class="template-btn active" onclick="setTemplate('mke_precall')"><div class="t-icon">📋</div><div class="t-name">Pre-Call Brief</div><div class="t-desc">Full account intel before a visit</div></div>
+    <div class="template-btn" onclick="setTemplate('mke_email')"><div class="t-icon">✉️</div><div class="t-name">Follow-Up Email</div><div class="t-desc">Post-visit or post-call email</div></div>
+    <div class="template-btn" onclick="setTemplate('mke_product')"><div class="t-icon">🔧</div><div class="t-name">Product Rec</div><div class="t-desc">Right tool for a customer's job</div></div>
+    <div class="template-btn" onclick="setTemplate('mke_visit_prep')"><div class="t-icon">🎯</div><div class="t-name">Visit Prep</div><div class="t-desc">Customer + contact → brief, objective, outcome</div></div>
+    <div class="template-btn" onclick="setTemplate('mke_objection')"><div class="t-icon">🛡️</div><div class="t-name">Objection Handler</div><div class="t-desc">Counter a pricing or brand objection</div></div>
+    <div class="template-btn" onclick="setTemplate('mke_proposal')"><div class="t-icon">📑</div><div class="t-name">Site Proposal</div><div class="t-desc">Milwaukee program proposal for a site</div></div>
+  </div>
+
+  <div id="templates-research" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('res_account')"><div class="t-icon">🏢</div><div class="t-name">Account Intel</div><div class="t-desc">Deep dive on a company or site</div></div>
+    <div class="template-btn" onclick="setTemplate('res_mine')"><div class="t-icon">⛏️</div><div class="t-name">Mine Site Research</div><div class="t-desc">Mine profile, operator, tool needs</div></div>
+    <div class="template-btn" onclick="setTemplate('res_contact')"><div class="t-icon">👤</div><div class="t-name">Contact Discovery</div><div class="t-desc">Find procurement contacts at a company</div></div>
+    <div class="template-btn" onclick="setTemplate('res_market')"><div class="t-icon">📊</div><div class="t-name">Market Research</div><div class="t-desc">Industry trends and opportunity mapping</div></div>
+  </div>
+
+  <div id="templates-writing" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('wri_linkedin')"><div class="t-icon">📢</div><div class="t-name">LinkedIn Post</div><div class="t-desc">Thought leadership post in Brock's voice</div></div>
+    <div class="template-btn" onclick="setTemplate('wri_email')"><div class="t-icon">✉️</div><div class="t-name">Cold Email</div><div class="t-desc">First-touch outreach to a new contact</div></div>
+    <div class="template-btn" onclick="setTemplate('wri_report')"><div class="t-icon">📄</div><div class="t-name">Summary Report</div><div class="t-desc">Summarise a meeting, doc, or dataset</div></div>
+    <div class="template-btn" onclick="setTemplate('wri_talk')"><div class="t-icon">🎙️</div><div class="t-name">Talk Outline</div><div class="t-desc">Structure a JW public talk</div></div>
+  </div>
+
+  <div id="templates-career" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('car_coverletter')"><div class="t-icon">✍️</div><div class="t-name">Cover Letter</div><div class="t-desc">Tailored cover letter for a specific role</div></div>
+    <div class="template-btn" onclick="setTemplate('car_interview')"><div class="t-icon">🎤</div><div class="t-name">Interview Prep</div><div class="t-desc">STAR answers for likely questions</div></div>
+    <div class="template-btn" onclick="setTemplate('car_resume')"><div class="t-icon">📄</div><div class="t-name">Resume Tweak</div><div class="t-desc">Tailor resume bullets for a specific role</div></div>
+    <div class="template-btn" onclick="setTemplate('car_salary')"><div class="t-icon">💰</div><div class="t-name">Salary Research</div><div class="t-desc">Market rate for a role in a sector</div></div>
+  </div>
+
+  <div id="templates-image" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('img_drone')"><div class="t-icon">🚁</div><div class="t-name">Drone / Aerial Shot</div><div class="t-desc">Prompt for aerial photography or video</div></div>
+    <div class="template-btn" onclick="setTemplate('img_product')"><div class="t-icon">🔧</div><div class="t-name">Product Shot</div><div class="t-desc">Milwaukee tool in a work environment</div></div>
+    <div class="template-btn" onclick="setTemplate('img_linkedin')"><div class="t-icon">🖼️</div><div class="t-name">LinkedIn Banner</div><div class="t-desc">Professional profile or header image</div></div>
+    <div class="template-btn" onclick="setTemplate('img_report')"><div class="t-icon">📊</div><div class="t-name">Report Cover</div><div class="t-desc">Visual for a client deliverable</div></div>
+  </div>
+
+  <div id="templates-salesforce" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('sf_update')"><div class="t-icon">☁️</div><div class="t-name">Activity Note</div><div class="t-desc">Salesforce visit/call activity note</div></div>
+    <div class="template-btn" onclick="setTemplate('sf_account_research')"><div class="t-icon">🏢</div><div class="t-name">Account Research</div><div class="t-desc">Deep dive for CRM enrichment</div></div>
+    <div class="template-btn" onclick="setTemplate('sf_run_plan')"><div class="t-icon">🗺️</div><div class="t-name">Run Planning</div><div class="t-desc">Plan a multi-stop sales run</div></div>
+  </div>
+
+  <div id="templates-claudecode" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('cc_team')"><div class="t-icon">🤖</div><div class="t-name">Team Member Task</div><div class="t-desc">Instruct a team member in Claude Code</div></div>
+  </div>
+
+  <div id="templates-custom" class="template-grid" style="display:none">
+    <div class="template-btn active" onclick="setTemplate('cus_freeform')"><div class="t-icon">⚡</div><div class="t-name">Free Build</div><div class="t-desc">Describe what you need, Penn structures it</div></div>
+    <div class="template-btn" onclick="setTemplate('cus_persona')"><div class="t-icon">🎭</div><div class="t-name">Set a Persona</div><div class="t-desc">Give Claude a role and context</div></div>
+    <div class="template-btn" onclick="setTemplate('cus_chain')"><div class="t-icon">🔗</div><div class="t-name">Chain of Steps</div><div class="t-desc">Multi-step task with clear instructions</div></div>
+  </div>
+
+  <!-- Builder Forms -->
+  <div id="builder" class="builder active">
+    <div class="builder-title" id="builder-title">Pre-Call Brief</div>
+    <div id="builder-fields"></div>
+    <div class="build-btn-wrap">
+      <button class="btn btn-primary" onclick="buildPrompt()">Build Prompt →</button>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div id="output-section" class="output-section">
+    <div class="output-header">
+      <span>Your Prompt</span>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="savePrompt()">Save</button>
+        <button class="btn btn-green" id="copy-btn" onclick="copyPrompt()">Copy to Clipboard</button>
+      </div>
+    </div>
+    <div class="output-box" id="output-box"></div>
+    <div class="output-stats" id="output-stats" style="display:none;">
+      <span id="char-count">0 characters</span>
+      <span>·</span>
+      <span id="token-count">~0 tokens</span>
+    </div>
+  </div>
+
+  <!-- Section Tabs: Saved / History -->
+  <div class="section-tabs">
+    <div class="section-tab active" onclick="setSectionTab('saved')">Saved Prompts</div>
+    <div class="section-tab" onclick="setSectionTab('history')">History</div>
+  </div>
+
+  <!-- Saved Prompts -->
+  <div id="panel-saved" class="section-panel active">
+    <div class="saved-header">
+      <span>Saved Prompts</span>
+      <button class="btn btn-secondary" onclick="clearSaved()" style="padding:5px 12px;font-size:11px;">Clear All</button>
+    </div>
+    <div id="saved-list" class="saved-list"></div>
+  </div>
+
+  <!-- History Panel -->
+  <div id="panel-history" class="section-panel">
+    <div class="history-header">
+      <span>Prompt History</span>
+      <button class="btn btn-secondary" onclick="clearHistory()" style="padding:5px 12px;font-size:11px;">Clear All</button>
+    </div>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Template definitions ──────────────────────────────────────────────────────
+const templates = {
+
+  mke_precall: {
+    title: 'Pre-Call Brief',
+    fields: [
+      { id: 'company', label: 'Company Name', type: 'input', placeholder: 'e.g. Oaky Creek Coal' },
+      { id: 'location', label: 'Location / Cluster', type: 'input', placeholder: 'e.g. Moranbah, Cluster 11' },
+      { id: 'industry', label: 'Industry / Trade', type: 'input', placeholder: 'e.g. Coal mining, underground' },
+      { id: 'contact', label: 'Contact Name & Role', type: 'input', placeholder: 'e.g. Dave Simmons, Site Procurement' },
+      { id: 'context', label: 'What I already know', type: 'textarea', placeholder: 'e.g. Last visited Jan 2025, uses Dewalt currently, interested in PACKOUT...' },
+      { id: 'goal', label: 'Goal of this visit', type: 'input', placeholder: 'e.g. Close PACKOUT trial, introduce M18 power pack deal' },
+    ],
+    build: (v) => `You are Marco, a senior mining sales specialist. Build a pre-call brief for the following account.
+
+ACCOUNT: ${v.company}
+LOCATION: ${v.location}
+INDUSTRY: ${v.industry}
+CONTACT: ${v.contact}
+WHAT I KNOW: ${v.context || 'No prior intel'}
+GOAL OF VISIT: ${v.goal}
+
+Produce a brief that includes:
+1. Company overview (2–3 sentences — what they do, scale, relevance to Milwaukee)
+2. Likely tool needs based on their trade and industry
+3. Key talking points and conversation starters for ${v.contact || 'the contact'}
+4. Recommended Milwaukee products to lead with (SKU + reason)
+5. Any objections to prepare for
+6. A suggested opening line for the visit
+
+Keep it tight and actionable — this is a field sales brief, not a report.`
+  },
+
+  mke_email: {
+    title: 'Follow-Up Email',
+    fields: [
+      { id: 'contact', label: 'Contact Name', type: 'input', placeholder: 'e.g. Jess Allen' },
+      { id: 'company', label: 'Company', type: 'input', placeholder: 'e.g. Thiess, Lake Vermont Mine' },
+      { id: 'what_happened', label: 'What happened in the visit/call', type: 'textarea', placeholder: 'e.g. Showed M18 impact wrench, she was interested but needed to check budget...' },
+      { id: 'next_step', label: 'Desired next step', type: 'input', placeholder: 'e.g. Send quote, book demo, confirm order' },
+      { id: 'tone', label: 'Tone', type: 'select', options: ['Professional & warm', 'Direct & brief', 'Relationship-building', 'Urgent follow-up'] },
+    ],
+    build: (v) => `You are Marco, writing a follow-up email on behalf of Brock Giumelli, Milwaukee Tool Australia BDM for QLD.
+
+RECIPIENT: ${v.contact}, ${v.company}
+WHAT HAPPENED: ${v.what_happened}
+NEXT STEP: ${v.next_step}
+TONE: ${v.tone}
+
+Write a follow-up email that:
+- Opens with a brief reference to the conversation (no fluff)
+- Confirms any commitments made
+- Moves toward the next step clearly
+- Closes with a specific call to action
+- Is 150 words or less
+- Sounds like a real person, not a template
+
+Subject line included.`
+  },
+
+  mke_product: {
+    title: 'Product Recommendation',
+    fields: [
+      { id: 'trade', label: 'Trade / Application', type: 'input', placeholder: 'e.g. Underground mining, concrete cutting, HVAC' },
+      { id: 'current', label: 'What they currently use', type: 'input', placeholder: 'e.g. Dewalt 20V, Makita 18V, pneumatic tools' },
+      { id: 'pain', label: 'Pain point or need', type: 'textarea', placeholder: 'e.g. Batteries dying on shift, need more torque, want ONE system for all tools...' },
+      { id: 'budget', label: 'Budget or scale', type: 'input', placeholder: 'e.g. ~$5K, open, 10 tools for a crew of 8' },
+    ],
+    build: (v) => `You are Max, Milwaukee Tool product specialist. Recommend the ideal Milwaukee solution for this customer.
+
+TRADE / APPLICATION: ${v.trade}
+CURRENTLY USING: ${v.current}
+PAIN POINT / NEED: ${v.pain}
+BUDGET / SCALE: ${v.budget || 'Not specified'}
+
+Provide:
+1. Top 3 recommended Milwaukee products (SKU, name, why it fits)
+2. The ONE product to lead with and the key selling point
+3. The battery/platform recommendation (M18 FUEL, M12, FORGE, etc.)
+4. One comparison point vs their current brand if applicable
+5. A one-line pitch Brock can use on-site
+
+Be specific with SKUs. No fluff.`
+  },
+
+  mke_visit_prep: {
+    title: 'Visit Prep',
+    fields: [
+      { id: 'customer', label: 'Customer / Company Name', type: 'input', placeholder: 'e.g. Thiess — Lake Vermont Mine' },
+      { id: 'contact', label: 'Contact Name', type: 'input', placeholder: 'e.g. Dave Simmons' },
+      { id: 'contact_role', label: 'Contact Role (if known)', type: 'input', placeholder: 'e.g. Site Procurement Manager' },
+      { id: 'notes', label: 'Anything else I know (optional)', type: 'textarea', placeholder: 'e.g. Last visited 3 months ago, they use Makita, interested in PACKOUT...' },
+    ],
+    build: (v) => `You are Marco, senior sales intelligence analyst for Brock Giumelli, Milwaukee Tool Australia BDM for QLD Mining & Resources.
+
+CUSTOMER: ${v.customer}
+CONTACT: ${v.contact}${v.contact_role ? ' — ' + v.contact_role : ''}
+${v.notes ? 'ADDITIONAL CONTEXT: ' + v.notes : ''}
+
+Using everything you can find or infer about this customer and contact, produce three sections:
+
+## 1. BRIEF
+- Who is ${v.customer}? (what they do, size, QLD operations, relevance to Milwaukee)
+- Who is ${v.contact}? (likely role in tool purchasing decisions, seniority, what they care about)
+- Current tool landscape — what brands/platforms are likely on-site
+- Any recent news, expansions, contract wins, or changes
+
+## 2. OBJECTIVE
+Based on the brief, define ONE clear objective for Brock's next interaction with ${v.contact} at ${v.customer}. The objective should be:
+- Specific and achievable in a single visit or call
+- Tied to a real opportunity (not just "build rapport")
+- Framed as: "Get [person] to [action] by [method]"
+
+## 3. DESIRED OUTCOME
+Define the ideal outcome from this interaction:
+- What does success look like after this visit/call?
+- What should Brock walk away with? (e.g. a trial commitment, a quote request, a referral to the decision maker, a follow-up meeting booked)
+- What's the next action if the outcome is achieved?
+
+Be specific to ${v.customer} and ${v.contact}. No generic sales advice. This is field intelligence for a real visit.`
+  },
+
+  mke_objection: {
+    title: 'Objection Handler',
+    fields: [
+      { id: 'objection', label: 'The objection', type: 'textarea', placeholder: 'e.g. "Your tools are too expensive compared to Dewalt" or "We\'re locked in with Makita on this site"' },
+      { id: 'context', label: 'Context (trade, customer type)', type: 'input', placeholder: 'e.g. Mining contractor, electrician, civil crew' },
+    ],
+    build: (v) => `You are Max, Milwaukee Tool product specialist. Help Brock Giumelli handle this sales objection.
+
+OBJECTION: "${v.objection}"
+CUSTOMER CONTEXT: ${v.context || 'General trades customer'}
+
+Provide:
+1. Why this objection comes up (understand where they're coming from)
+2. A direct, confident response (2–3 sentences max — what Brock should say)
+3. A supporting proof point or stat if relevant
+4. A question Brock can ask to keep the conversation moving
+5. If it's a price objection: the TCO (total cost of ownership) angle to use
+
+Keep it conversational — this is what Brock says out loud, not a written response.`
+  },
+
+  mke_proposal: {
+    title: 'Site Proposal',
+    fields: [
+      { id: 'site', label: 'Site / Company Name', type: 'input', placeholder: 'e.g. BHP Mitsubishi Alliance, Caval Ridge' },
+      { id: 'scope', label: 'What you\'re proposing', type: 'textarea', placeholder: 'e.g. Full M18 FUEL transition for 3 crews, PACKOUT storage system, battery hire programme...' },
+      { id: 'contact', label: 'Decision maker', type: 'input', placeholder: 'e.g. Site Procurement Manager' },
+      { id: 'value', label: 'Key value to them', type: 'input', placeholder: 'e.g. One platform, warranty coverage, local service support' },
+    ],
+    build: (v) => `You are Marco, building a site proposal on behalf of Brock Giumelli at Milwaukee Tool Australia.
+
+SITE: ${v.site}
+PROPOSAL SCOPE: ${v.scope}
+DECISION MAKER: ${v.contact || 'Site Procurement'}
+KEY VALUE PROPOSITION: ${v.value}
+
+Write a concise site proposal (1 page equivalent) with:
+1. Opening paragraph — why Milwaukee for this site (2–3 sentences)
+2. Proposed solution — what's being offered, structured clearly
+3. Key benefits (3 bullet points, site-specific)
+4. Service and support coverage (QLD BDM, warranty, TTI service network)
+5. Proposed next step / call to action
+
+Tone: professional, confident, not salesy. This is a B2B mining/industrial audience.`
+  },
+
+  res_account: {
+    title: 'Account Intelligence',
+    fields: [
+      { id: 'company', label: 'Company Name', type: 'input', placeholder: 'e.g. ORICA Australia' },
+      { id: 'location', label: 'Location / Region', type: 'input', placeholder: 'e.g. Gladstone QLD' },
+      { id: 'focus', label: 'What I need to know', type: 'textarea', placeholder: 'e.g. Who buys tools, how big is the site, what trades are on-site...' },
+    ],
+    build: (v) => `You are Rex, mining sector research analyst. Build an account intelligence brief.
+
+COMPANY: ${v.company}
+LOCATION: ${v.location}
+FOCUS AREAS: ${v.focus || 'General overview — size, industry, tool needs, key contacts'}
+
+Research and provide:
+1. Company overview (what they do, scale, QLD footprint)
+2. Site operations relevant to tools (what trades are on-site, what equipment is used)
+3. Likely Milwaukee product categories they'd need
+4. Procurement structure — who buys tools (direct, through retailer, site manager, procurement dept)
+5. Any known Milwaukee presence or competitor relationships
+6. Suggested approach for Brock to get a meeting
+
+Flag anything you're not certain about.`
+  },
+
+  res_mine: {
+    title: 'Mine Site Research',
+    fields: [
+      { id: 'mine', label: 'Mine Name', type: 'input', placeholder: 'e.g. Moranbah North Mine' },
+      { id: 'operator', label: 'Operator / Company', type: 'input', placeholder: 'e.g. Anglo American' },
+      { id: 'commodity', label: 'Commodity', type: 'input', placeholder: 'e.g. Metallurgical coal, copper, gold' },
+    ],
+    build: (v) => `You are Rex, mining sector research analyst. Research this mine site for Milwaukee Tool sales intelligence.
+
+MINE: ${v.mine}
+OPERATOR: ${v.operator}
+COMMODITY: ${v.commodity}
+
+Provide:
+1. Mine overview (location, size, active/expansion status)
+2. Workforce size and contractor profile (who works there)
+3. Underground vs surface operations (affects tool needs)
+4. Key trade categories on-site (electrical, mechanical, civil, etc.)
+5. Procurement pathway — does the operator buy direct, through a preferred retailer, or via contractor?
+6. Nearest Milwaukee retailer(s) and their relationship to the site
+7. Opportunity rating: High / Medium / Low — and why
+
+Keep it factual. Note confidence level where uncertain.`
+  },
+
+  res_contact: {
+    title: 'Contact Discovery',
+    fields: [
+      { id: 'company', label: 'Company', type: 'input', placeholder: 'e.g. Thiess Pty Ltd' },
+      { id: 'role', label: 'Role type I\'m looking for', type: 'input', placeholder: 'e.g. Site Procurement, Workshop Manager, Fleet Manager' },
+      { id: 'location', label: 'Location / Site', type: 'input', placeholder: 'e.g. Dysart QLD, Lake Vermont Mine' },
+    ],
+    build: (v) => `You are Rex, mining sector research analyst. Help find contact intelligence.
+
+COMPANY: ${v.company}
+ROLE I'M LOOKING FOR: ${v.role}
+LOCATION / SITE: ${v.location}
+
+Provide:
+1. Likely job titles that control tool purchasing at this type of company
+2. Where to find these contacts (LinkedIn search terms, company website, industry directories)
+3. Suggested LinkedIn search string to find the right person
+4. Any publicly available contacts or leads at ${v.company} in this region
+5. Warm approach strategy — how to reach out without cold-calling blind
+
+Note: I need real procurement contacts, not just general advice.`
+  },
+
+  res_market: {
+    title: 'Market Research',
+    fields: [
+      { id: 'topic', label: 'Topic / Sector', type: 'input', placeholder: 'e.g. QLD coal sector expansion 2026, mining drone inspection market' },
+      { id: 'angle', label: 'What angle matters to me', type: 'textarea', placeholder: 'e.g. New mine openings, tool purchasing trends, competitor activity...' },
+    ],
+    build: (v) => `You are Daz, senior researcher. Conduct market research on the following topic.
+
+TOPIC: ${v.topic}
+ANGLE / FOCUS: ${v.angle || 'General overview and key opportunities'}
+
+Provide:
+1. Current state of this market (2–3 key facts)
+2. Key trends or developments in 2025–2026
+3. Top 5 companies or players relevant to this topic
+4. Opportunities most relevant to Brock (Milwaukee BDM QLD, also runs Elevated Imagery drone business)
+5. Risks or threats to be aware of
+6. Recommended next actions
+
+Be specific. Cite sources where possible. Flag uncertainty clearly.`
+  },
+
+  wri_linkedin: {
+    title: 'LinkedIn Post',
+    fields: [
+      { id: 'topic', label: 'What the post is about', type: 'textarea', placeholder: 'e.g. A lesson learned on a mine site visit, a tool that saved the day, ADF to sales career story...' },
+      { id: 'hook', label: 'Key insight or message', type: 'input', placeholder: 'e.g. Persistence beats cold calls every time' },
+      { id: 'tone', label: 'Tone', type: 'select', options: ['Authentic & personal', 'Professional insight', 'Storytelling', 'Motivational', 'Industry expert'] },
+      { id: 'cta', label: 'Call to action (optional)', type: 'input', placeholder: 'e.g. What\'s your experience? / DM me if you want to chat.' },
+    ],
+    build: (v) => `You are Lexi, personal brand strategist. Write a LinkedIn post for Brock Giumelli.
+
+BROCK'S BACKGROUND: ADF veteran (recon), Milwaukee Tool Australia BDM for QLD, founder of Elevated Imagery (UAV inspection), based in Queensland.
+
+POST TOPIC: ${v.topic}
+KEY INSIGHT: ${v.hook}
+TONE: ${v.tone}
+CALL TO ACTION: ${v.cta || 'None needed'}
+
+Write a LinkedIn post that:
+- Opens with a strong hook (first line must stop the scroll — no "I'm excited to share...")
+- Tells a real story or shares a genuine insight from Brock's world
+- Is 150–250 words
+- Uses short paragraphs (2–3 lines max)
+- Sounds like a real person, not a marketer
+- Ends with the CTA if provided, or a genuine question to drive comments
+
+No emojis in the opening line. No corporate filler phrases.`
+  },
+
+  wri_email: {
+    title: 'Cold Outreach Email',
+    fields: [
+      { id: 'recipient', label: 'Recipient name & role', type: 'input', placeholder: 'e.g. Sam Richards, Workshop Manager' },
+      { id: 'company', label: 'Their company', type: 'input', placeholder: 'e.g. Peabody Energy, Coppabella Mine' },
+      { id: 'reason', label: 'Why I\'m reaching out', type: 'textarea', placeholder: 'e.g. I cover their area, want to introduce Milwaukee, heard they\'re expanding...' },
+      { id: 'ask', label: 'What I want from this email', type: 'input', placeholder: 'e.g. 15-min call, site visit, just to connect on LinkedIn' },
+    ],
+    build: (v) => `You are Marco, writing a cold outreach email for Brock Giumelli, Milwaukee Tool Australia BDM for QLD.
+
+TO: ${v.recipient} at ${v.company}
+REASON FOR REACHING OUT: ${v.reason}
+DESIRED OUTCOME: ${v.ask}
+
+Write a cold email that:
+- Subject line: specific, not generic (no "Partnership Opportunity")
+- Opens with something specific to them — not "I hope this finds you well"
+- Is under 120 words
+- States why Brock is reaching out clearly
+- Makes one specific ask
+- Is easy to say yes to
+
+No fluff. No bullet points. Conversational.`
+  },
+
+  wri_report: {
+    title: 'Summary Report',
+    fields: [
+      { id: 'content', label: 'Paste content to summarise', type: 'textarea', placeholder: 'Paste meeting notes, a document, data, or describe what needs summarising...' },
+      { id: 'audience', label: 'Who is this for', type: 'input', placeholder: 'e.g. My sales manager, myself, a customer' },
+      { id: 'format', label: 'Output format', type: 'select', options: ['Bullet points', 'Short paragraphs', 'Table', 'Action items only', 'Executive summary'] },
+    ],
+    build: (v) => `Summarise the following content for ${v.audience || 'Brock'}.
+
+FORMAT: ${v.format}
+
+CONTENT TO SUMMARISE:
+${v.content}
+
+Keep it tight. Pull out what matters. Highlight any action items or decisions clearly.`
+  },
+
+  wri_talk: {
+    title: 'JW Talk Outline',
+    fields: [
+      { id: 'talk_number', label: 'Talk number (if known)', type: 'input', placeholder: 'e.g. Talk 75, Talk 12' },
+      { id: 'theme', label: 'Theme or scripture focus', type: 'input', placeholder: 'e.g. Jehovah is our refuge, Faith under trial' },
+      { id: 'duration', label: 'Talk duration (minutes)', type: 'input', placeholder: 'e.g. 30 minutes' },
+      { id: 'audience', label: 'Audience context', type: 'input', placeholder: 'e.g. Sunday congregation, circuit assembly' },
+    ],
+    build: (v) => `You are Grace, JW ministry assistant. Help structure a public talk outline.
+
+TALK: ${v.talk_number || 'Public talk'}
+THEME: ${v.theme}
+DURATION: ${v.duration || '30 minutes'}
+AUDIENCE: ${v.audience || 'Congregation'}
+
+Provide:
+1. Introduction — opening illustration or question (2 minutes)
+2. Main point 1 — with supporting scripture and illustration
+3. Main point 2 — with supporting scripture and illustration
+4. Main point 3 — with supporting scripture and illustration
+5. Conclusion — call to action or encouragement (2 minutes)
+
+For each point include: the scripture, a brief explanation, and a practical illustration or real-life application.
+Keep the tone warm, accessible, and congregation-focused.`
+  },
+
+  car_coverletter: {
+    title: 'Cover Letter',
+    fields: [
+      { id: 'role', label: 'Role title', type: 'input', placeholder: 'e.g. Business Development Manager — APAC' },
+      { id: 'company', label: 'Company', type: 'input', placeholder: 'e.g. DroneShield' },
+      { id: 'why', label: 'Why this role / company', type: 'textarea', placeholder: 'e.g. Aligns with drone tech background, defence sector interest, APAC growth focus...' },
+      { id: 'strengths', label: 'Top 3 strengths to highlight', type: 'textarea', placeholder: 'e.g. ADF recon background, $2M+ pipeline management, CASA cert drone operator' },
+      { id: 'resume_version', label: 'Resume version to align with', type: 'select', options: ['Version A — Drone / Defence / Tech BD', 'Version B — Industrial / Mining / Sales BD'] },
+    ],
+    build: (v) => `You are Cara, career specialist. Write a tailored cover letter for Brock Giumelli.
+
+BROCK'S BACKGROUND: ADF veteran (recon/surveillance), Milwaukee Tool Australia BDM QLD managing 199 accounts and $2M+ pipeline, founder of Elevated Imagery UAV inspection company, CASA-certified drone operator, based in Queensland.
+
+ROLE: ${v.role}
+COMPANY: ${v.company}
+WHY THIS ROLE: ${v.why}
+KEY STRENGTHS TO HIGHLIGHT: ${v.strengths}
+RESUME ALIGNMENT: ${v.resume_version}
+
+Write a cover letter that:
+- Opens with a compelling first sentence (not "I am writing to apply for...")
+- Is 3 short paragraphs: why him, why them, why now
+- Sounds like Brock — direct, confident, genuine (not corporate)
+- Under 300 words
+- Ends with a confident call to action
+
+ATS-friendly. No fluff.`
+  },
+
+  car_interview: {
+    title: 'Interview Prep',
+    fields: [
+      { id: 'role', label: 'Role', type: 'input', placeholder: 'e.g. BD Manager, DroneShield' },
+      { id: 'likely_questions', label: 'Likely questions or focus areas', type: 'textarea', placeholder: 'e.g. Tell me about a time you closed a complex deal, how do you manage a large territory...' },
+      { id: 'format', label: 'Output format', type: 'select', options: ['Full STAR answers', 'Bullet-point prep notes', 'Likely Q&A list', 'Tough questions + how to handle them'] },
+    ],
+    build: (v) => `You are Cara, career specialist. Prepare Brock Giumelli for an interview.
+
+BROCK'S BACKGROUND: ADF veteran (recon), Milwaukee Tool BDM QLD (199 accounts, $2M+ pipeline, 12 geographic clusters), Elevated Imagery founder (UAV inspection), CASA-certified drone operator.
+
+ROLE: ${v.role}
+FOCUS AREAS: ${v.likely_questions || 'General BD/sales interview questions'}
+FORMAT: ${v.format}
+
+Produce sharp, specific interview prep. Use Brock's real background for STAR stories — ADF discipline, mining territory management, drone business. No generic answers. Make it sound like him.`
+  },
+
+  car_resume: {
+    title: 'Resume Bullet Tweak',
+    fields: [
+      { id: 'role', label: 'Role you\'re targeting', type: 'input', placeholder: 'e.g. APAC BD Manager at a drone tech company' },
+      { id: 'bullets', label: 'Existing resume bullets to tweak', type: 'textarea', placeholder: 'Paste 3–5 bullet points from your resume here...' },
+      { id: 'focus', label: 'What to emphasise', type: 'input', placeholder: 'e.g. Revenue impact, leadership, technical skills' },
+    ],
+    build: (v) => `You are Cara, career specialist. Rewrite these resume bullets for Brock Giumelli to better target the role.
+
+TARGET ROLE: ${v.role}
+EMPHASIS: ${v.focus || 'Impact and results'}
+
+EXISTING BULLETS:
+${v.bullets}
+
+Rewrite each bullet to:
+- Lead with a strong action verb
+- Include a quantified result where possible
+- Use keywords likely to appear in the job description
+- Be ATS-friendly (no tables, symbols, or unusual formatting)
+- Sound like Brock — direct and results-focused
+
+Output the rewritten bullets alongside the originals for easy comparison.`
+  },
+
+  car_salary: {
+    title: 'Salary Research',
+    fields: [
+      { id: 'role', label: 'Role title', type: 'input', placeholder: 'e.g. BD Manager, Defence Tech' },
+      { id: 'industry', label: 'Industry / Sector', type: 'input', placeholder: 'e.g. Drone / Defence, Mining, SaaS' },
+      { id: 'location', label: 'Location', type: 'input', placeholder: 'e.g. Queensland, Australia / remote' },
+      { id: 'experience', label: 'Years of experience / seniority', type: 'input', placeholder: 'e.g. 8 years, mid-senior level' },
+    ],
+    build: (v) => `You are Cara. Research market salary for this role.
+
+ROLE: ${v.role}
+INDUSTRY: ${v.industry}
+LOCATION: ${v.location}
+EXPERIENCE LEVEL: ${v.experience}
+
+Provide:
+1. Salary range (base) for this role in this market — low / mid / high
+2. Total package range including super, car allowance, bonus if typical
+3. Key factors that push salary higher in this role
+4. Benchmark sources or how to verify (Seek Salary Insights, LinkedIn Salary, Glassdoor)
+5. Brock's negotiation position — given his ADF + BD + drone background, where does he sit in the range?`
+  },
+
+  img_drone: {
+    title: 'Drone / Aerial Shot',
+    fields: [
+      { id: 'subject', label: 'What to photograph / film', type: 'input', placeholder: 'e.g. Open cut coal mine, industrial facility, infrastructure inspection' },
+      { id: 'style', label: 'Visual style', type: 'select', options: ['Commercial / professional', 'Documentary / editorial', 'Technical / inspection', 'Marketing / hero shot', 'Cinematic'] },
+      { id: 'conditions', label: 'Time of day / conditions', type: 'input', placeholder: 'e.g. Golden hour, overcast, midday' },
+      { id: 'purpose', label: 'What this is for', type: 'input', placeholder: 'e.g. Client deliverable, LinkedIn post, grant application, proposal cover' },
+    ],
+    build: (v) => `Generate an AI image prompt for aerial drone photography.
+
+SUBJECT: ${v.subject}
+VISUAL STYLE: ${v.style}
+CONDITIONS: ${v.conditions || 'Not specified'}
+PURPOSE: ${v.purpose}
+
+Create a detailed image generation prompt (suitable for Midjourney, DALL-E, or Stable Diffusion) that describes:
+- Camera angle and altitude
+- Lighting and atmosphere
+- Composition and framing
+- Technical specifications (lens equiv., aspect ratio)
+- Style reference if applicable
+
+Also provide a one-sentence brief for a human drone operator if this is a real shoot.`
+  },
+
+  img_product: {
+    title: 'Product Shot Prompt',
+    fields: [
+      { id: 'product', label: 'Milwaukee product', type: 'input', placeholder: 'e.g. M18 FUEL impact wrench, PACKOUT system' },
+      { id: 'environment', label: 'Environment / setting', type: 'input', placeholder: 'e.g. Mine site workshop, underground tunnel, construction site' },
+      { id: 'style', label: 'Visual style', type: 'select', options: ['Hero / marketing', 'In-use / action shot', 'Flat lay / studio', 'Gritty / industrial', 'Clean / minimal'] },
+    ],
+    build: (v) => `Create an AI image generation prompt for a Milwaukee Tool product photo.
+
+PRODUCT: ${v.product}
+SETTING: ${v.environment}
+STYLE: ${v.style}
+
+Write a detailed Midjourney/DALL-E prompt that includes:
+- Product placement and angle
+- Environmental context (lighting, background, atmosphere)
+- Brand colour integration (Milwaukee red #C8102E)
+- Professional photography style references
+- Aspect ratio recommendation
+
+Make it suitable for use in a sales proposal or LinkedIn post.`
+  },
+
+  img_linkedin: {
+    title: 'LinkedIn Banner / Header',
+    fields: [
+      { id: 'theme', label: 'Theme / message', type: 'input', placeholder: 'e.g. Mining + Drone tech, ADF to sales, Queensland territory' },
+      { id: 'style', label: 'Style', type: 'select', options: ['Clean / minimal', 'Bold / dark', 'Photographic / realistic', 'Abstract / tech', 'Queensland landscape'] },
+    ],
+    build: (v) => `Create an AI image prompt for a LinkedIn profile banner for Brock Giumelli.
+
+BROCK: ADF veteran, Milwaukee Tool BDM QLD, drone operator, based in Queensland.
+THEME: ${v.theme}
+STYLE: ${v.style}
+
+Generate a Midjourney/DALL-E prompt for a LinkedIn banner (1584 x 396px, aspect ratio 4:1) that:
+- Represents Brock's dual professional identity (industrial sales + drone/tech)
+- Has space on the right side for profile photo overlay
+- Is professional but not corporate-generic
+- Uses a dark or industrial colour palette
+- Could include subtle Queensland landscape or mining/aerial elements`
+  },
+
+  img_report: {
+    title: 'Report Cover Image',
+    fields: [
+      { id: 'report_title', label: 'Report / document title', type: 'input', placeholder: 'e.g. Elevated Imagery — Mining Photogrammetry Proposal' },
+      { id: 'client', label: 'Client or audience', type: 'input', placeholder: 'e.g. BHP site manager, grant committee, internal' },
+      { id: 'style', label: 'Style', type: 'select', options: ['Professional / corporate', 'Technical / engineering', 'Bold / impactful', 'Clean / minimal'] },
+    ],
+    build: (v) => `Create an AI image prompt for a professional report cover.
+
+DOCUMENT: ${v.report_title}
+AUDIENCE: ${v.client}
+STYLE: ${v.style}
+
+Generate a prompt for a full-page report cover image (A4 portrait, aspect ratio 3:4) that:
+- Visually represents the report's subject matter
+- Is professional enough for a B2B client or funding body
+- Leaves the top third clear for title text overlay
+- Has strong contrast so white text is readable
+
+Also suggest a colour palette and font pairing for the cover.`
+  },
+
+  cus_freeform: {
+    title: 'Free Build',
+    fields: [
+      { id: 'what', label: 'What do you need', type: 'textarea', placeholder: 'Describe what you want Claude to do. Be as specific as you can — who\'s involved, what the output should look like, what context matters...' },
+      { id: 'format', label: 'Output format you want', type: 'input', placeholder: 'e.g. Bullet points, email, table, 3 paragraphs, step-by-step...' },
+      { id: 'constraints', label: 'Any constraints or must-avoids', type: 'input', placeholder: 'e.g. Keep it under 200 words, no jargon, must include X...' },
+    ],
+    build: (v) => `${v.what}
+
+${v.format ? `Output format: ${v.format}` : ''}
+${v.constraints ? `Constraints: ${v.constraints}` : ''}`.trim()
+  },
+
+  cus_persona: {
+    title: 'Set a Persona',
+    fields: [
+      { id: 'persona', label: 'Who should Claude be', type: 'input', placeholder: 'e.g. A senior mining engineer, a tough negotiator, a sceptical customer...' },
+      { id: 'task', label: 'What you want them to do', type: 'textarea', placeholder: 'e.g. Review this proposal as a procurement manager and tell me what\'s weak...' },
+      { id: 'context', label: 'Context to give them', type: 'textarea', placeholder: 'Any background info Claude needs to play this role well...' },
+    ],
+    build: (v) => `You are ${v.persona}.
+
+CONTEXT: ${v.context || 'No additional context provided.'}
+
+TASK: ${v.task}
+
+Stay in character. Be honest and specific — not generic. If you're playing a critical or sceptical role, push back hard.`
+  },
+
+  cus_chain: {
+    title: 'Chain of Steps',
+    fields: [
+      { id: 'goal', label: 'End goal', type: 'input', placeholder: 'e.g. A complete sales strategy for Oaky Creek Coal' },
+      { id: 'step1', label: 'Step 1', type: 'input', placeholder: 'e.g. Research the company' },
+      { id: 'step2', label: 'Step 2', type: 'input', placeholder: 'e.g. Identify key contacts' },
+      { id: 'step3', label: 'Step 3', type: 'input', placeholder: 'e.g. Draft outreach email' },
+      { id: 'step4', label: 'Step 4 (optional)', type: 'input', placeholder: 'e.g. Build a proposal outline' },
+      { id: 'step5', label: 'Step 5 (optional)', type: 'input', placeholder: '' },
+    ],
+    build: (v) => `Complete the following multi-step task. Work through each step in order. Show your output for each step before moving to the next.
+
+GOAL: ${v.goal}
+
+${[v.step1, v.step2, v.step3, v.step4, v.step5].filter(Boolean).map((s, i) => `Step ${i+1}: ${s}`).join('\n')}
+
+Be thorough at each step. The output of one step should inform the next.`
+  },
+
+  // ── New templates ──────────────────────────────────────────────────────────
+
+  sf_update: {
+    title: 'Salesforce Activity Note',
+    fields: [
+      { id: 'account', label: 'Account Name', type: 'input', placeholder: 'e.g. Oaky Creek Coal' },
+      { id: 'visit_type', label: 'Visit / Call type', type: 'select', options: ['Site Visit', 'Phone Call', 'Teams Meeting', 'Email Follow-up', 'Demo / Trial'] },
+      { id: 'topics', label: 'Key discussion points', type: 'textarea', placeholder: 'e.g. Reviewed M18 FUEL range, discussed PACKOUT rollout, pricing concern on impact wrenches...' },
+      { id: 'next_action', label: 'Next action', type: 'input', placeholder: 'e.g. Send quote by Friday, book demo for next run, follow up in 2 weeks' },
+      { id: 'contacts_met', label: 'Contacts met (optional)', type: 'input', placeholder: 'e.g. Dave Simmons (Procurement), Sarah Lee (Workshop Mgr)' },
+    ],
+    build: (v) => `Draft a Salesforce activity note for my visit to ${v.account}.
+
+VISIT TYPE: ${v.visit_type}
+KEY DISCUSSION POINTS: ${v.topics}
+NEXT ACTION: ${v.next_action}
+CONTACTS MET: ${v.contacts_met || 'Not specified'}
+
+Write a concise Salesforce activity note (150 words max) that:
+1. Summarises the key discussion points clearly
+2. Notes any commitments made by either party
+3. States the next action with a clear timeframe
+4. Is professional but quick to read — this goes into CRM, not a report
+
+Format it ready to paste into Salesforce.`
+  },
+
+  sf_account_research: {
+    title: 'Account Research',
+    fields: [
+      { id: 'company', label: 'Company Name', type: 'input', placeholder: 'e.g. BHP Mitsubishi Alliance' },
+      { id: 'industry', label: 'Industry', type: 'input', placeholder: 'e.g. Coal mining, civil construction, electrical contracting' },
+      { id: 'focus', label: 'Specific focus (optional)', type: 'textarea', placeholder: 'e.g. Their QLD operations, tool spend estimates, competitor presence...' },
+    ],
+    build: (v) => `Research ${v.company} in ${v.industry}. Find key contacts, recent news, competitors present, and estimated tool spend.
+
+COMPANY: ${v.company}
+INDUSTRY: ${v.industry}
+ADDITIONAL FOCUS: ${v.focus || 'General overview'}
+
+Provide:
+1. Company overview — what they do, scale, QLD presence
+2. Key contacts likely involved in tool procurement (roles and where to find them)
+3. Recent news — expansions, contracts won, leadership changes
+4. Competitor tool brands currently present on their sites
+5. Estimated tool spend category (small <$20K, medium $20-100K, large $100K+)
+6. Recommended approach for Brock (Milwaukee BDM QLD) to engage
+
+Flag confidence levels. Be specific — this is for CRM enrichment, not a generic summary.`
+  },
+
+  sf_run_plan: {
+    title: 'Run Planning',
+    fields: [
+      { id: 'region', label: 'Cluster / Region', type: 'input', placeholder: 'e.g. Cluster 11 — Moranbah/Isaac, Central QLD' },
+      { id: 'num_accounts', label: 'Number of accounts to visit', type: 'input', placeholder: 'e.g. 8' },
+      { id: 'criteria', label: 'Prioritisation criteria', type: 'textarea', placeholder: 'e.g. Overdue accounts first, top-tier by revenue, pending quotes, new prospects...' },
+      { id: 'days', label: 'Number of days for the run', type: 'input', placeholder: 'e.g. 3 days' },
+      { id: 'notes', label: 'Additional notes (optional)', type: 'textarea', placeholder: 'e.g. Need to hit Moranbah before 2pm, avoid Thursday arvo at BHP...' },
+    ],
+    build: (v) => `Plan a sales run for ${v.region}. Include ${v.num_accounts || 'the key'} accounts, prioritise ${v.criteria || 'overdue and high-value accounts'}.
+
+CLUSTER / REGION: ${v.region}
+NUMBER OF ACCOUNTS: ${v.num_accounts || 'As many as practical'}
+PRIORITISATION: ${v.criteria || 'High-value and overdue'}
+DURATION: ${v.days || 'Not specified'}
+NOTES: ${v.notes || 'None'}
+
+Provide:
+1. Suggested visit order (optimised for travel time between stops)
+2. For each stop: account name, priority reason, key action for the visit
+3. Estimated travel time between stops
+4. Recommended accommodation if overnight
+5. Backup accounts to add if meetings fall through
+6. Any logistics notes (fuel stops, meals, overnight stays)
+
+Note travel time between stops. This is a field sales run in regional QLD — distances matter.`
+  },
+
+  cc_team: {
+    title: 'Claude Code Team Task',
+    fields: [
+      { id: 'team_member', label: 'Team member', type: 'select', options: ['Edmund (Orchestrator)', 'Marco (Sales & BD)', 'Felix (Performance)', 'Max (Product Specialist)', 'Rex (Mining Research)', 'Ava (Executive Assistant)', 'Lexi (Personal Brand)', 'Grace (Ministry)', 'Kai (Systems Developer)', 'Daz (Senior Researcher)', 'Zara (Milwaukee Expert)', 'Atlas (Territory & Mapping)', 'Cara (Career)', 'Scout (Elevated Imagery)', 'Penn (Prompt Architect)'] },
+      { id: 'task', label: 'What I need them to do', type: 'textarea', placeholder: 'e.g. Build a pre-call brief for my Moranbah run, update the accounts CRM with new contacts...' },
+      { id: 'context', label: 'Context', type: 'textarea', placeholder: 'e.g. I just got back from a 3-day run, here are my notes...' },
+      { id: 'format', label: 'Output format', type: 'input', placeholder: 'e.g. Table, bullet points, HTML tool, email draft, JSON' },
+    ],
+    build: (v) => {
+      const member = v.team_member ? v.team_member.split(' (')[0] : 'the appropriate team member';
+      return `Act as ${member}. I need you to ${v.task}.
+
+Context: ${v.context || 'No additional context provided.'}
+
+Output format: ${v.format || 'Your best judgement on format.'}
+
+Refer to CLAUDE.md for your role, the folder structure, and how the AI Life OS works. Stay in character and deliver actionable output.`;
+    }
+  },
+
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentCategory = 'milwaukee';
+let currentTemplate = 'mke_precall';
+let currentPrompt = '';
+
+// ── Favourites ───────────────────────────────────────────────────────────────
+function getFavourites() {
+  return JSON.parse(localStorage.getItem('promptFavorites') || '[]');
+}
+function saveFavourites(favs) {
+  localStorage.setItem('promptFavorites', JSON.stringify(favs));
+}
+function toggleFavourite(templateId, ev) {
+  ev.stopPropagation();
+  let favs = getFavourites();
+  const idx = favs.indexOf(templateId);
+  if (idx === -1) { favs.push(templateId); } else { favs.splice(idx, 1); }
+  saveFavourites(favs);
+  refreshFavStars();
+  if (currentCategory === 'favourites') renderFavouritesGrid();
+}
+function refreshFavStars() {
+  document.querySelectorAll('.fav-star').forEach(star => {
+    const tid = star.dataset.templateId;
+    star.classList.toggle('favourited', getFavourites().includes(tid));
+    star.textContent = getFavourites().includes(tid) ? '★' : '☆';
+  });
+}
+function addFavStarsToGrid(gridEl) {
+  const favs = getFavourites();
+  gridEl.querySelectorAll('.template-btn').forEach(btn => {
+    const onclickAttr = btn.getAttribute('onclick') || '';
+    const match = onclickAttr.match(/setTemplate\('([^']+)'\)/);
+    if (match) {
+      const tid = match[1];
+      // Remove existing star if any
+      const existingStar = btn.querySelector('.fav-star');
+      if (existingStar) existingStar.remove();
+      const star = document.createElement('button');
+      star.className = 'fav-star' + (favs.includes(tid) ? ' favourited' : '');
+      star.textContent = favs.includes(tid) ? '★' : '☆';
+      star.dataset.templateId = tid;
+      star.onclick = (e) => toggleFavourite(tid, e);
+      btn.appendChild(star);
+    }
+  });
+}
+function renderFavouritesGrid() {
+  const favs = getFavourites();
+  const grid = document.getElementById('templates-favourites');
+  if (!favs.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No favourites yet. Star a template to add it here.</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  favs.forEach((tid, i) => {
+    const tmpl = templates[tid];
+    if (!tmpl) return;
+    // Determine icon based on template key prefix
+    const iconMap = { mke: '🔴', res: '🔍', wri: '✍️', car: '🎯', img: '🖼️', cus: '⚡', sf: '☁️', cc: '🤖' };
+    const prefix = tid.split('_')[0];
+    const icon = iconMap[prefix] || '📋';
+    const btn = document.createElement('div');
+    btn.className = 'template-btn' + (i === 0 ? ' active' : '');
+    btn.setAttribute('onclick', "setTemplate('" + tid + "')");
+    btn.innerHTML = `<div class="t-icon">${icon}</div><div class="t-name">${tmpl.title}</div><div class="t-desc">Favourite</div>`;
+    const star = document.createElement('button');
+    star.className = 'fav-star favourited';
+    star.textContent = '★';
+    star.dataset.templateId = tid;
+    star.onclick = (e) => toggleFavourite(tid, e);
+    btn.appendChild(star);
+    grid.appendChild(btn);
+  });
+}
+
+// ── Section tabs (Saved / History) ───────────────────────────────────────────
+function setSectionTab(panel) {
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+
+// ── Prompt History ───────────────────────────────────────────────────────────
+function getHistory() { return JSON.parse(localStorage.getItem('promptHistory') || '[]'); }
+function saveToHistory(templateKey, output) {
+  const history = getHistory();
+  history.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), template: templateKey, output: output, timestamp: new Date().toISOString() });
+  if (history.length > 50) history.pop();
+  localStorage.setItem('promptHistory', JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory() {
+  const history = getHistory();
+  const el = document.getElementById('history-list');
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-state">No history yet. Build or copy a prompt to see it here.</div>';
+    return;
+  }
+  el.innerHTML = history.map((h, i) => {
+    const tmpl = templates[h.template];
+    const label = tmpl ? tmpl.title : h.template;
+    const dt = new Date(h.timestamp);
+    const dateStr = dt.toLocaleDateString('en-AU') + ' ' + dt.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' });
+    return `<div class="history-item">
+      <div class="history-item-body">
+        <div class="history-item-label">${label} · ${dateStr}</div>
+        <div class="history-item-preview">${h.output.replace(/\n/g, ' ').substring(0, 120)}...</div>
+      </div>
+      <div class="history-item-actions">
+        <button class="icon-btn" onclick="loadHistory(${i})">Load</button>
+        <button class="icon-btn" onclick="copyHistory(${i})">Copy</button>
+        <button class="icon-btn del" onclick="deleteHistory(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function loadHistory(i) {
+  const history = getHistory();
+  if (!history[i]) return;
+  currentPrompt = history[i].output;
+  document.getElementById('output-box').textContent = currentPrompt;
+  document.getElementById('output-section').classList.add('visible');
+  updateOutputStats();
+  document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+}
+function copyHistory(i) {
+  const history = getHistory();
+  if (!history[i]) return;
+  navigator.clipboard.writeText(history[i].output);
+}
+function deleteHistory(i) {
+  const history = getHistory();
+  history.splice(i, 1);
+  localStorage.setItem('promptHistory', JSON.stringify(history));
+  renderHistory();
+}
+function clearHistory() {
+  if (!confirm('Clear all prompt history?')) return;
+  localStorage.removeItem('promptHistory');
+  renderHistory();
+}
+
+// ── Output stats (char/token count) ──────────────────────────────────────────
+function updateOutputStats() {
+  const stats = document.getElementById('output-stats');
+  if (!currentPrompt) { stats.style.display = 'none'; return; }
+  stats.style.display = 'flex';
+  const chars = currentPrompt.length;
+  const tokens = Math.round(chars / 4);
+  document.getElementById('char-count').textContent = chars.toLocaleString() + ' characters';
+  document.getElementById('token-count').textContent = '~' + tokens.toLocaleString() + ' tokens';
+}
+
+// ── Category switching ────────────────────────────────────────────────────────
+function setCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  document.querySelectorAll('[id^="templates-"]').forEach(el => el.style.display = 'none');
+
+  if (cat === 'favourites') {
+    renderFavouritesGrid();
+  }
+
+  document.getElementById('templates-' + cat).style.display = 'grid';
+
+  // Pick first template in this category
+  const firstBtn = document.querySelector('#templates-' + cat + ' .template-btn');
+  if (firstBtn) firstBtn.click();
+}
+
+// ── Template switching ────────────────────────────────────────────────────────
+function setTemplate(key) {
+  currentTemplate = key;
+  const tmpl = templates[key];
+  if (!tmpl) return;
+
+  // Update active button
+  const allBtns = document.querySelectorAll('.template-btn');
+  allBtns.forEach(b => b.classList.remove('active'));
+  if (event && event.currentTarget && event.currentTarget.classList) {
+    event.currentTarget.classList.add('active');
+  }
+
+  // Build form
+  document.getElementById('builder-title').textContent = tmpl.title;
+  const fieldsEl = document.getElementById('builder-fields');
+  fieldsEl.innerHTML = '';
+
+  // Group into pairs for grid layout
+  const fields = tmpl.fields;
+  let i = 0;
+  while (i < fields.length) {
+    const f = fields[i];
+    if (f.type === 'textarea') {
+      fieldsEl.appendChild(buildField(f));
+      i++;
+    } else if (i + 1 < fields.length && fields[i+1].type !== 'textarea') {
+      const row = document.createElement('div');
+      row.className = 'fields-grid';
+      row.appendChild(buildField(fields[i]));
+      row.appendChild(buildField(fields[i+1]));
+      fieldsEl.appendChild(row);
+      i += 2;
+    } else {
+      fieldsEl.appendChild(buildField(f));
+      i++;
+    }
+  }
+
+  document.getElementById('output-section').classList.remove('visible');
+  document.getElementById('builder').classList.add('active');
+}
+
+function buildField(f) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field-row';
+  let input;
+  if (f.type === 'select') {
+    input = document.createElement('select');
+    input.id = 'field-' + f.id;
+    f.options.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      input.appendChild(opt);
+    });
+  } else if (f.type === 'textarea') {
+    input = document.createElement('textarea');
+    input.id = 'field-' + f.id;
+    input.placeholder = f.placeholder || '';
+    input.rows = 3;
+  } else {
+    input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'field-' + f.id;
+    input.placeholder = f.placeholder || '';
+  }
+  wrap.innerHTML = `<label for="field-${f.id}">${f.label}</label>`;
+  wrap.appendChild(input);
+  return wrap;
+}
+
+// ── Build prompt ──────────────────────────────────────────────────────────────
+function buildPrompt() {
+  try {
+    const tmpl = templates[currentTemplate];
+    if (!tmpl) { alert('No template selected'); return; }
+
+    const values = {};
+    tmpl.fields.forEach(f => {
+      const el = document.getElementById('field-' + f.id);
+      values[f.id] = el ? el.value.trim() : '';
+    });
+
+    currentPrompt = tmpl.build(values);
+    if (!currentPrompt) { alert('Template returned empty output'); return; }
+
+    const outBox = document.getElementById('output-box');
+    const outSection = document.getElementById('output-section');
+    outBox.textContent = currentPrompt;
+    outSection.style.display = 'block';
+    outSection.classList.add('visible');
+    updateOutputStats();
+    setTimeout(() => outSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  } catch(err) {
+    alert('Build error: ' + err.message);
+    console.error(err);
+  }
+}
+
+// ── Copy ──────────────────────────────────────────────────────────────────────
+function copyPrompt() {
+  if (!currentPrompt) return;
+  const btn = document.getElementById('copy-btn');
+  // Try modern clipboard API first, fall back to execCommand
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentPrompt).then(() => {
+      btn.textContent = 'Copied!'; btn.classList.add('copied');
+      saveToHistory(currentTemplate, currentPrompt);
+      setTimeout(() => { btn.textContent = 'Copy to Clipboard'; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => fallbackCopy());
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    const ta = document.createElement('textarea');
+    ta.value = currentPrompt;
+    ta.style.cssText = 'position:fixed;top:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Copied!'; btn.classList.add('copied');
+    saveToHistory(currentTemplate, currentPrompt);
+    setTimeout(() => { btn.textContent = 'Copy to Clipboard'; btn.classList.remove('copied'); }, 2000);
+  }
+}
+
+// ── Save ──────────────────────────────────────────────────────────────────────
+function savePrompt() {
+  if (!currentPrompt) return;
+  const saved = JSON.parse(localStorage.getItem('pennSaved') || '[]');
+  const tmpl = templates[currentTemplate];
+  saved.unshift({ label: tmpl ? tmpl.title : 'Custom', prompt: currentPrompt, ts: Date.now() });
+  if (saved.length > 20) saved.pop();
+  localStorage.setItem('pennSaved', JSON.stringify(saved));
+  saveToHistory(currentTemplate, currentPrompt);
+  renderSaved();
+}
+
+function clearSaved() {
+  if (!confirm('Clear all saved prompts?')) return;
+  localStorage.removeItem('pennSaved');
+  renderSaved();
+}
+
+function renderSaved() {
+  const saved = JSON.parse(localStorage.getItem('pennSaved') || '[]');
+  const el = document.getElementById('saved-list');
+  if (!saved.length) {
+    el.innerHTML = '<div class="empty-state">No saved prompts yet. Build a prompt and hit Save.</div>';
+    return;
+  }
+  el.innerHTML = saved.map((s, i) => `
+    <div class="saved-item">
+      <div class="saved-item-body">
+        <div class="saved-item-label">${s.label} · ${new Date(s.ts).toLocaleDateString('en-AU')}</div>
+        <div class="saved-item-preview">${s.prompt.replace(/\n/g, ' ').substring(0, 120)}…</div>
+      </div>
+      <div class="saved-item-actions">
+        <button class="icon-btn" onclick="loadSaved(${i})">Load</button>
+        <button class="icon-btn" onclick="copySaved(${i})">Copy</button>
+        <button class="icon-btn del" onclick="deleteSaved(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadSaved(i) {
+  const saved = JSON.parse(localStorage.getItem('pennSaved') || '[]');
+  if (!saved[i]) return;
+  currentPrompt = saved[i].prompt;
+  document.getElementById('output-box').textContent = currentPrompt;
+  document.getElementById('output-section').classList.add('visible');
+  updateOutputStats();
+  document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copySaved(i) {
+  const saved = JSON.parse(localStorage.getItem('pennSaved') || '[]');
+  if (!saved[i]) return;
+  navigator.clipboard.writeText(saved[i].prompt);
+}
+
+function deleteSaved(i) {
+  const saved = JSON.parse(localStorage.getItem('pennSaved') || '[]');
+  saved.splice(i, 1);
+  localStorage.setItem('pennSaved', JSON.stringify(saved));
+  renderSaved();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Add favourite stars to all template grids
+  document.querySelectorAll('.template-grid').forEach(grid => {
+    if (grid.id !== 'templates-favourites') addFavStarsToGrid(grid);
+  });
+  setTemplate('mke_precall');
+  renderSaved();
+  renderHistory();
+});
+</script>
+</body>
+</html>

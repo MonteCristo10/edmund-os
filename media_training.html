@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Training — Kingdom Hall Quick Guide</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e8e8; min-height: 100vh; }
+
+/* HEADER */
+header { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.badge { background: #8b5cf6; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-left h1 { font-size: 18px; font-weight: 700; color: #fff; }
+.header-sub { font-size: 11px; color: #555; margin-top: 2px; }
+.print-btn { background: #1a1d27; border: 1px solid #2a2d3a; color: #aaa; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.print-btn:hover { border-color: #8b5cf6; color: #fff; }
+
+/* NAV TABS */
+.tabs { background: #13151f; border-bottom: 1px solid #2a2d3a; padding: 0 24px; display: flex; gap: 0; overflow-x: auto; }
+.tab { padding: 13px 20px; font-size: 12px; font-weight: 600; color: #555; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+.tab:hover { color: #ccc; }
+.tab.active { color: #8b5cf6; border-bottom-color: #8b5cf6; }
+
+/* MAIN */
+.main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* SECTION LABELS */
+.section-label { font-size: 10px; font-weight: 700; color: #8b5cf6; text-transform: uppercase; letter-spacing: 1.6px; margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
+.section-label:first-child { margin-top: 0; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: #2a2d3a; }
+
+/* GRID */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+/* CARDS */
+.card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 16px; }
+.card.purple { border-color: #8b5cf640; }
+.card.green { border-color: #27ae6040; }
+.card.blue { border-color: #4f6ef740; }
+.card.orange { border-color: #f39c1240; }
+.card.red { border-color: #e74c3c40; }
+.card-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.card-icon { font-size: 16px; }
+.card-body { font-size: 12px; color: #888; line-height: 1.7; }
+.card-body strong { color: #ccc; }
+
+/* CHECKLIST */
+.checklist { list-style: none; }
+.checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #1e2130; font-size: 12px; color: #888; line-height: 1.5; }
+.checklist li:last-child { border-bottom: none; }
+.check-box { width: 18px; height: 18px; border: 1.5px solid #2a2d3a; border-radius: 4px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 1px; }
+.check-box.done { background: #27ae60; border-color: #27ae60; }
+.check-box.done::after { content: '✓'; font-size: 11px; color: #fff; font-weight: 700; }
+.check-label { flex: 1; }
+.check-label.done-text { text-decoration: line-through; color: #444; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { background: #13151f; color: #8b5cf6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; padding: 9px 12px; text-align: left; border-bottom: 1px solid #2a2d3a; }
+.data-table td { padding: 9px 12px; color: #888; border-bottom: 1px solid #1e2130; vertical-align: top; }
+.data-table tr:hover td { background: #1a1d27; color: #ccc; }
+.data-table td:first-child { color: #ddd; font-weight: 600; }
+
+/* BADGE PILLS */
+.pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+.pill.green { background: #27ae6020; color: #27ae60; border: 1px solid #27ae6040; }
+.pill.orange { background: #f39c1220; color: #f39c12; border: 1px solid #f39c1240; }
+.pill.red { background: #e74c3c20; color: #e74c3c; border: 1px solid #e74c3c40; }
+.pill.blue { background: #4f6ef720; color: #4f6ef7; border: 1px solid #4f6ef740; }
+.pill.purple { background: #8b5cf620; color: #8b5cf6; border: 1px solid #8b5cf640; }
+
+/* QUOTE BOX */
+.quote { background: #1a1d27; border-left: 3px solid #8b5cf6; border-radius: 0 8px 8px 0; padding: 14px 16px; margin: 16px 0; }
+.quote p { font-size: 13px; color: #ccc; font-style: italic; line-height: 1.6; }
+.quote cite { font-size: 11px; color: #555; margin-top: 6px; display: block; font-style: normal; }
+
+/* TRAINING STEP */
+.step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #1e2130; }
+.step:last-child { border-bottom: none; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: #8b5cf620; border: 1.5px solid #8b5cf6; color: #8b5cf6; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-content { flex: 1; }
+.step-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.step-body { font-size: 12px; color: #777; line-height: 1.6; }
+
+/* MIC DIAGRAM */
+.mic-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 18px; }
+.mic-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.mic-sub { font-size: 11px; color: #555; margin-bottom: 14px; }
+.mic-spec { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #1e2130; font-size: 12px; }
+.mic-spec:last-child { border-bottom: none; }
+.mic-spec-label { color: #666; }
+.mic-spec-value { color: #ccc; font-weight: 600; }
+.mic-do { margin-top: 12px; }
+.mic-do-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 5px 0; color: #888; }
+.mic-do-item .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.mic-do-item.do .dot { background: #27ae60; }
+.mic-do-item.dont .dot { background: #e74c3c; }
+.mic-do-item.do { color: #7ecfa7; }
+.mic-do-item.dont { color: #e08080; }
+
+/* TROUBLE TABLE */
+.trouble { width: 100%; border-collapse: collapse; }
+.trouble th { background: #13151f; color: #e74c3c; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; padding: 9px 12px; text-align: left; border-bottom: 1px solid #2a2d3a; }
+.trouble td { padding: 9px 12px; font-size: 12px; border-bottom: 1px solid #1e2130; vertical-align: top; }
+.trouble td:first-child { color: #e74c3c; font-weight: 600; }
+.trouble td:nth-child(2) { color: #888; }
+.trouble td:nth-child(3) { color: #27ae60; font-weight: 600; }
+.trouble tr:hover td { background: #1a1d27; }
+
+/* SESSION CARDS */
+.session { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.session-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.session-title { font-size: 14px; font-weight: 700; color: #fff; }
+.session-focus { font-size: 11px; color: #8b5cf6; margin-bottom: 10px; font-weight: 600; }
+.session-body { font-size: 12px; color: #777; line-height: 1.7; }
+
+/* PRINT STYLES */
+@media print {
+  body { background: #fff; color: #000; }
+  header { background: #f0f0f0; border: none; }
+  .tabs { display: none; }
+  .panel { display: block !important; }
+  .card, .mic-card, .session { background: #f9f9f9; border: 1px solid #ddd; }
+  .print-btn { display: none; }
+  .section-label { color: #333; }
+  .section-label::after { background: #ccc; }
+}
+
+@media (max-width: 600px) {
+  .grid, .grid-3 { grid-template-columns: 1fr; }
+  .tabs { padding: 0 12px; }
+  .tab { padding: 10px 14px; font-size: 11px; }
+  .main { padding: 20px 14px 60px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="badge">Grace</span>
+    <div>
+      <h1>Media Training — Kingdom Hall</h1>
+      <div class="header-sub">Elder's training guide for media attendants</div>
+    </div>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨️ Print Guide</button>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">Overview</div>
+  <div class="tab" onclick="showTab('setup')">Pre-Meeting Setup</div>
+  <div class="tab" onclick="showTab('microphones')">Microphones</div>
+  <div class="tab" onclick="showTab('stage')">Stage & Display</div>
+  <div class="tab" onclick="showTab('training')">Training Method</div>
+  <div class="tab" onclick="showTab('troubleshoot')">Troubleshooting</div>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW TAB -->
+  <div id="tab-overview" class="panel active">
+
+    <div class="quote">
+      <p>"Whatever you are doing, work at it whole-souled as for Jehovah, and not for men."</p>
+      <cite>— Colossians 3:23</cite>
+    </div>
+
+    <div class="section-label">The Role</div>
+    <div class="grid">
+      <div class="card purple">
+        <div class="card-title"><span class="card-icon">🎙️</span> Sound System</div>
+        <div class="card-body">Operate the mixer, manage channel levels, prevent feedback. Every brother in the Hall should hear clearly.</div>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="card-icon">🎤</span> Microphones</div>
+        <div class="card-body">Manage lapel, handheld, and roving mics. Position correctly. Distribute during Watchtower study.</div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="card-icon">🖥️</span> Display & Video</div>
+        <div class="card-body">Run JW Library for songs and videos. Keep the display running cleanly — no desktop showing to the congregation.</div>
+      </div>
+      <div class="card orange">
+        <div class="card-title"><span class="card-icon">🪑</span> Stage Setup</div>
+        <div class="card-body">Set demo chairs for student assignments. Clear stage for Public Talk. Podium, Bible, cables — all in order.</div>
+      </div>
+    </div>
+
+    <div class="section-label">Meeting Types — Quick Reference</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Meeting</th><th>Day</th><th>Parts</th><th>Media Needs</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Life &amp; Ministry (Midweek)</td>
+          <td>Tue / Thu</td>
+          <td>Treasures · Apply Yourself · Living as Christians</td>
+          <td>Songs · Lapel · Handheld · Roving · Video · Demo chairs</td>
+        </tr>
+        <tr>
+          <td>Public Talk + WT Study</td>
+          <td>Sunday</td>
+          <td>Public Talk (30 min) · WT Study (60 min)</td>
+          <td>Songs · Lapel (speaker) · Podium mic · Roving mics (WT)</td>
+        </tr>
+        <tr>
+          <td>Special Assembly Day</td>
+          <td>As scheduled</td>
+          <td>Full day program</td>
+          <td>Streaming / Zoom · All mics · Extended setup</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-label">Mixer Channel Map</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Channel</th><th>Source</th><th>When Active</th><th>Level Target</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>CH 1</td><td>Lapel mic (chairman / speaker)</td><td>All parts</td><td>-12 dB peak</td></tr>
+        <tr><td>CH 2</td><td>Wireless handheld (podium)</td><td>Talks, demos, Bible reading</td><td>-12 dB peak</td></tr>
+        <tr><td>CH 3</td><td>Roving mic A</td><td>Audience comments (WT, demos)</td><td>-12 dB peak</td></tr>
+        <tr><td>CH 4</td><td>Roving mic B</td><td>Audience comments (WT, demos)</td><td>-12 dB peak</td></tr>
+        <tr><td>CH 5/6</td><td>Computer (JW Library)</td><td>Songs, videos</td><td>-18 dB (music lower than speech)</td></tr>
+        <tr><td>Hearing Loop</td><td>Master output</td><td>Always on when system is active</td><td>Match main PA output</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div id="tab-setup" class="panel">
+
+    <div class="section-label">Arrival Checklist — 30–45 Min Before Meeting</div>
+    <div class="card blue">
+      <div class="card-title"><span class="card-icon">⚡</span> Power On Sequence</div>
+      <div class="card-body" style="margin-bottom: 10px;"><strong>Always power on in this order to protect speakers:</strong></div>
+      <ul id="checklist-power" class="checklist">
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">1. Check mixer master fader is at minimum (0 / unity)</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">2. Power on the amplifier / mixer</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">3. Power on display system</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">4. Power on the computer</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">5. Slowly bring master fader to operating level</span></li>
+      </ul>
+    </div>
+
+    <div class="section-label">Microphone Checks</div>
+    <div class="card green">
+      <ul id="checklist-mics" class="checklist">
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Check battery level on ALL wireless transmitters — replace if below 40%</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Power on each wireless mic and confirm LED indicator on mixer</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Speaking test (not tap test) — confirm natural voice sounds clear</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Confirm lapel fitted and transmitter pack secured</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Roving mics: muted/off until needed — no handling noise during meeting</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Walk to back of Hall and confirm audio level is comfortable</span></li>
+      </ul>
+    </div>
+
+    <div class="section-label">Display & JW Library</div>
+    <div class="card purple">
+      <ul id="checklist-display" class="checklist">
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Display is on — no desktop visible to congregation, no blue screen</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">JW Library open — correct meeting week loaded</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">First song pre-loaded and ready to play immediately</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Any videos for tonight's program located and ready (no searching during meeting)</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Screen visibility confirmed from back row of Hall</span></li>
+      </ul>
+    </div>
+
+    <div class="section-label">Stage</div>
+    <div class="card orange">
+      <ul id="checklist-stage" class="checklist">
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Podium in correct position with Bible and study material</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Demo chairs placed (midweek only) — 2 chairs at demo area, angled 15° toward audience</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">No cables crossing walking path — secured with cable tape or run along wall</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Stage clear of clutter — water bottle discreetly placed if needed</span></li>
+      </ul>
+    </div>
+
+    <div class="section-label">Power Off Sequence (After Meeting)</div>
+    <div class="card red">
+      <ul id="checklist-off" class="checklist">
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Play closing song / wait for closing prayer to fully finish</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Bring master fader down slowly</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Power off computer</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Power off amplifier / mixer</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Power off displays</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Power off all wireless mics and return to charging station</span></li>
+        <li><span class="check-box" onclick="toggleCheck(this)"></span><span class="check-label">Fold/store demo chairs if used</span></li>
+      </ul>
+    </div>
+
+    <div style="text-align: center; margin-top: 14px;">
+      <button onclick="resetAllChecklists()" style="background: #1a1d27; border: 1px solid #2a2d3a; color: #666; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 12px;">Reset All Checklists</button>
+    </div>
+  </div>
+
+  <!-- MICROPHONES TAB -->
+  <div id="tab-microphones" class="panel">
+
+    <div class="section-label">Microphone Types & Positioning</div>
+    <div class="grid-3">
+
+      <div class="mic-card">
+        <div class="mic-title"><span>🎽</span> Lapel (Lavalier) Mic</div>
+        <div class="mic-sub">Used for: Chairman, main speaker, public talk</div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Position</span>
+          <span class="mic-spec-value">Centre chest</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Distance from chin</span>
+          <span class="mic-spec-value">15–20 cm (6–8 in)</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Capsule direction</span>
+          <span class="mic-spec-value">Facing upward</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Transmitter pack</span>
+          <span class="mic-spec-value">Belt clip / back pocket</span>
+        </div>
+        <div class="mic-do">
+          <div class="mic-do-item do"><span class="dot"></span>Run cable inside clothing to reduce rustle</div>
+          <div class="mic-do-item do"><span class="dot"></span>Leave slack in cable — allow for head movement</div>
+          <div class="mic-do-item do"><span class="dot"></span>Speaking test before meeting, not tap test</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't clip to tie knot — too far from chest</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't place under layers — muffled sound</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't let cable pull — will shift mic position</div>
+        </div>
+      </div>
+
+      <div class="mic-card">
+        <div class="mic-title"><span>🎤</span> Wireless Handheld (Podium)</div>
+        <div class="mic-sub">Used for: Talks, Bible reading, demonstrations</div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Distance from mouth</span>
+          <span class="mic-spec-value">15–25 cm (6–10 in)</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Angle</span>
+          <span class="mic-spec-value">45° pointing up toward mouth</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Grip</span>
+          <span class="mic-spec-value">Body of mic — not the head</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Arm posture</span>
+          <span class="mic-spec-value">Relaxed, natural</span>
+        </div>
+        <div class="mic-do">
+          <div class="mic-do-item do"><span class="dot"></span>Maintain consistent distance when speaking</div>
+          <div class="mic-do-item do"><span class="dot"></span>During demos — keep mic between both speakers</div>
+          <div class="mic-do-item do"><span class="dot"></span>Arm relaxed — not stiff or locked</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't cup the mic head — causes feedback</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't drop arm when looking down — lose volume</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't swing mic when walking</div>
+        </div>
+      </div>
+
+      <div class="mic-card">
+        <div class="mic-title"><span>🚶</span> Roving Mic (Audience)</div>
+        <div class="mic-sub">Used for: WT comments, student demos Q&A</div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Distance from mouth</span>
+          <span class="mic-spec-value">15–20 cm (6–8 in)</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">Height</span>
+          <span class="mic-spec-value">Level with speaker's mouth</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">When moving</span>
+          <span class="mic-spec-value">Muted or held down</span>
+        </div>
+        <div class="mic-spec">
+          <span class="mic-spec-label">When held still</span>
+          <span class="mic-spec-value">Steady — don't move while speaking</span>
+        </div>
+        <div class="mic-do">
+          <div class="mic-do-item do"><span class="dot"></span>Move quietly and purposefully between rows</div>
+          <div class="mic-do-item do"><span class="dot"></span>Anticipate next comment — be positioned early</div>
+          <div class="mic-do-item do"><span class="dot"></span>Stay invisible — congregation notices only absence</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't hold mic above head — breathing noise</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't move mic while someone is speaking</div>
+          <div class="mic-do-item dont"><span class="dot"></span>Don't rush — calm movement is professional</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="section-label">Feedback Prevention</div>
+    <div class="card red">
+      <div class="card-title"><span class="card-icon">⚠️</span> Feedback (The Squeal) — Causes &amp; Fixes</div>
+      <div class="card-body">
+        Feedback occurs when a mic picks up its own amplified sound from the speakers, creating a loop.<br><br>
+        <strong>Prevention:</strong> Never walk a live mic toward a PA speaker. Always mute mics not in use.<br>
+        <strong>If it starts:</strong> Pull the channel fader DOWN immediately — do not panic. Then identify the cause.<br>
+        <strong>Common causes:</strong> Gain too high · Speaker walking toward main PA · Cupped mic head · Room temperature changes<br>
+        <strong>EQ note:</strong> Feedback usually peaks at 1–3kHz. A small cut in that range can prevent recurring issues.
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE TAB -->
+  <div id="tab-stage" class="panel">
+
+    <div class="section-label">Stage Layout</div>
+    <div class="card blue" style="font-family: monospace; font-size: 13px; line-height: 2; color: #aaa;">
+      <div style="text-align:center; border: 1px dashed #2a2d3a; padding: 20px; border-radius: 8px;">
+        <div style="margin-bottom: 8px; color: #8b5cf6;">[ DISPLAY SCREEN — rear wall or side mount ]</div>
+        <div style="margin-bottom: 8px;">──────────────────────────────────────</div>
+        <div style="margin-bottom: 8px; color: #4f6ef7;">[ Speaker Chair ]&nbsp;&nbsp;&nbsp;[ PODIUM ]&nbsp;&nbsp;&nbsp;[ Chairman Chair ]</div>
+        <div style="margin-bottom: 8px;">──────────────────────────────────────</div>
+        <div style="color: #f39c12;">[ Demo Chair A ]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ Demo Chair B ]</div>
+        <div style="color: #555; font-size: 11px; margin-top: 10px;">( Demo chairs: used Midweek only · Angled 15° toward audience )</div>
+      </div>
+    </div>
+
+    <div class="section-label">Setup by Meeting Type</div>
+    <div class="grid">
+      <div class="card green">
+        <div class="card-title"><span class="card-icon">📋</span> Midweek Meeting Setup</div>
+        <div class="card-body">
+          <strong>Demo chairs:</strong> Place 2 chairs at demo area, angled 15° toward audience (doorstep simulation)<br><br>
+          <strong>Podium:</strong> Bible + current midweek study workbook<br><br>
+          <strong>Mics active:</strong> Lapel (chairman) · Handheld (podium) · Roving pair (Apply Yourself + Living as Christians)<br><br>
+          <strong>Display:</strong> JW Library — midweek week loaded, songs and any videos pre-staged
+        </div>
+      </div>
+      <div class="card purple">
+        <div class="card-title"><span class="card-icon">📖</span> Weekend Meeting Setup</div>
+        <div class="card-body">
+          <strong>Demo chairs:</strong> Not needed — remove or tuck aside<br><br>
+          <strong>Podium:</strong> Bible + current WT issue<br><br>
+          <strong>Mics active:</strong> Lapel (public talk speaker) · Podium mic · Roving pair (Watchtower study)<br><br>
+          <strong>Display:</strong> JW Library — weekend week loaded, songs pre-staged<br><br>
+          <strong>Visiting speaker:</strong> Greet on arrival, confirm lapel fit before talk begins
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Demo Chair Positioning — Apply Yourself to the Field Ministry</div>
+    <div class="card orange">
+      <div class="card-title"><span class="card-icon">🚪</span> Doorstep Demonstration Setup</div>
+      <div class="card-body">
+        Chairs simulate a householder at the door. Position so <strong>both participants face the audience</strong>, not profile.<br><br>
+        Angle: Approx. 15° open toward audience. Student A (publisher) faces inward; Student B (householder) faces slightly outward.<br><br>
+        Handheld mic: If a student holds the mic during demo — brief them beforehand: <em>"Keep the mic between you naturally when your partner speaks."</em><br><br>
+        <strong>After the Apply Yourself section:</strong> Quietly move chairs to the side during the Living as Christians song if possible — smooth transition.
+      </div>
+    </div>
+
+    <div class="section-label">Cable Management</div>
+    <div class="card">
+      <div class="card-body">
+        <strong>Rule:</strong> No cable should cross a walking path uncovered.<br><br>
+        Use gaffer/cable tape to secure along walls or under carpet edges. Lapel cable should be routed inside clothing where possible.<br><br>
+        Wireless systems reduce cable clutter significantly — prioritise wireless for all active positions (podium, stage).<br><br>
+        After packing down: Coil cables correctly (over-under method) to prevent kinks and extend cable life.
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING METHOD TAB -->
+  <div id="tab-training" class="panel">
+
+    <div class="quote">
+      <p>"A true friend shows love at all times, and is a brother who is born for times of distress."</p>
+      <cite>— Proverbs 17:17</cite>
+    </div>
+
+    <div class="section-label">Training Principles for Elders</div>
+    <div class="grid">
+      <div class="card purple">
+        <div class="card-title"><span class="card-icon">🙏</span> Start with Prayer</div>
+        <div class="card-body">Open every training session in prayer together. This is preparation for sacred service — make it feel that way from the first moment.</div>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="card-icon">🌟</span> Commend First, Always</div>
+        <div class="card-body">Before any teaching begins, find something genuine to commend. "I've noticed you're attentive and on time — those qualities are exactly what this role needs."</div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="card-icon">🎯</span> Connect Tech to Purpose</div>
+        <div class="card-body">Don't just say what to do — say why it matters. "When you hold the mic here, Sister Yamamoto in row 8 hears the comment clearly and feels included."</div>
+      </div>
+      <div class="card orange">
+        <div class="card-title"><span class="card-icon">🔒</span> Never Correct Publicly</div>
+        <div class="card-body">All feedback is given privately, after the meeting, calmly. During the meeting: only whispered real-time guidance. Protect his dignity always.</div>
+      </div>
+    </div>
+
+    <div class="section-label">The 4-Session Training Plan</div>
+
+    <div class="session">
+      <div class="session-header">
+        <div class="session-title">Session 1 — Tour &amp; Observation</div>
+        <span class="pill purple">Week 1</span>
+      </div>
+      <div class="session-focus">Goal: Brother understands what the role involves</div>
+      <div class="session-body">
+        Walk through all equipment before the meeting. Name each component and its purpose — don't assume knowledge.<br><br>
+        Let him observe you operating during the full meeting. He sits beside you, watching.<br><br>
+        Afterward: Ask what he noticed, what questions he has. Commend his attentiveness. Confirm he's keen to continue.
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-header">
+        <div class="session-title">Session 2 — Guided Practice</div>
+        <span class="pill blue">Week 2</span>
+      </div>
+      <div class="session-focus">Goal: Brother operates with your quiet guidance beside him</div>
+      <div class="session-body">
+        He operates; you sit beside him and guide quietly. Resist taking over unless truly necessary.<br><br>
+        Real-time correction is whispered, never announced. "Try bringing that fader up slightly" — calm, private.<br><br>
+        Afterward: "Here's what you did excellently... Here's one thing we can work on for next time." Specific. Kind. Forward-looking.
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-header">
+        <div class="session-title">Session 3 — Solo with Support</div>
+        <span class="pill green">Week 3</span>
+      </div>
+      <div class="session-focus">Goal: Brother operates independently while you observe from a distance</div>
+      <div class="session-body">
+        He operates fully; you observe from a different part of the Hall. Take mental notes — don't interrupt.<br><br>
+        Feedback session after: specific observations, tied to impact on the congregation. Normalise any small mistakes.<br><br>
+        Share a time when you or another brother made a similar error — this builds trust and removes shame from learning.
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-header">
+        <div class="session-title">Session 4 — Handover</div>
+        <span class="pill orange">Week 4+</span>
+      </div>
+      <div class="session-focus">Goal: Brother owns the role with confidence</div>
+      <div class="session-body">
+        He is now fully responsible. Your role shifts to periodic check-ins and specific encouragement.<br><br>
+        Affirm him occasionally to the congregation: "Brother [Name] is doing a wonderful job looking after our sound — the congregation benefits greatly."<br><br>
+        Longer term: Help him train the next brother. Multiplication of faithful service is the goal.
+      </div>
+    </div>
+
+    <div class="section-label">Teach-Demonstrate-Try-Review (TDTR) Method</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-num">T</div>
+        <div class="step-content">
+          <div class="step-title">Teach</div>
+          <div class="step-body">Explain what you're about to show and why it matters. Give context before technique.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">D</div>
+        <div class="step-content">
+          <div class="step-title">Demonstrate</div>
+          <div class="step-body">Do it yourself while narrating. "Watch what I do here — I'm pulling this fader up slowly because..." Let him see it done correctly.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">T</div>
+        <div class="step-content">
+          <div class="step-title">Try</div>
+          <div class="step-body">He does it while you observe quietly. Don't hover or interrupt unnecessarily. Let him feel the role.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">R</div>
+        <div class="step-content">
+          <div class="step-title">Review</div>
+          <div class="step-body">Affirm specifically what went well. Guide one area of improvement. Keep it brief, warm, forward-focused.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Handling Mistakes Lovingly</div>
+    <div class="card green">
+      <div class="card-body">
+        <strong>During the meeting:</strong> Stay calm. No visible reaction. A calm operator communicates confidence to the congregation even when something goes wrong.<br><br>
+        <strong>After the meeting, privately:</strong> "That moment with the mic — let's talk through it so next time feels different. It happens to all of us."<br><br>
+        <strong>Normalise it:</strong> Share a story. Remove the shame. Focus entirely on what to do differently — not on the mistake itself.<br><br>
+        <strong>Remember:</strong> The brother who made a mistake and was treated with love will serve Jehovah faithfully for years. The one corrected harshly may step away.
+      </div>
+    </div>
+  </div>
+
+  <!-- TROUBLESHOOTING TAB -->
+  <div id="tab-troubleshoot" class="panel">
+
+    <div class="section-label">Quick Troubleshooting Reference</div>
+    <table class="trouble">
+      <thead>
+        <tr><th>Symptom</th><th>Likely Cause</th><th>Immediate Fix</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>No sound from mic</td>
+          <td>Muted · Battery flat · Transmitter off · Channel fader down</td>
+          <td>Check mute → check battery → power on transmitter → bring fader up</td>
+        </tr>
+        <tr>
+          <td>Feedback squeal</td>
+          <td>Mic near PA speaker · Gain too high · Mic head cupped</td>
+          <td>Pull channel fader DOWN immediately · Reposition mic · Reduce gain</td>
+        </tr>
+        <tr>
+          <td>Display not showing</td>
+          <td>HDMI loose · Wrong input selected · Computer asleep</td>
+          <td>Check HDMI cable · Switch display input · Wake computer</td>
+        </tr>
+        <tr>
+          <td>Song not playing</td>
+          <td>Wrong week loaded · App crash · Computer audio muted</td>
+          <td>Navigate to correct week in JW Library · Restart app · Check system volume</td>
+        </tr>
+        <tr>
+          <td>Roving mic crackling</td>
+          <td>Radio interference · Low battery · Antenna blocked</td>
+          <td>Swap battery → reposition antenna on mixer → move away from other wireless devices</td>
+        </tr>
+        <tr>
+          <td>One speaker louder than other</td>
+          <td>L/R balance off on master · One amp channel fault</td>
+          <td>Check master L/R balance on mixer · Check amplifier channel indicator</td>
+        </tr>
+        <tr>
+          <td>Hearing loop not working</td>
+          <td>Loop amplifier off · Output muted · Loop amp input not connected</td>
+          <td>Check loop amplifier power → check level → confirm input connection from mixer</td>
+        </tr>
+        <tr>
+          <td>Mic rustling / handling noise</td>
+          <td>Lapel rubbing clothing · Roving mic moved while live</td>
+          <td>Re-secure lapel clip · Mute roving mic when moving between commenters</td>
+        </tr>
+        <tr>
+          <td>Muffled lapel sound</td>
+          <td>Mic facing wrong direction · Placed under clothing layers</td>
+          <td>Reposition: capsule must face upward · Move to outside of clothing</td>
+        </tr>
+        <tr>
+          <td>Video has no audio</td>
+          <td>Computer volume muted · Wrong mixer channel active · HDMI audio not routed</td>
+          <td>Check computer volume → bring up CH 5/6 fader → check audio routing in JW Library</td>
+        </tr>
+        <tr>
+          <td>Wireless mic dropout</td>
+          <td>Out of range · Antenna blocked · Frequency conflict with other wireless</td>
+          <td>Check transmitter is within range · Reposition antenna · Check for frequency conflicts</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-label">Golden Rules for the Media Servant</div>
+    <div class="grid-3">
+      <div class="card purple">
+        <div class="card-title"><span class="card-icon">🔋</span> Rule 1 — Batteries</div>
+        <div class="card-body">Always replace batteries if below 40% before the meeting. Never risk a flat battery mid-program. Keep a full set of spares at the media desk.</div>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="card-icon">⏰</span> Rule 2 — Early Arrival</div>
+        <div class="card-body">Arrive 30–45 minutes before the meeting. Equipment issues cannot be resolved in the last 5 minutes. The meeting starts on time.</div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="card-icon">👁️</span> Rule 3 — Stay Attentive</div>
+        <div class="card-body">The media servant is always watching the program, not their phone. Know what is coming next. Anticipate — never react late.</div>
+      </div>
+      <div class="card orange">
+        <div class="card-title"><span class="card-icon">🔇</span> Rule 4 — Mute When Moving</div>
+        <div class="card-body">All mics not in active use should be muted or off. Handling noise, roving movement, and background rustles must never reach the congregation.</div>
+      </div>
+      <div class="card red">
+        <div class="card-title"><span class="card-icon">😌</span> Rule 5 — Stay Calm</div>
+        <div class="card-body">When something goes wrong, your calm posture tells the congregation everything is under control. Panic is visible. Composure is contagious.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🤝</span> Rule 6 — Brief the Speaker</div>
+        <div class="card-body">For visiting speakers — greet them before the meeting, confirm mic placement, do a brief sound check. Never let them discover an issue during their talk.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function showTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  const label = el.nextElementSibling;
+  label.classList.toggle('done-text');
+}
+
+function resetAllChecklists() {
+  document.querySelectorAll('.check-box').forEach(b => b.classList.remove('done'));
+  document.querySelectorAll('.check-label').forEach(l => l.classList.remove('done-text'));
+}
+</script>
+
+</body>
+</html>

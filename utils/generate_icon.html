@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate Icons</title></head>
+<body style="background:#0f1117;color:#e8e8e8;font-family:sans-serif;padding:30px;">
+<h2>Edmund Icon Generator</h2>
+<p style="color:#666;margin:10px 0 20px">Click each button to download the icon, then put both files in the Team/ folder.</p>
+<canvas id="c" style="display:none"></canvas>
+<button onclick="gen(192)" style="padding:10px 20px;background:#4f6ef7;color:#fff;border:none;border-radius:8px;margin-right:10px;cursor:pointer;font-size:14px">Download icon-192.png</button>
+<button onclick="gen(512)" style="padding:10px 20px;background:#4f6ef7;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">Download icon-512.png</button>
+<script>
+function gen(size) {
+  const c = document.getElementById('c');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const r = size * 0.12;
+  ctx.fillStyle = '#0f1117';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, size, size, r);
+  ctx.fill();
+  ctx.fillStyle = '#c8102e';
+  const barH = size * 0.08, barY = size * 0.62, barX = size * 0.18, barW = size * 0.64;
+  ctx.beginPath();
+  ctx.roundRect(barX, barY, barW, barH, 4);
+  ctx.fill();
+  ctx.fillStyle = '#4f6ef7';
+  const dotR = size * 0.06;
+  [[0.28, 0.38],[0.5, 0.38],[0.72, 0.38]].forEach(([x,y]) => {
+    ctx.beginPath();
+    ctx.arc(size*x, size*y, dotR, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold ${size*0.13}px -apple-system,sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('E', size/2, size * 0.28);
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = `icon-${size}.png`;
+  a.click();
+}
+</script>
+</body>
+</html>
